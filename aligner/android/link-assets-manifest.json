@@ -1,0 +1,17 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "assets/fonts/Jost-Light.ttf",
+      "sha1": "351deea310b3d325f28516ad810c37fe25604ba0"
+    },
+    {
+      "path": "assets/fonts/Jost-Regular.ttf",
+      "sha1": "401c2b2e0ab99c8043bbb6e3820572a6936360c8"
+    },
+    {
+      "path": "assets/fonts/Marcellus-Regular.ttf",
+      "sha1": "f86863b92925cf4666037d3b0ab724c7c90e08c9"
+    }
+  ]
+}
