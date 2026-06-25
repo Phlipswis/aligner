@@ -12,7 +12,7 @@ const label = isStableBranch ? 'react-native and ' : '';
 
 describe('react-native packages on a version branch need to be aligned', () => {
   it(`has a consistent version for ${label}@react-native/ scoped packages in the template/package.json`, () => {
-    const pkgJson = JSON.parse(fs.readFileSync('template/package.json'));
+    const pkgJson = JSON.parse(fs.readFileSync('aligner/package.json'));
 
     const everything = Object.entries({
       ...pkgJson.dependencies,

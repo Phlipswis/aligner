@@ -20,4 +20,4 @@ jobs:
       - name: Run unit tests
         run: npm install && npm test
       - name: Run template unit tests
-        run: cd template && npm install && npm test
+        run: cd aligner && npm install && npm test

@@ -42,7 +42,7 @@ function normalizeReactNativeDeps(deps, version) {
 }
 
 async function main(version) {
-  const PKG_JSON_PATH = 'template/package.json';
+  const PKG_JSON_PATH = 'aligner/package.json';
   // Update the react-native dependency if using the new @react-native-community/template.
   // We can figure this out as it ships with react-native@1000.0.0 set to a dummy version.
   let pkgJson = JSON.parse(fs.readFileSync(PKG_JSON_PATH, 'utf8'));

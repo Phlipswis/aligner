@@ -11,7 +11,7 @@
   },
   "type": "commonjs",
   "files": [
-    "template/*",
+    "aligner/*",
     "template.config.js"
   ],
   "dependencies": {},
