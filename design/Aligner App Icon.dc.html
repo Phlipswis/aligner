@@ -1,0 +1,971 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <meta name="design_doc_mode" content="canvas" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@300;400;500&display=swap"
+          rel="stylesheet"
+        />
+        <style>
+          * {
+            box-sizing: border-box;
+            background: none;
+          }
+          p {
+            margin: 0;
+          }
+        </style>
+      </helmet>
+
+      <!-- ===== HERO · ROUNDED ICON ===== -->
+      <div style="position: absolute; left: 0px; top: 0px; width: 360px">
+        <div
+          data-drags-parent="1"
+          style="
+            font-family: &quot;Jost&quot;, sans-serif;
+            font-size: 12px;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: #9a9484;
+            margin-bottom: 16px;
+            padding-left: 6px;
+          "
+        >
+          App Icon
+        </div>
+        <div
+          style="
+            position: relative;
+            width: 360px;
+            height: 360px;
+            border-radius: 82px;
+            overflow: hidden;
+            box-shadow:
+              0 30px 60px -22px rgba(54, 64, 60, 0.5),
+              0 8px 18px -8px rgba(0, 0, 0, 0.12);
+          "
+        >
+          <div
+            style="
+              position: absolute;
+              inset: 0;
+              background: linear-gradient(
+                165deg,
+                #f8f4ea 0%,
+                #ede4d1 55%,
+                #e1d6be 100%
+              );
+            "
+          ></div>
+          <div
+            style="
+              position: absolute;
+              left: 46%;
+              bottom: 16%;
+              width: 40%;
+              height: 38%;
+              background: #ccd7d0;
+              clip-path: polygon(50% 0, 100% 100%, 0 100%);
+            "
+          ></div>
+          <div
+            style="
+              position: absolute;
+              left: 12%;
+              bottom: 16%;
+              width: 44%;
+              height: 50%;
+              background: #aac0ba;
+              clip-path: polygon(50% 0, 100% 100%, 0 100%);
+            "
+          ></div>
+          <div
+            style="
+              position: absolute;
+              left: 29%;
+              bottom: 16%;
+              width: 46%;
+              height: 62%;
+            "
+          >
+            <div
+              style="
+                position: absolute;
+                inset: 0;
+                background: #7c9c97;
+                clip-path: polygon(50% 0, 50% 100%, 0 100%);
+              "
+            ></div>
+            <div
+              style="
+                position: absolute;
+                inset: 0;
+                background: #6e8e89;
+                clip-path: polygon(50% 0, 100% 100%, 50% 100%);
+              "
+            ></div>
+          </div>
+          <div
+            style="
+              position: absolute;
+              left: 44.5%;
+              bottom: 80%;
+              width: 11%;
+              height: 11%;
+              background: #c98a6e;
+              transform: rotate(45deg);
+              box-shadow: 0 6px 14px -6px rgba(160, 90, 60, 0.5);
+            "
+          ></div>
+        </div>
+        <p
+          style="
+            font-family: &quot;Jost&quot;, sans-serif;
+            font-size: 12px;
+            color: #9a9484;
+            letter-spacing: 0.04em;
+            margin-top: 18px;
+            padding-left: 4px;
+          "
+        >
+          Primary · adaptive / rounded · 432px safe zone
+        </p>
+      </div>
+
+      <!-- ===== FULL-BLEED MASTER ===== -->
+      <div style="position: absolute; left: 470px; top: 0px; width: 240px">
+        <div
+          data-drags-parent="1"
+          style="
+            font-family: &quot;Jost&quot;, sans-serif;
+            font-size: 12px;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: #9a9484;
+            margin-bottom: 16px;
+            padding-left: 6px;
+          "
+        >
+          Full-bleed master
+        </div>
+        <div
+          style="
+            position: relative;
+            width: 240px;
+            height: 240px;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 18px 38px -16px rgba(54, 64, 60, 0.45);
+          "
+        >
+          <div
+            style="
+              position: absolute;
+              inset: 0;
+              background: linear-gradient(
+                165deg,
+                #f8f4ea 0%,
+                #ede4d1 55%,
+                #e1d6be 100%
+              );
+            "
+          ></div>
+          <div
+            style="
+              position: absolute;
+              left: 46%;
+              bottom: 16%;
+              width: 40%;
+              height: 38%;
+              background: #ccd7d0;
+              clip-path: polygon(50% 0, 100% 100%, 0 100%);
+            "
+          ></div>
+          <div
+            style="
+              position: absolute;
+              left: 12%;
+              bottom: 16%;
+              width: 44%;
+              height: 50%;
+              background: #aac0ba;
+              clip-path: polygon(50% 0, 100% 100%, 0 100%);
+            "
+          ></div>
+          <div
+            style="
+              position: absolute;
+              left: 29%;
+              bottom: 16%;
+              width: 46%;
+              height: 62%;
+            "
+          >
+            <div
+              style="
+                position: absolute;
+                inset: 0;
+                background: #7c9c97;
+                clip-path: polygon(50% 0, 50% 100%, 0 100%);
+              "
+            ></div>
+            <div
+              style="
+                position: absolute;
+                inset: 0;
+                background: #6e8e89;
+                clip-path: polygon(50% 0, 100% 100%, 50% 100%);
+              "
+            ></div>
+          </div>
+          <div
+            style="
+              position: absolute;
+              left: 44.5%;
+              bottom: 80%;
+              width: 11%;
+              height: 11%;
+              background: #c98a6e;
+              transform: rotate(45deg);
+            "
+          ></div>
+          <!-- safe-zone guide -->
+          <div
+            style="
+              position: absolute;
+              left: 50%;
+              top: 50%;
+              width: 66.7%;
+              height: 66.7%;
+              transform: translate(-50%, -50%);
+              border: 1px dashed rgba(67, 64, 58, 0.25);
+              border-radius: 50%;
+            "
+          ></div>
+        </div>
+        <p
+          style="
+            font-family: &quot;Jost&quot;, sans-serif;
+            font-size: 12px;
+            color: #9a9484;
+            letter-spacing: 0.04em;
+            margin-top: 18px;
+            padding-left: 4px;
+          "
+        >
+          1024px square source. Circle = launcher safe area.
+        </p>
+      </div>
+
+      <!-- ===== ALT COLORWAY ===== -->
+      <div style="position: absolute; left: 770px; top: 0px; width: 240px">
+        <div
+          data-drags-parent="1"
+          style="
+            font-family: &quot;Jost&quot;, sans-serif;
+            font-size: 12px;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: #9a9484;
+            margin-bottom: 16px;
+            padding-left: 6px;
+          "
+        >
+          Alt · Deep Teal
+        </div>
+        <div
+          style="
+            position: relative;
+            width: 240px;
+            height: 240px;
+            border-radius: 55px;
+            overflow: hidden;
+            box-shadow: 0 18px 38px -16px rgba(54, 64, 60, 0.45);
+          "
+        >
+          <div
+            style="
+              position: absolute;
+              inset: 0;
+              background: linear-gradient(
+                165deg,
+                #577571 0%,
+                #456661 55%,
+                #3a5550 100%
+              );
+            "
+          ></div>
+          <div
+            style="
+              position: absolute;
+              left: 46%;
+              bottom: 16%;
+              width: 40%;
+              height: 38%;
+              background: #6e8e89;
+              clip-path: polygon(50% 0, 100% 100%, 0 100%);
+            "
+          ></div>
+          <div
+            style="
+              position: absolute;
+              left: 12%;
+              bottom: 16%;
+              width: 44%;
+              height: 50%;
+              background: #88a39e;
+              clip-path: polygon(50% 0, 100% 100%, 0 100%);
+            "
+          ></div>
+          <div
+            style="
+              position: absolute;
+              left: 29%;
+              bottom: 16%;
+              width: 46%;
+              height: 62%;
+            "
+          >
+            <div
+              style="
+                position: absolute;
+                inset: 0;
+                background: #efe8d9;
+                clip-path: polygon(50% 0, 50% 100%, 0 100%);
+              "
+            ></div>
+            <div
+              style="
+                position: absolute;
+                inset: 0;
+                background: #dbcfb4;
+                clip-path: polygon(50% 0, 100% 100%, 50% 100%);
+              "
+            ></div>
+          </div>
+          <div
+            style="
+              position: absolute;
+              left: 44.5%;
+              bottom: 80%;
+              width: 11%;
+              height: 11%;
+              background: #c98a6e;
+              transform: rotate(45deg);
+              box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.3);
+            "
+          ></div>
+        </div>
+        <p
+          style="
+            font-family: &quot;Jost&quot;, sans-serif;
+            font-size: 12px;
+            color: #9a9484;
+            letter-spacing: 0.04em;
+            margin-top: 18px;
+            padding-left: 4px;
+          "
+        >
+          Inverted for dark stores &amp; splash.
+        </p>
+      </div>
+
+      <!-- ===== LEGIBILITY RAMP ===== -->
+      <div style="position: absolute; left: 0px; top: 520px; width: 430px">
+        <div
+          data-drags-parent="1"
+          style="
+            font-family: &quot;Jost&quot;, sans-serif;
+            font-size: 12px;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: #9a9484;
+            margin-bottom: 16px;
+            padding-left: 6px;
+          "
+        >
+          Legibility
+        </div>
+        <div
+          style="
+            background: #fbf8f0;
+            border: 1px solid rgba(67, 64, 58, 0.07);
+            border-radius: 24px;
+            padding: 34px 36px;
+            display: flex;
+            align-items: flex-end;
+            gap: 34px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+          "
+        >
+          <div style="text-align: center">
+            <div
+              style="
+                position: relative;
+                width: 96px;
+                height: 96px;
+                border-radius: 22px;
+                overflow: hidden;
+                box-shadow: 0 6px 14px -6px rgba(54, 64, 60, 0.4);
+                margin: 0 auto;
+              "
+            >
+              <div
+                style="
+                  position: absolute;
+                  inset: 0;
+                  background: linear-gradient(165deg, #f8f4ea, #e1d6be);
+                "
+              ></div>
+              <div
+                style="
+                  position: absolute;
+                  left: 46%;
+                  bottom: 16%;
+                  width: 40%;
+                  height: 38%;
+                  background: #ccd7d0;
+                  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+                "
+              ></div>
+              <div
+                style="
+                  position: absolute;
+                  left: 12%;
+                  bottom: 16%;
+                  width: 44%;
+                  height: 50%;
+                  background: #aac0ba;
+                  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+                "
+              ></div>
+              <div
+                style="
+                  position: absolute;
+                  left: 29%;
+                  bottom: 16%;
+                  width: 46%;
+                  height: 62%;
+                "
+              >
+                <div
+                  style="
+                    position: absolute;
+                    inset: 0;
+                    background: #7c9c97;
+                    clip-path: polygon(50% 0, 50% 100%, 0 100%);
+                  "
+                ></div>
+                <div
+                  style="
+                    position: absolute;
+                    inset: 0;
+                    background: #6e8e89;
+                    clip-path: polygon(50% 0, 100% 100%, 50% 100%);
+                  "
+                ></div>
+              </div>
+              <div
+                style="
+                  position: absolute;
+                  left: 44.5%;
+                  bottom: 80%;
+                  width: 11%;
+                  height: 11%;
+                  background: #c98a6e;
+                  transform: rotate(45deg);
+                "
+              ></div>
+            </div>
+            <p
+              style="
+                font-family: &quot;Jost&quot;, sans-serif;
+                font-size: 11px;
+                color: #9a9484;
+                margin-top: 12px;
+              "
+            >
+              96
+            </p>
+          </div>
+          <div style="text-align: center">
+            <div
+              style="
+                position: relative;
+                width: 64px;
+                height: 64px;
+                border-radius: 15px;
+                overflow: hidden;
+                box-shadow: 0 5px 12px -6px rgba(54, 64, 60, 0.4);
+                margin: 0 auto;
+              "
+            >
+              <div
+                style="
+                  position: absolute;
+                  inset: 0;
+                  background: linear-gradient(165deg, #f8f4ea, #e1d6be);
+                "
+              ></div>
+              <div
+                style="
+                  position: absolute;
+                  left: 46%;
+                  bottom: 16%;
+                  width: 40%;
+                  height: 38%;
+                  background: #ccd7d0;
+                  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+                "
+              ></div>
+              <div
+                style="
+                  position: absolute;
+                  left: 12%;
+                  bottom: 16%;
+                  width: 44%;
+                  height: 50%;
+                  background: #aac0ba;
+                  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+                "
+              ></div>
+              <div
+                style="
+                  position: absolute;
+                  left: 29%;
+                  bottom: 16%;
+                  width: 46%;
+                  height: 62%;
+                "
+              >
+                <div
+                  style="
+                    position: absolute;
+                    inset: 0;
+                    background: #7c9c97;
+                    clip-path: polygon(50% 0, 50% 100%, 0 100%);
+                  "
+                ></div>
+                <div
+                  style="
+                    position: absolute;
+                    inset: 0;
+                    background: #6e8e89;
+                    clip-path: polygon(50% 0, 100% 100%, 50% 100%);
+                  "
+                ></div>
+              </div>
+              <div
+                style="
+                  position: absolute;
+                  left: 44.5%;
+                  bottom: 80%;
+                  width: 11%;
+                  height: 11%;
+                  background: #c98a6e;
+                  transform: rotate(45deg);
+                "
+              ></div>
+            </div>
+            <p
+              style="
+                font-family: &quot;Jost&quot;, sans-serif;
+                font-size: 11px;
+                color: #9a9484;
+                margin-top: 12px;
+              "
+            >
+              64
+            </p>
+          </div>
+          <div style="text-align: center">
+            <div
+              style="
+                position: relative;
+                width: 48px;
+                height: 48px;
+                border-radius: 11px;
+                overflow: hidden;
+                box-shadow: 0 4px 10px -6px rgba(54, 64, 60, 0.4);
+                margin: 0 auto;
+              "
+            >
+              <div
+                style="
+                  position: absolute;
+                  inset: 0;
+                  background: linear-gradient(165deg, #f8f4ea, #e1d6be);
+                "
+              ></div>
+              <div
+                style="
+                  position: absolute;
+                  left: 46%;
+                  bottom: 16%;
+                  width: 40%;
+                  height: 38%;
+                  background: #ccd7d0;
+                  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+                "
+              ></div>
+              <div
+                style="
+                  position: absolute;
+                  left: 12%;
+                  bottom: 16%;
+                  width: 44%;
+                  height: 50%;
+                  background: #aac0ba;
+                  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+                "
+              ></div>
+              <div
+                style="
+                  position: absolute;
+                  left: 29%;
+                  bottom: 16%;
+                  width: 46%;
+                  height: 62%;
+                "
+              >
+                <div
+                  style="
+                    position: absolute;
+                    inset: 0;
+                    background: #7c9c97;
+                    clip-path: polygon(50% 0, 50% 100%, 0 100%);
+                  "
+                ></div>
+                <div
+                  style="
+                    position: absolute;
+                    inset: 0;
+                    background: #6e8e89;
+                    clip-path: polygon(50% 0, 100% 100%, 50% 100%);
+                  "
+                ></div>
+              </div>
+              <div
+                style="
+                  position: absolute;
+                  left: 44.5%;
+                  bottom: 80%;
+                  width: 11%;
+                  height: 11%;
+                  background: #c98a6e;
+                  transform: rotate(45deg);
+                "
+              ></div>
+            </div>
+            <p
+              style="
+                font-family: &quot;Jost&quot;, sans-serif;
+                font-size: 11px;
+                color: #9a9484;
+                margin-top: 12px;
+              "
+            >
+              48
+            </p>
+          </div>
+          <div style="text-align: center">
+            <div
+              style="
+                position: relative;
+                width: 32px;
+                height: 32px;
+                border-radius: 8px;
+                overflow: hidden;
+                box-shadow: 0 3px 8px -5px rgba(54, 64, 60, 0.4);
+                margin: 0 auto;
+              "
+            >
+              <div
+                style="
+                  position: absolute;
+                  inset: 0;
+                  background: linear-gradient(165deg, #f8f4ea, #e1d6be);
+                "
+              ></div>
+              <div
+                style="
+                  position: absolute;
+                  left: 12%;
+                  bottom: 16%;
+                  width: 44%;
+                  height: 50%;
+                  background: #aac0ba;
+                  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+                "
+              ></div>
+              <div
+                style="
+                  position: absolute;
+                  left: 29%;
+                  bottom: 16%;
+                  width: 46%;
+                  height: 62%;
+                "
+              >
+                <div
+                  style="
+                    position: absolute;
+                    inset: 0;
+                    background: #7c9c97;
+                    clip-path: polygon(50% 0, 50% 100%, 0 100%);
+                  "
+                ></div>
+                <div
+                  style="
+                    position: absolute;
+                    inset: 0;
+                    background: #6e8e89;
+                    clip-path: polygon(50% 0, 100% 100%, 50% 100%);
+                  "
+                ></div>
+              </div>
+              <div
+                style="
+                  position: absolute;
+                  left: 44.5%;
+                  bottom: 80%;
+                  width: 11%;
+                  height: 11%;
+                  background: #c98a6e;
+                  transform: rotate(45deg);
+                "
+              ></div>
+            </div>
+            <p
+              style="
+                font-family: &quot;Jost&quot;, sans-serif;
+                font-size: 11px;
+                color: #9a9484;
+                margin-top: 12px;
+              "
+            >
+              32
+            </p>
+          </div>
+        </div>
+        <p
+          style="
+            font-family: &quot;Jost&quot;, sans-serif;
+            font-size: 12px;
+            color: #9a9484;
+            letter-spacing: 0.04em;
+            margin-top: 16px;
+            padding-left: 4px;
+          "
+        >
+          Peak + diamond hold at every scale; back peaks drop at 32px.
+        </p>
+      </div>
+
+      <!-- ===== IN CONTEXT ===== -->
+      <div style="position: absolute; left: 480px; top: 520px; width: 300px">
+        <div
+          data-drags-parent="1"
+          style="
+            font-family: &quot;Jost&quot;, sans-serif;
+            font-size: 12px;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: #9a9484;
+            margin-bottom: 16px;
+            padding-left: 6px;
+          "
+        >
+          On Device
+        </div>
+        <div
+          data-screen-label="Home screen"
+          style="
+            position: relative;
+            width: 300px;
+            height: 430px;
+            border-radius: 34px;
+            overflow: hidden;
+            box-shadow: 0 24px 50px -20px rgba(54, 64, 60, 0.5);
+            background: linear-gradient(
+              165deg,
+              #9fb6be 0%,
+              #7c9c97 60%,
+              #6e8e89 100%
+            );
+          "
+        >
+          <div
+            style="
+              position: absolute;
+              inset: 0;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+            "
+          >
+            <div style="height: 48px"></div>
+            <div
+              style="
+                font-family: &quot;Jost&quot;, sans-serif;
+                font-size: 13px;
+                letter-spacing: 0.04em;
+                color: rgba(255, 255, 255, 0.85);
+              "
+            >
+              9:41
+            </div>
+            <div style="flex: 1"></div>
+            <!-- icon + name -->
+            <div
+              style="
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 11px;
+                margin-bottom: 28px;
+              "
+            >
+              <div
+                style="
+                  position: relative;
+                  width: 84px;
+                  height: 84px;
+                  border-radius: 20px;
+                  overflow: hidden;
+                  box-shadow: 0 10px 22px -8px rgba(40, 50, 48, 0.55);
+                "
+              >
+                <div
+                  style="
+                    position: absolute;
+                    inset: 0;
+                    background: linear-gradient(165deg, #f8f4ea, #e1d6be);
+                  "
+                ></div>
+                <div
+                  style="
+                    position: absolute;
+                    left: 46%;
+                    bottom: 16%;
+                    width: 40%;
+                    height: 38%;
+                    background: #ccd7d0;
+                    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+                  "
+                ></div>
+                <div
+                  style="
+                    position: absolute;
+                    left: 12%;
+                    bottom: 16%;
+                    width: 44%;
+                    height: 50%;
+                    background: #aac0ba;
+                    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+                  "
+                ></div>
+                <div
+                  style="
+                    position: absolute;
+                    left: 29%;
+                    bottom: 16%;
+                    width: 46%;
+                    height: 62%;
+                  "
+                >
+                  <div
+                    style="
+                      position: absolute;
+                      inset: 0;
+                      background: #7c9c97;
+                      clip-path: polygon(50% 0, 50% 100%, 0 100%);
+                    "
+                  ></div>
+                  <div
+                    style="
+                      position: absolute;
+                      inset: 0;
+                      background: #6e8e89;
+                      clip-path: polygon(50% 0, 100% 100%, 50% 100%);
+                    "
+                  ></div>
+                </div>
+                <div
+                  style="
+                    position: absolute;
+                    left: 44.5%;
+                    bottom: 80%;
+                    width: 11%;
+                    height: 11%;
+                    background: #c98a6e;
+                    transform: rotate(45deg);
+                  "
+                ></div>
+              </div>
+              <div
+                style="
+                  font-family: &quot;Jost&quot;, sans-serif;
+                  font-size: 13px;
+                  color: #fff;
+                  letter-spacing: 0.04em;
+                  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+                "
+              >
+                Aligner
+              </div>
+            </div>
+            <!-- neighbour ghost icons -->
+            <div style="display: flex; gap: 22px; margin-bottom: 40px">
+              <div
+                style="
+                  width: 54px;
+                  height: 54px;
+                  border-radius: 14px;
+                  background: rgba(255, 255, 255, 0.18);
+                "
+              ></div>
+              <div
+                style="
+                  width: 54px;
+                  height: 54px;
+                  border-radius: 14px;
+                  background: rgba(255, 255, 255, 0.18);
+                "
+              ></div>
+              <div
+                style="
+                  width: 54px;
+                  height: 54px;
+                  border-radius: 14px;
+                  background: rgba(255, 255, 255, 0.18);
+                "
+              ></div>
+            </div>
+          </div>
+        </div>
+        <p
+          style="
+            font-family: &quot;Jost&quot;, sans-serif;
+            font-size: 12px;
+            color: #9a9484;
+            letter-spacing: 0.04em;
+            margin-top: 16px;
+            padding-left: 4px;
+          "
+        >
+          Warm tile reads clearly on any wallpaper.
+        </p>
+      </div>
+    </x-dc>
+  </body>
+</html>

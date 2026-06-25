@@ -1,0 +1,2752 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@300;400;500&display=swap"
+          rel="stylesheet"
+        />
+        <style>
+          * {
+            box-sizing: border-box;
+            background: none;
+          }
+          h1,
+          h2,
+          h3,
+          h4,
+          p {
+            margin: 0;
+            font-weight: 400;
+          }
+        </style>
+      </helmet>
+
+      <div
+        style="
+          width: 1180px;
+          font-family: &quot;Jost&quot;, sans-serif;
+          color: #43403a;
+          margin: 0 auto;
+        "
+      >
+        <!-- ===== COVER ===== -->
+        <header
+          style="
+            position: relative;
+            padding: 96px 80px 80px;
+            background: linear-gradient(
+              168deg,
+              #f8f4ea 0%,
+              #ede4d1 60%,
+              #e4dac4 100%
+            );
+            overflow: hidden;
+          "
+        >
+          <div
+            style="
+              position: absolute;
+              right: -20px;
+              bottom: 0;
+              width: 420px;
+              height: 300px;
+              overflow: hidden;
+              opacity: 0.9;
+            "
+          >
+            <div
+              style="
+                position: absolute;
+                left: 40px;
+                bottom: 0;
+                width: 240px;
+                height: 230px;
+                background: #ccd7d0;
+                clip-path: polygon(50% 0, 100% 100%, 0 100%);
+              "
+            ></div>
+            <div
+              style="
+                position: absolute;
+                left: 150px;
+                bottom: 0;
+                width: 220px;
+                height: 280px;
+                background: #aac0ba;
+                clip-path: polygon(50% 0, 100% 100%, 0 100%);
+              "
+            ></div>
+            <div
+              style="
+                position: absolute;
+                left: 240px;
+                bottom: 0;
+                width: 200px;
+                height: 180px;
+                background: #7c9c97;
+                clip-path: polygon(50% 0, 100% 100%, 0 100%);
+              "
+            ></div>
+            <div
+              style="
+                position: absolute;
+                left: 210px;
+                bottom: 260px;
+                width: 16px;
+                height: 16px;
+                background: #c98a6e;
+                transform: rotate(45deg);
+              "
+            ></div>
+          </div>
+          <div style="position: relative; z-index: 2">
+            <div
+              style="
+                font-size: 11px;
+                letter-spacing: 0.46em;
+                color: #8c8676;
+                padding-left: 0.46em;
+                margin-bottom: 30px;
+              "
+            >
+              DESIGN SYSTEM &nbsp;·&nbsp; VERSION 1.0
+            </div>
+            <h1
+              style="
+                font-family: &quot;Marcellus&quot;, serif;
+                font-size: 86px;
+                letter-spacing: 0.26em;
+                padding-left: 0.26em;
+                color: #43403a;
+                line-height: 1;
+              "
+            >
+              ALIGNER
+            </h1>
+            <p
+              style="
+                max-width: 520px;
+                margin-top: 30px;
+                font-size: 16px;
+                line-height: 1.7;
+                color: #6f6a5c;
+              "
+            >
+              A calm, tactile learning game that teaches the seven principles of
+              visual design. The system is quiet by intention — restrained
+              colour, generous space, and one elegant typeface doing most of the
+              work.
+            </p>
+          </div>
+        </header>
+
+        <!-- ===== 01 · COLOR ===== -->
+        <section
+          style="
+            padding: 72px 80px;
+            border-top: 1px solid rgba(67, 64, 58, 0.1);
+          "
+        >
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              gap: 18px;
+              margin-bottom: 10px;
+            "
+          >
+            <span
+              style="
+                font-family: &quot;Marcellus&quot;, serif;
+                font-size: 15px;
+                color: #6e8e89;
+                letter-spacing: 0.1em;
+              "
+              >01</span
+            >
+            <span style="width: 34px; height: 1px; background: #bdb49c"></span>
+            <span
+              style="font-size: 11px; letter-spacing: 0.34em; color: #9a9484"
+              >COLOR</span
+            >
+          </div>
+          <h2
+            style="
+              font-family: &quot;Marcellus&quot;, serif;
+              font-size: 32px;
+              letter-spacing: 0.06em;
+              color: #43403a;
+              margin-bottom: 12px;
+            "
+          >
+            Palette
+          </h2>
+          <p
+            style="
+              max-width: 560px;
+              font-size: 14px;
+              line-height: 1.7;
+              color: #8c8676;
+              margin-bottom: 44px;
+            "
+          >
+            Warm parchment foundation, a single dusty-teal accent, and a small
+            family of muted tones for the draggable shapes. Saturation stays low
+            throughout — nothing shouts.
+          </p>
+
+          <div
+            style="
+              font-size: 10px;
+              letter-spacing: 0.32em;
+              color: #9a9484;
+              margin-bottom: 20px;
+            "
+          >
+            FOUNDATION
+          </div>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(4, 1fr);
+              gap: 26px;
+              margin-bottom: 48px;
+            "
+          >
+            <div>
+              <div
+                style="
+                  height: 120px;
+                  border-radius: 14px;
+                  background: #f3eee2;
+                  border: 1px solid rgba(67, 64, 58, 0.12);
+                "
+              ></div>
+              <div
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 15px;
+                  margin-top: 13px;
+                "
+              >
+                Parchment
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  letter-spacing: 0.1em;
+                  color: #9a9484;
+                  margin-top: 3px;
+                "
+              >
+                #F3EEE2
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  color: #8c8676;
+                  margin-top: 7px;
+                  line-height: 1.5;
+                "
+              >
+                Primary background for all screens.
+              </div>
+            </div>
+            <div>
+              <div
+                style="
+                  height: 120px;
+                  border-radius: 14px;
+                  background: #fbf8f0;
+                  border: 1px solid rgba(67, 64, 58, 0.12);
+                "
+              ></div>
+              <div
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 15px;
+                  margin-top: 13px;
+                "
+              >
+                Cream Surface
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  letter-spacing: 0.1em;
+                  color: #9a9484;
+                  margin-top: 3px;
+                "
+              >
+                #FBF8F0
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  color: #8c8676;
+                  margin-top: 7px;
+                  line-height: 1.5;
+                "
+              >
+                Cards, panels, sliders, raised UI.
+              </div>
+            </div>
+            <div>
+              <div
+                style="
+                  height: 120px;
+                  border-radius: 14px;
+                  background: #e4dac4;
+                  border: 1px solid rgba(67, 64, 58, 0.08);
+                "
+              ></div>
+              <div
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 15px;
+                  margin-top: 13px;
+                "
+              >
+                Parchment Deep
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  letter-spacing: 0.1em;
+                  color: #9a9484;
+                  margin-top: 3px;
+                "
+              >
+                #E4DAC4
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  color: #8c8676;
+                  margin-top: 7px;
+                  line-height: 1.5;
+                "
+              >
+                Gradient base, depth at screen edges.
+              </div>
+            </div>
+            <div>
+              <div
+                style="height: 120px; border-radius: 14px; background: #43403a"
+              ></div>
+              <div
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 15px;
+                  margin-top: 13px;
+                "
+              >
+                Ink
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  letter-spacing: 0.1em;
+                  color: #9a9484;
+                  margin-top: 3px;
+                "
+              >
+                #43403A
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  color: #8c8676;
+                  margin-top: 7px;
+                  line-height: 1.5;
+                "
+              >
+                Headings &amp; primary text. Warm charcoal, never pure black.
+              </div>
+            </div>
+          </div>
+
+          <div
+            style="
+              font-size: 10px;
+              letter-spacing: 0.32em;
+              color: #9a9484;
+              margin-bottom: 20px;
+            "
+          >
+            INK SCALE
+          </div>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(4, 1fr);
+              gap: 26px;
+              margin-bottom: 48px;
+            "
+          >
+            <div>
+              <div
+                style="height: 96px; border-radius: 14px; background: #43403a"
+              ></div>
+              <div
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 14px;
+                  margin-top: 12px;
+                "
+              >
+                Ink
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  letter-spacing: 0.1em;
+                  color: #9a9484;
+                  margin-top: 3px;
+                "
+              >
+                #43403A · titles
+              </div>
+            </div>
+            <div>
+              <div
+                style="height: 96px; border-radius: 14px; background: #5a574e"
+              ></div>
+              <div
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 14px;
+                  margin-top: 12px;
+                "
+              >
+                Ink 80
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  letter-spacing: 0.1em;
+                  color: #9a9484;
+                  margin-top: 3px;
+                "
+              >
+                #5A574E · labels
+              </div>
+            </div>
+            <div>
+              <div
+                style="height: 96px; border-radius: 14px; background: #6f6a5c"
+              ></div>
+              <div
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 14px;
+                  margin-top: 12px;
+                "
+              >
+                Ink Soft
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  letter-spacing: 0.1em;
+                  color: #9a9484;
+                  margin-top: 3px;
+                "
+              >
+                #6F6A5C · body
+              </div>
+            </div>
+            <div>
+              <div
+                style="height: 96px; border-radius: 14px; background: #9a9484"
+              ></div>
+              <div
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 14px;
+                  margin-top: 12px;
+                "
+              >
+                Ink Muted
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  letter-spacing: 0.1em;
+                  color: #9a9484;
+                  margin-top: 3px;
+                "
+              >
+                #9A9484 · meta &amp; eyebrows
+              </div>
+            </div>
+          </div>
+
+          <div
+            style="
+              font-size: 10px;
+              letter-spacing: 0.32em;
+              color: #9a9484;
+              margin-bottom: 20px;
+            "
+          >
+            ACCENT · TEAL
+          </div>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(4, 1fr);
+              gap: 26px;
+              margin-bottom: 48px;
+            "
+          >
+            <div>
+              <div
+                style="height: 96px; border-radius: 14px; background: #4f6f6a"
+              ></div>
+              <div
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 14px;
+                  margin-top: 12px;
+                "
+              >
+                Teal Deep
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  letter-spacing: 0.1em;
+                  color: #9a9484;
+                  margin-top: 3px;
+                "
+              >
+                #4F6F6A
+              </div>
+            </div>
+            <div>
+              <div
+                style="height: 96px; border-radius: 14px; background: #6e8e89"
+              ></div>
+              <div
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 14px;
+                  margin-top: 12px;
+                "
+              >
+                Teal
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  letter-spacing: 0.1em;
+                  color: #9a9484;
+                  margin-top: 3px;
+                "
+              >
+                #6E8E89 · primary
+              </div>
+            </div>
+            <div>
+              <div
+                style="height: 96px; border-radius: 14px; background: #7c9c97"
+              ></div>
+              <div
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 14px;
+                  margin-top: 12px;
+                "
+              >
+                Teal Light
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  letter-spacing: 0.1em;
+                  color: #9a9484;
+                  margin-top: 3px;
+                "
+              >
+                #7C9C97
+              </div>
+            </div>
+            <div>
+              <div
+                style="height: 96px; border-radius: 14px; background: #aac0ba"
+              ></div>
+              <div
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 14px;
+                  margin-top: 12px;
+                "
+              >
+                Teal Pale
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  letter-spacing: 0.1em;
+                  color: #9a9484;
+                  margin-top: 3px;
+                "
+              >
+                #AAC0BA
+              </div>
+            </div>
+          </div>
+
+          <div
+            style="
+              font-size: 10px;
+              letter-spacing: 0.32em;
+              color: #9a9484;
+              margin-bottom: 20px;
+            "
+          >
+            FEEDBACK &amp; SHAPE TONES
+          </div>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(4, 1fr);
+              gap: 26px;
+            "
+          >
+            <div>
+              <div
+                style="height: 96px; border-radius: 14px; background: #c98a6e"
+              ></div>
+              <div
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 14px;
+                  margin-top: 12px;
+                "
+              >
+                Clay
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  letter-spacing: 0.1em;
+                  color: #9a9484;
+                  margin-top: 3px;
+                "
+              >
+                #C98A6E
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  color: #8c8676;
+                  margin-top: 7px;
+                  line-height: 1.5;
+                "
+              >
+                Error / "needs work" feedback &amp; warm shape accent.
+              </div>
+            </div>
+            <div>
+              <div
+                style="height: 96px; border-radius: 14px; background: #a7b9a1"
+              ></div>
+              <div
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 14px;
+                  margin-top: 12px;
+                "
+              >
+                Sage
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  letter-spacing: 0.1em;
+                  color: #9a9484;
+                  margin-top: 3px;
+                "
+              >
+                #A7B9A1
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  color: #8c8676;
+                  margin-top: 7px;
+                  line-height: 1.5;
+                "
+              >
+                Puzzle shape tone.
+              </div>
+            </div>
+            <div>
+              <div
+                style="height: 96px; border-radius: 14px; background: #9fb6be"
+              ></div>
+              <div
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 14px;
+                  margin-top: 12px;
+                "
+              >
+                Dusty Blue
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  letter-spacing: 0.1em;
+                  color: #9a9484;
+                  margin-top: 3px;
+                "
+              >
+                #9FB6BE
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  color: #8c8676;
+                  margin-top: 7px;
+                  line-height: 1.5;
+                "
+              >
+                Puzzle shape tone.
+              </div>
+            </div>
+            <div>
+              <div
+                style="height: 96px; border-radius: 14px; background: #d8c7a2"
+              ></div>
+              <div
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 14px;
+                  margin-top: 12px;
+                "
+              >
+                Sand
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  letter-spacing: 0.1em;
+                  color: #9a9484;
+                  margin-top: 3px;
+                "
+              >
+                #D8C7A2
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  color: #8c8676;
+                  margin-top: 7px;
+                  line-height: 1.5;
+                "
+              >
+                Puzzle shape tone.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 02 · TYPOGRAPHY ===== -->
+        <section
+          style="
+            padding: 72px 80px;
+            border-top: 1px solid rgba(67, 64, 58, 0.1);
+          "
+        >
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              gap: 18px;
+              margin-bottom: 10px;
+            "
+          >
+            <span
+              style="
+                font-family: &quot;Marcellus&quot;, serif;
+                font-size: 15px;
+                color: #6e8e89;
+                letter-spacing: 0.1em;
+              "
+              >02</span
+            >
+            <span style="width: 34px; height: 1px; background: #bdb49c"></span>
+            <span
+              style="font-size: 11px; letter-spacing: 0.34em; color: #9a9484"
+              >TYPE</span
+            >
+          </div>
+          <h2
+            style="
+              font-family: &quot;Marcellus&quot;, serif;
+              font-size: 32px;
+              letter-spacing: 0.06em;
+              color: #43403a;
+              margin-bottom: 12px;
+            "
+          >
+            Typography
+          </h2>
+          <p
+            style="
+              max-width: 560px;
+              font-size: 14px;
+              line-height: 1.7;
+              color: #8c8676;
+              margin-bottom: 48px;
+            "
+          >
+            Two families. Marcellus carries every title, label and button —
+            almost always uppercase with wide tracking. Jost handles small
+            functional text where Marcellus would feel heavy.
+          </p>
+
+          <!-- specimen Marcellus -->
+          <div
+            style="
+              display: grid;
+              grid-template-columns: 240px 1fr;
+              gap: 48px;
+              align-items: center;
+              padding: 32px;
+              background: #fbf8f0;
+              border: 1px solid rgba(67, 64, 58, 0.07);
+              border-radius: 20px;
+              margin-bottom: 24px;
+            "
+          >
+            <div
+              style="
+                font-family: &quot;Marcellus&quot;, serif;
+                font-size: 128px;
+                line-height: 1;
+                color: #43403a;
+              "
+            >
+              Aa
+            </div>
+            <div>
+              <div style="display: flex; align-items: baseline; gap: 14px">
+                <span
+                  style="
+                    font-family: &quot;Marcellus&quot;, serif;
+                    font-size: 24px;
+                    letter-spacing: 0.04em;
+                  "
+                  >Marcellus</span
+                ><span
+                  style="
+                    font-size: 11px;
+                    letter-spacing: 0.24em;
+                    color: #6e8e89;
+                  "
+                  >DISPLAY · LABELS · BUTTONS</span
+                >
+              </div>
+              <p
+                style="
+                  font-size: 13.5px;
+                  line-height: 1.7;
+                  color: #8c8676;
+                  margin: 14px 0 18px;
+                  max-width: 420px;
+                "
+              >
+                A refined roman serif with classical proportions. Set uppercase
+                with .06–.42em tracking; never use it below 11px.
+              </p>
+              <div
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 19px;
+                  letter-spacing: 0.08em;
+                  color: #5a574e;
+                  line-height: 1.5;
+                "
+              >
+                ABCDEFGHIJKLMNOPQRSTUVWXYZ<br />abcdefghijklmnopqrstuvwxyz&nbsp;&nbsp;1234567890
+              </div>
+            </div>
+          </div>
+
+          <!-- specimen Jost -->
+          <div
+            style="
+              display: grid;
+              grid-template-columns: 240px 1fr;
+              gap: 48px;
+              align-items: center;
+              padding: 32px;
+              background: #fbf8f0;
+              border: 1px solid rgba(67, 64, 58, 0.07);
+              border-radius: 20px;
+              margin-bottom: 48px;
+            "
+          >
+            <div
+              style="
+                font-family: &quot;Jost&quot;, sans-serif;
+                font-weight: 300;
+                font-size: 128px;
+                line-height: 1;
+                color: #43403a;
+              "
+            >
+              Aa
+            </div>
+            <div>
+              <div style="display: flex; align-items: baseline; gap: 14px">
+                <span
+                  style="
+                    font-family: &quot;Jost&quot;, sans-serif;
+                    font-weight: 400;
+                    font-size: 24px;
+                  "
+                  >Jost</span
+                ><span
+                  style="
+                    font-size: 11px;
+                    letter-spacing: 0.24em;
+                    color: #6e8e89;
+                  "
+                  >BODY · META · UI</span
+                >
+              </div>
+              <p
+                style="
+                  font-size: 13.5px;
+                  line-height: 1.7;
+                  color: #8c8676;
+                  margin: 14px 0 18px;
+                  max-width: 420px;
+                "
+              >
+                A geometric sans in Light &amp; Regular. Used for paragraphs,
+                status text, hex values and the status bar. Sentence case for
+                prose, wide tracking for tiny labels.
+              </p>
+              <div
+                style="
+                  font-family: &quot;Jost&quot;, sans-serif;
+                  font-weight: 300;
+                  font-size: 19px;
+                  color: #5a574e;
+                  line-height: 1.5;
+                "
+              >
+                ABCDEFGHIJKLMNOPQRSTUVWXYZ<br />abcdefghijklmnopqrstuvwxyz&nbsp;&nbsp;1234567890
+              </div>
+            </div>
+          </div>
+
+          <!-- scale -->
+          <div
+            style="
+              font-size: 10px;
+              letter-spacing: 0.32em;
+              color: #9a9484;
+              margin-bottom: 8px;
+            "
+          >
+            TYPE SCALE
+          </div>
+          <div style="display: flex; flex-direction: column">
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 30px;
+                padding: 22px 0;
+                border-bottom: 1px solid rgba(67, 64, 58, 0.09);
+              "
+            >
+              <span
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 40px;
+                  letter-spacing: 0.34em;
+                  padding-left: 0.34em;
+                  color: #43403a;
+                "
+                >ALIGNER</span
+              >
+              <span
+                style="
+                  font-size: 12px;
+                  letter-spacing: 0.1em;
+                  color: #9a9484;
+                  text-align: right;
+                  white-space: nowrap;
+                "
+                >Marcellus · 46 / .34em<br />Wordmark</span
+              >
+            </div>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 30px;
+                padding: 22px 0;
+                border-bottom: 1px solid rgba(67, 64, 58, 0.09);
+              "
+            >
+              <span
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 30px;
+                  letter-spacing: 0.18em;
+                  padding-left: 0.18em;
+                  color: #43403a;
+                "
+                >WHITE SPACE</span
+              >
+              <span
+                style="
+                  font-size: 12px;
+                  letter-spacing: 0.1em;
+                  color: #9a9484;
+                  text-align: right;
+                  white-space: nowrap;
+                "
+                >Marcellus · 30 / .18em<br />Principle title</span
+              >
+            </div>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 30px;
+                padding: 22px 0;
+                border-bottom: 1px solid rgba(67, 64, 58, 0.09);
+              "
+            >
+              <span
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 25px;
+                  letter-spacing: 0.28em;
+                  padding-left: 0.28em;
+                  color: #43403a;
+                "
+                >SETTINGS</span
+              >
+              <span
+                style="
+                  font-size: 12px;
+                  letter-spacing: 0.1em;
+                  color: #9a9484;
+                  text-align: right;
+                  white-space: nowrap;
+                "
+                >Marcellus · 25 / .28em<br />Screen title</span
+              >
+            </div>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 30px;
+                padding: 22px 0;
+                border-bottom: 1px solid rgba(67, 64, 58, 0.09);
+              "
+            >
+              <span
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 14px;
+                  letter-spacing: 0.16em;
+                  color: #5a574e;
+                "
+                >LANGUAGE</span
+              >
+              <span
+                style="
+                  font-size: 12px;
+                  letter-spacing: 0.1em;
+                  color: #9a9484;
+                  text-align: right;
+                  white-space: nowrap;
+                "
+                >Marcellus · 13 / .16em<br />UI label</span
+              >
+            </div>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 30px;
+                padding: 22px 0;
+                border-bottom: 1px solid rgba(67, 64, 58, 0.09);
+              "
+            >
+              <span
+                style="
+                  font-size: 10px;
+                  letter-spacing: 0.42em;
+                  color: #9a9484;
+                  padding-left: 0.42em;
+                "
+                >SEVEN PRINCIPLES OF DESIGN</span
+              >
+              <span
+                style="
+                  font-size: 12px;
+                  letter-spacing: 0.1em;
+                  color: #9a9484;
+                  text-align: right;
+                  white-space: nowrap;
+                "
+                >Jost · 10 / .42em<br />Eyebrow</span
+              >
+            </div>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 30px;
+                padding: 22px 0;
+                border-bottom: 1px solid rgba(67, 64, 58, 0.09);
+              "
+            >
+              <span
+                style="
+                  font-family: &quot;Jost&quot;, sans-serif;
+                  font-size: 14px;
+                  color: #6f6a5c;
+                  max-width: 520px;
+                  line-height: 1.6;
+                "
+                >Give each element room to breathe. The composition becomes
+                calmer and every element reads on its own.</span
+              >
+              <span
+                style="
+                  font-size: 12px;
+                  letter-spacing: 0.1em;
+                  color: #9a9484;
+                  text-align: right;
+                  white-space: nowrap;
+                "
+                >Jost · 14 / 1.7<br />Body</span
+              >
+            </div>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 30px;
+                padding: 22px 0;
+              "
+            >
+              <span
+                style="font-size: 9px; letter-spacing: 0.28em; color: #6e8e89"
+                >COMPLETE</span
+              >
+              <span
+                style="
+                  font-size: 12px;
+                  letter-spacing: 0.1em;
+                  color: #9a9484;
+                  text-align: right;
+                  white-space: nowrap;
+                "
+                >Jost · 9 / .28em<br />Status meta</span
+              >
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 03 · ICONOGRAPHY ===== -->
+        <section
+          style="
+            padding: 72px 80px;
+            border-top: 1px solid rgba(67, 64, 58, 0.1);
+          "
+        >
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              gap: 18px;
+              margin-bottom: 10px;
+            "
+          >
+            <span
+              style="
+                font-family: &quot;Marcellus&quot;, serif;
+                font-size: 15px;
+                color: #6e8e89;
+                letter-spacing: 0.1em;
+              "
+              >03</span
+            >
+            <span style="width: 34px; height: 1px; background: #bdb49c"></span>
+            <span
+              style="font-size: 11px; letter-spacing: 0.34em; color: #9a9484"
+              >ICONS</span
+            >
+          </div>
+          <h2
+            style="
+              font-family: &quot;Marcellus&quot;, serif;
+              font-size: 32px;
+              letter-spacing: 0.06em;
+              color: #43403a;
+              margin-bottom: 12px;
+            "
+          >
+            Iconography
+          </h2>
+          <p
+            style="
+              max-width: 560px;
+              font-size: 14px;
+              line-height: 1.7;
+              color: #8c8676;
+              margin-bottom: 40px;
+            "
+          >
+            A single thin line set — 1.4px stroke, rounded caps and joins, drawn
+            on a 24px grid, coloured with
+            <span style="color: #5a574e">currentColor</span>. No fills, no
+            two-tone. Quiet and consistent with the type.
+          </p>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(6, 1fr);
+              gap: 18px;
+              color: #5a574e;
+            "
+          >
+            <div
+              style="
+                aspect-ratio: 1;
+                background: #fbf8f0;
+                border: 1px solid rgba(67, 64, 58, 0.07);
+                border-radius: 16px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+              "
+            >
+              <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="3.2"></circle>
+                <path
+                  d="M12 2.5v3M12 18.5v3M21.5 12h-3M5.5 12h-3M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1M18.7 18.7l-2.1-2.1M7.4 7.4 5.3 5.3"
+                ></path></svg
+              ><span
+                style="font-size: 9.5px; letter-spacing: 0.14em; color: #9a9484"
+                >SETTINGS</span
+              >
+            </div>
+            <div
+              style="
+                aspect-ratio: 1;
+                background: #fbf8f0;
+                border: 1px solid rgba(67, 64, 58, 0.07);
+                border-radius: 16px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+              "
+            >
+              <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M9 17V5l10-2v12"></path>
+                <circle cx="6.5" cy="17" r="2.8"></circle>
+                <circle cx="16.5" cy="15" r="2.8"></circle></svg
+              ><span
+                style="font-size: 9.5px; letter-spacing: 0.14em; color: #9a9484"
+                >MUSIC</span
+              >
+            </div>
+            <div
+              style="
+                aspect-ratio: 1;
+                background: #fbf8f0;
+                border: 1px solid rgba(67, 64, 58, 0.07);
+                border-radius: 16px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+              "
+            >
+              <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4 9.5h3l5-4v13l-5-4H4z"></path>
+                <path d="M16 9a3.5 3.5 0 0 1 0 6"></path>
+                <path d="M18.5 6.5a7 7 0 0 1 0 11"></path></svg
+              ><span
+                style="font-size: 9.5px; letter-spacing: 0.14em; color: #9a9484"
+                >SOUND</span
+              >
+            </div>
+            <div
+              style="
+                aspect-ratio: 1;
+                background: #fbf8f0;
+                border: 1px solid rgba(67, 64, 58, 0.07);
+                border-radius: 16px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+              "
+            >
+              <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M3 12h18"></path>
+                <path
+                  d="M12 3c2.5 2.5 2.5 15.5 0 18M12 3c-2.5 2.5-2.5 15.5 0 18"
+                ></path></svg
+              ><span
+                style="font-size: 9.5px; letter-spacing: 0.14em; color: #9a9484"
+                >LANGUAGE</span
+              >
+            </div>
+            <div
+              style="
+                aspect-ratio: 1;
+                background: #fbf8f0;
+                border: 1px solid rgba(67, 64, 58, 0.07);
+                border-radius: 16px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+              "
+            >
+              <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 11v5"></path>
+                <circle
+                  cx="12"
+                  cy="7.8"
+                  r="0.8"
+                  fill="currentColor"
+                  stroke="none"
+                ></circle></svg
+              ><span
+                style="font-size: 9.5px; letter-spacing: 0.14em; color: #9a9484"
+                >CREDITS</span
+              >
+            </div>
+            <div
+              style="
+                aspect-ratio: 1;
+                background: #fbf8f0;
+                border: 1px solid rgba(67, 64, 58, 0.07);
+                border-radius: 16px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+              "
+            >
+              <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"></path>
+                <polyline points="3 3.5 3 8 7.5 8"></polyline></svg
+              ><span
+                style="font-size: 9.5px; letter-spacing: 0.14em; color: #9a9484"
+                >RESTORE</span
+              >
+            </div>
+            <div
+              style="
+                aspect-ratio: 1;
+                background: #fbf8f0;
+                border: 1px solid rgba(67, 64, 58, 0.07);
+                border-radius: 16px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+              "
+            >
+              <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="15 5 8 12 15 19"></polyline></svg
+              ><span
+                style="font-size: 9.5px; letter-spacing: 0.14em; color: #9a9484"
+                >BACK</span
+              >
+            </div>
+            <div
+              style="
+                aspect-ratio: 1;
+                background: #fbf8f0;
+                border: 1px solid rgba(67, 64, 58, 0.07);
+                border-radius: 16px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+              "
+            >
+              <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              >
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+                <line x1="18" y1="6" x2="6" y2="18"></line></svg
+              ><span
+                style="font-size: 9.5px; letter-spacing: 0.14em; color: #9a9484"
+                >CLOSE</span
+              >
+            </div>
+            <div
+              style="
+                aspect-ratio: 1;
+                background: #fbf8f0;
+                border: 1px solid rgba(67, 64, 58, 0.07);
+                border-radius: 16px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+              "
+            >
+              <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M7 4h10v4a5 5 0 0 1-10 0z"></path>
+                <path
+                  d="M7 5H4.5a2.5 2.5 0 0 0 2.6 3M17 5h2.5a2.5 2.5 0 0 1-2.6 3"
+                ></path>
+                <path d="M12 13v3M8.5 20h7M9.5 20l.5-2.5h4l.5 2.5"></path></svg
+              ><span
+                style="font-size: 9.5px; letter-spacing: 0.14em; color: #9a9484"
+                >TROPHY</span
+              >
+            </div>
+            <div
+              style="
+                aspect-ratio: 1;
+                background: #fbf8f0;
+                border: 1px solid rgba(67, 64, 58, 0.07);
+                border-radius: 16px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+                color: #6e8e89;
+              "
+            >
+              <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="4 12 10 18 20 6"></polyline></svg
+              ><span
+                style="font-size: 9.5px; letter-spacing: 0.14em; color: #9a9484"
+                >CHECK</span
+              >
+            </div>
+            <div
+              style="
+                aspect-ratio: 1;
+                background: #fbf8f0;
+                border: 1px solid rgba(67, 64, 58, 0.07);
+                border-radius: 16px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+              "
+            >
+              <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"></path>
+                <polyline points="21 3.5 21 8 16.5 8"></polyline></svg
+              ><span
+                style="font-size: 9.5px; letter-spacing: 0.14em; color: #9a9484"
+                >RESET</span
+              >
+            </div>
+            <div
+              style="
+                aspect-ratio: 1;
+                background: #fbf8f0;
+                border: 1px solid rgba(67, 64, 58, 0.07);
+                border-radius: 16px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+              "
+            >
+              <span
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 22px;
+                "
+                >?</span
+              ><span
+                style="font-size: 9.5px; letter-spacing: 0.14em; color: #9a9484"
+                >HINT</span
+              >
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 04 · SHAPES & MOTIF ===== -->
+        <section
+          style="
+            padding: 72px 80px;
+            border-top: 1px solid rgba(67, 64, 58, 0.1);
+          "
+        >
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              gap: 18px;
+              margin-bottom: 10px;
+            "
+          >
+            <span
+              style="
+                font-family: &quot;Marcellus&quot;, serif;
+                font-size: 15px;
+                color: #6e8e89;
+                letter-spacing: 0.1em;
+              "
+              >04</span
+            >
+            <span style="width: 34px; height: 1px; background: #bdb49c"></span>
+            <span
+              style="font-size: 11px; letter-spacing: 0.34em; color: #9a9484"
+              >FORM</span
+            >
+          </div>
+          <h2
+            style="
+              font-family: &quot;Marcellus&quot;, serif;
+              font-size: 32px;
+              letter-spacing: 0.06em;
+              color: #43403a;
+              margin-bottom: 12px;
+            "
+          >
+            Shapes &amp; Motif
+          </h2>
+          <p
+            style="
+              max-width: 560px;
+              font-size: 14px;
+              line-height: 1.7;
+              color: #8c8676;
+              margin-bottom: 40px;
+            "
+          >
+            Puzzle elements are flat primitives — circle, triangle, rounded bar,
+            rounded square — in the muted tones. Layered triangles form the
+            recurring "monument" landscape that anchors the brand, echoing the
+            low-poly geometry of the inspiration.
+          </p>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              gap: 28px;
+              margin-bottom: 28px;
+            "
+          >
+            <div
+              style="
+                background: #fbf8f0;
+                border: 1px solid rgba(67, 64, 58, 0.07);
+                border-radius: 20px;
+                padding: 32px;
+              "
+            >
+              <div
+                style="
+                  font-size: 10px;
+                  letter-spacing: 0.3em;
+                  color: #9a9484;
+                  margin-bottom: 26px;
+                "
+              >
+                PRIMITIVES
+              </div>
+              <div style="display: flex; align-items: center; gap: 30px">
+                <div
+                  style="
+                    width: 64px;
+                    height: 64px;
+                    border-radius: 50%;
+                    background: #7c9c97;
+                  "
+                ></div>
+                <div
+                  style="
+                    width: 66px;
+                    height: 60px;
+                    background: #a7b9a1;
+                    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+                  "
+                ></div>
+                <div
+                  style="
+                    width: 54px;
+                    height: 54px;
+                    border-radius: 12px;
+                    background: #9fb6be;
+                    transform: rotate(8deg);
+                  "
+                ></div>
+                <div
+                  style="
+                    width: 96px;
+                    height: 26px;
+                    border-radius: 13px;
+                    background: #d8c7a2;
+                  "
+                ></div>
+              </div>
+            </div>
+            <div
+              style="
+                background: linear-gradient(165deg, #f5f0e5, #e7decb);
+                border: 1px solid rgba(67, 64, 58, 0.07);
+                border-radius: 20px;
+                padding: 32px;
+                position: relative;
+                overflow: hidden;
+              "
+            >
+              <div
+                style="
+                  font-size: 10px;
+                  letter-spacing: 0.3em;
+                  color: #9a9484;
+                  margin-bottom: 6px;
+                  position: relative;
+                  z-index: 2;
+                "
+              >
+                MONUMENT MOTIF
+              </div>
+              <div
+                style="
+                  position: absolute;
+                  left: 60px;
+                  bottom: 0;
+                  width: 160px;
+                  height: 130px;
+                  background: #ccd7d0;
+                  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+                "
+              ></div>
+              <div
+                style="
+                  position: absolute;
+                  left: 150px;
+                  bottom: 0;
+                  width: 150px;
+                  height: 160px;
+                  background: #aac0ba;
+                  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+                "
+              ></div>
+              <div
+                style="
+                  position: absolute;
+                  left: 230px;
+                  bottom: 0;
+                  width: 170px;
+                  height: 108px;
+                  background: #7c9c97;
+                  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+                "
+              ></div>
+              <div
+                style="
+                  position: absolute;
+                  left: 218px;
+                  bottom: 148px;
+                  width: 14px;
+                  height: 14px;
+                  background: #c98a6e;
+                  transform: rotate(45deg);
+                "
+              ></div>
+            </div>
+          </div>
+
+          <!-- feedback states -->
+          <div
+            style="
+              font-size: 10px;
+              letter-spacing: 0.3em;
+              color: #9a9484;
+              margin: 38px 0 22px;
+            "
+          >
+            PUZZLE FEEDBACK STATES
+          </div>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(3, 1fr);
+              gap: 28px;
+            "
+          >
+            <div
+              style="
+                background: #fbf8f0;
+                border: 1px solid rgba(67, 64, 58, 0.07);
+                border-radius: 20px;
+                padding: 28px;
+                display: flex;
+                gap: 22px;
+                align-items: center;
+              "
+            >
+              <div
+                style="
+                  position: relative;
+                  width: 72px;
+                  height: 72px;
+                  border: 1.5px dashed #c98a6e;
+                  border-radius: 16px;
+                  background: rgba(201, 138, 110, 0.07);
+                  flex-shrink: 0;
+                "
+              >
+                <div
+                  style="
+                    position: absolute;
+                    left: 12px;
+                    top: 12px;
+                    width: 30px;
+                    height: 30px;
+                    border-radius: 50%;
+                    background: #7c9c97;
+                  "
+                ></div>
+                <div
+                  style="
+                    position: absolute;
+                    left: 34px;
+                    top: 32px;
+                    width: 26px;
+                    height: 26px;
+                    border-radius: 7px;
+                    background: #d8c7a2;
+                  "
+                ></div>
+              </div>
+              <div>
+                <div
+                  style="
+                    font-family: &quot;Marcellus&quot;, serif;
+                    font-size: 14px;
+                    color: #43403a;
+                  "
+                >
+                  Too tight
+                </div>
+                <p
+                  style="
+                    font-size: 12px;
+                    line-height: 1.5;
+                    color: #8c8676;
+                    margin-top: 5px;
+                  "
+                >
+                  Clay dashed frame + chip. Marks crowded / misplaced elements.
+                </p>
+              </div>
+            </div>
+            <div
+              style="
+                background: #fbf8f0;
+                border: 1px solid rgba(67, 64, 58, 0.07);
+                border-radius: 20px;
+                padding: 28px;
+                display: flex;
+                gap: 22px;
+                align-items: center;
+              "
+            >
+              <div
+                style="
+                  width: 60px;
+                  height: 60px;
+                  border-radius: 13px;
+                  background: #6e8e89;
+                  box-shadow: 0 0 0 6px rgba(110, 142, 137, 0.14);
+                  flex-shrink: 0;
+                  margin: 6px;
+                "
+              ></div>
+              <div>
+                <div
+                  style="
+                    font-family: &quot;Marcellus&quot;, serif;
+                    font-size: 14px;
+                    color: #43403a;
+                  "
+                >
+                  Well placed
+                </div>
+                <p
+                  style="
+                    font-size: 12px;
+                    line-height: 1.5;
+                    color: #8c8676;
+                    margin-top: 5px;
+                  "
+                >
+                  Soft teal halo, optional check. Confirms a correct position.
+                </p>
+              </div>
+            </div>
+            <div
+              style="
+                background: #fbf8f0;
+                border: 1px solid rgba(67, 64, 58, 0.07);
+                border-radius: 20px;
+                padding: 28px;
+                display: flex;
+                gap: 22px;
+                align-items: center;
+              "
+            >
+              <div
+                style="
+                  width: 72px;
+                  height: 72px;
+                  border: 1.7px dashed rgba(110, 142, 137, 0.55);
+                  border-radius: 16px;
+                  background: rgba(110, 142, 137, 0.05);
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  color: rgba(79, 111, 106, 0.6);
+                  font-size: 9px;
+                  letter-spacing: 0.2em;
+                  flex-shrink: 0;
+                "
+              >
+                DROP
+              </div>
+              <div>
+                <div
+                  style="
+                    font-family: &quot;Marcellus&quot;, serif;
+                    font-size: 14px;
+                    color: #43403a;
+                  "
+                >
+                  Target slot
+                </div>
+                <p
+                  style="
+                    font-size: 12px;
+                    line-height: 1.5;
+                    color: #8c8676;
+                    margin-top: 5px;
+                  "
+                >
+                  Ghosted teal outline showing where an element belongs.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 05 · COMPONENTS ===== -->
+        <section
+          style="
+            padding: 72px 80px;
+            border-top: 1px solid rgba(67, 64, 58, 0.1);
+          "
+        >
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              gap: 18px;
+              margin-bottom: 10px;
+            "
+          >
+            <span
+              style="
+                font-family: &quot;Marcellus&quot;, serif;
+                font-size: 15px;
+                color: #6e8e89;
+                letter-spacing: 0.1em;
+              "
+              >05</span
+            >
+            <span style="width: 34px; height: 1px; background: #bdb49c"></span>
+            <span
+              style="font-size: 11px; letter-spacing: 0.34em; color: #9a9484"
+              >UI</span
+            >
+          </div>
+          <h2
+            style="
+              font-family: &quot;Marcellus&quot;, serif;
+              font-size: 32px;
+              letter-spacing: 0.06em;
+              color: #43403a;
+              margin-bottom: 40px;
+            "
+          >
+            Components
+          </h2>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px">
+            <!-- buttons -->
+            <div
+              style="
+                background: #fbf8f0;
+                border: 1px solid rgba(67, 64, 58, 0.07);
+                border-radius: 20px;
+                padding: 32px;
+              "
+            >
+              <div
+                style="
+                  font-size: 10px;
+                  letter-spacing: 0.3em;
+                  color: #9a9484;
+                  margin-bottom: 26px;
+                "
+              >
+                BUTTONS
+              </div>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 24px;
+                  flex-wrap: wrap;
+                "
+              >
+                <div
+                  style="
+                    width: 96px;
+                    height: 96px;
+                    border-radius: 50%;
+                    border: 1.4px solid rgba(67, 64, 58, 0.45);
+                    background: rgba(255, 255, 255, 0.4);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-family: &quot;Marcellus&quot;, serif;
+                    font-size: 12px;
+                    letter-spacing: 0.3em;
+                    padding-left: 0.3em;
+                    color: #43403a;
+                  "
+                >
+                  BEGIN
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 14px">
+                  <div
+                    style="
+                      display: inline-flex;
+                      align-items: center;
+                      gap: 10px;
+                      padding: 13px 28px;
+                      border-radius: 999px;
+                      background: #6e8e89;
+                      color: #f6f2e8;
+                      font-family: &quot;Marcellus&quot;, serif;
+                      font-size: 12px;
+                      letter-spacing: 0.2em;
+                      box-shadow: 0 12px 22px -10px rgba(110, 142, 137, 0.85);
+                    "
+                  >
+                    PRIMARY
+                  </div>
+                  <div
+                    style="
+                      display: inline-flex;
+                      align-items: center;
+                      gap: 10px;
+                      padding: 11px 26px;
+                      border-radius: 999px;
+                      border: 1px solid rgba(110, 142, 137, 0.45);
+                      background: rgba(110, 142, 137, 0.1);
+                      color: #4f6f6a;
+                      font-family: &quot;Marcellus&quot;, serif;
+                      font-size: 12px;
+                      letter-spacing: 0.2em;
+                    "
+                  >
+                    TINTED
+                  </div>
+                  <div
+                    style="
+                      display: inline-flex;
+                      align-items: center;
+                      gap: 10px;
+                      padding: 11px 26px;
+                      border-radius: 999px;
+                      border: 1px solid rgba(67, 64, 58, 0.2);
+                      color: #5a574e;
+                      font-family: &quot;Marcellus&quot;, serif;
+                      font-size: 12px;
+                      letter-spacing: 0.2em;
+                    "
+                  >
+                    GHOST
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- score meter -->
+            <div
+              style="
+                background: #fbf8f0;
+                border: 1px solid rgba(67, 64, 58, 0.07);
+                border-radius: 20px;
+                padding: 32px;
+              "
+            >
+              <div
+                style="
+                  font-size: 10px;
+                  letter-spacing: 0.3em;
+                  color: #9a9484;
+                  margin-bottom: 26px;
+                "
+              >
+                LIVE SCORE METER
+              </div>
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: baseline;
+                  margin-bottom: 9px;
+                "
+              >
+                <span
+                  style="
+                    font-size: 9.5px;
+                    letter-spacing: 0.26em;
+                    color: #8c8676;
+                  "
+                  >SIMILARITY TO SOLUTION</span
+                >
+                <span
+                  style="
+                    font-family: &quot;Marcellus&quot;, serif;
+                    font-size: 16px;
+                    color: #5d7d78;
+                  "
+                  >68<span style="font-size: 10px">%</span></span
+                >
+              </div>
+              <div
+                style="
+                  height: 6px;
+                  border-radius: 4px;
+                  background: rgba(67, 64, 58, 0.1);
+                  overflow: hidden;
+                  margin-bottom: 28px;
+                "
+              >
+                <div
+                  style="
+                    width: 68%;
+                    height: 100%;
+                    border-radius: 4px;
+                    background: linear-gradient(90deg, #86a39e, #6e8e89);
+                  "
+                ></div>
+              </div>
+              <div
+                style="
+                  font-size: 10px;
+                  letter-spacing: 0.3em;
+                  color: #9a9484;
+                  margin-bottom: 16px;
+                "
+              >
+                SLIDER
+              </div>
+              <div
+                style="
+                  position: relative;
+                  width: 100%;
+                  height: 4px;
+                  border-radius: 3px;
+                  background: rgba(67, 64, 58, 0.12);
+                "
+              >
+                <div
+                  style="
+                    position: absolute;
+                    left: 0;
+                    top: 0;
+                    height: 100%;
+                    width: 62%;
+                    background: #6e8e89;
+                    border-radius: 3px;
+                  "
+                ></div>
+                <div
+                  style="
+                    position: absolute;
+                    left: 62%;
+                    top: 50%;
+                    width: 16px;
+                    height: 16px;
+                    border-radius: 50%;
+                    background: #fbf8f0;
+                    border: 2px solid #6e8e89;
+                    transform: translate(-50%, -50%);
+                    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+                  "
+                ></div>
+              </div>
+            </div>
+
+            <!-- path nodes -->
+            <div
+              style="
+                background: #fbf8f0;
+                border: 1px solid rgba(67, 64, 58, 0.07);
+                border-radius: 20px;
+                padding: 32px;
+              "
+            >
+              <div
+                style="
+                  font-size: 10px;
+                  letter-spacing: 0.3em;
+                  color: #9a9484;
+                  margin-bottom: 26px;
+                "
+              >
+                JOURNEY NODES
+              </div>
+              <div style="display: flex; align-items: center; gap: 34px">
+                <div style="text-align: center">
+                  <div
+                    style="
+                      width: 54px;
+                      height: 54px;
+                      border-radius: 50%;
+                      background: #7c9c97;
+                      color: #f6f2e8;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      font-family: &quot;Marcellus&quot;, serif;
+                      font-size: 15px;
+                      box-shadow: 0 6px 14px -6px rgba(110, 142, 137, 0.7);
+                      margin: 0 auto;
+                    "
+                  >
+                    III
+                  </div>
+                  <div
+                    style="
+                      font-size: 9px;
+                      letter-spacing: 0.24em;
+                      color: #6e8e89;
+                      margin-top: 10px;
+                    "
+                  >
+                    COMPLETE
+                  </div>
+                </div>
+                <div style="text-align: center">
+                  <div
+                    style="
+                      width: 62px;
+                      height: 62px;
+                      border-radius: 50%;
+                      background: #fbf8f0;
+                      border: 2px solid #6e8e89;
+                      color: #4f6f6a;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      font-family: &quot;Marcellus&quot;, serif;
+                      font-size: 16px;
+                      box-shadow: 0 0 0 8px rgba(110, 142, 137, 0.13);
+                      margin: 0 auto;
+                    "
+                  >
+                    VII
+                  </div>
+                  <div
+                    style="
+                      font-size: 9px;
+                      letter-spacing: 0.24em;
+                      color: #c98a6e;
+                      margin-top: 10px;
+                    "
+                  >
+                    CURRENT
+                  </div>
+                </div>
+                <div style="text-align: center">
+                  <div
+                    style="
+                      width: 50px;
+                      height: 50px;
+                      border-radius: 50%;
+                      background: rgba(255, 255, 255, 0.5);
+                      border: 1px dashed rgba(67, 64, 58, 0.28);
+                      color: rgba(67, 64, 58, 0.34);
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      font-family: &quot;Marcellus&quot;, serif;
+                      font-size: 14px;
+                      margin: 0 auto;
+                    "
+                  >
+                    IX
+                  </div>
+                  <div
+                    style="
+                      font-size: 9px;
+                      letter-spacing: 0.24em;
+                      color: #b0a994;
+                      margin-top: 10px;
+                    "
+                  >
+                    LOCKED
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- chips & card -->
+            <div
+              style="
+                background: #fbf8f0;
+                border: 1px solid rgba(67, 64, 58, 0.07);
+                border-radius: 20px;
+                padding: 32px;
+              "
+            >
+              <div
+                style="
+                  font-size: 10px;
+                  letter-spacing: 0.3em;
+                  color: #9a9484;
+                  margin-bottom: 26px;
+                "
+              >
+                FEEDBACK CHIPS
+              </div>
+              <div
+                style="
+                  display: flex;
+                  gap: 14px;
+                  align-items: center;
+                  flex-wrap: wrap;
+                "
+              >
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    padding: 6px 13px;
+                    border-radius: 999px;
+                    background: #c98a6e;
+                    color: #fff;
+                    font-size: 9.5px;
+                    letter-spacing: 0.18em;
+                    font-weight: 500;
+                    box-shadow: 0 6px 14px -5px rgba(201, 138, 110, 0.7);
+                  "
+                >
+                  <span
+                    style="
+                      width: 5px;
+                      height: 5px;
+                      border-radius: 50%;
+                      background: #fff;
+                    "
+                  ></span
+                  >TOO TIGHT
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: 7px;
+                    padding: 6px 13px;
+                    border-radius: 999px;
+                    background: rgba(110, 142, 137, 0.14);
+                    color: #4f6f6a;
+                    font-size: 9.5px;
+                    letter-spacing: 0.18em;
+                    font-weight: 500;
+                  "
+                >
+                  <svg
+                    width="11"
+                    height="11"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="4 12 10 18 20 6"></polyline></svg
+                  >BALANCED
+                </div>
+              </div>
+              <div
+                style="
+                  font-size: 10px;
+                  letter-spacing: 0.3em;
+                  color: #9a9484;
+                  margin: 28px 0 14px;
+                "
+              >
+                RADIUS &amp; ELEVATION
+              </div>
+              <div style="display: flex; gap: 16px; align-items: flex-end">
+                <div style="text-align: center">
+                  <div
+                    style="
+                      width: 64px;
+                      height: 48px;
+                      border-radius: 46px;
+                      background: #fff;
+                      border: 1px solid rgba(67, 64, 58, 0.08);
+                    "
+                  ></div>
+                  <div style="font-size: 10px; color: #9a9484; margin-top: 8px">
+                    Screen 46
+                  </div>
+                </div>
+                <div style="text-align: center">
+                  <div
+                    style="
+                      width: 64px;
+                      height: 48px;
+                      border-radius: 20px;
+                      background: #fff;
+                      border: 1px solid rgba(67, 64, 58, 0.08);
+                    "
+                  ></div>
+                  <div style="font-size: 10px; color: #9a9484; margin-top: 8px">
+                    Card 20
+                  </div>
+                </div>
+                <div style="text-align: center">
+                  <div
+                    style="
+                      width: 64px;
+                      height: 48px;
+                      border-radius: 999px;
+                      background: #fff;
+                      box-shadow: 0 12px 22px -10px rgba(110, 142, 137, 0.6);
+                    "
+                  ></div>
+                  <div style="font-size: 10px; color: #9a9484; margin-top: 8px">
+                    Pill
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 06 · PRINCIPLES & VOICE ===== -->
+        <section
+          style="
+            padding: 72px 80px 88px;
+            border-top: 1px solid rgba(67, 64, 58, 0.1);
+            background: linear-gradient(180deg, #f3eee2, #eae1cd);
+          "
+        >
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              gap: 18px;
+              margin-bottom: 10px;
+            "
+          >
+            <span
+              style="
+                font-family: &quot;Marcellus&quot;, serif;
+                font-size: 15px;
+                color: #6e8e89;
+                letter-spacing: 0.1em;
+              "
+              >06</span
+            >
+            <span style="width: 34px; height: 1px; background: #bdb49c"></span>
+            <span
+              style="font-size: 11px; letter-spacing: 0.34em; color: #9a9484"
+              >PRINCIPLES</span
+            >
+          </div>
+          <h2
+            style="
+              font-family: &quot;Marcellus&quot;, serif;
+              font-size: 32px;
+              letter-spacing: 0.06em;
+              color: #43403a;
+              margin-bottom: 40px;
+            "
+          >
+            Design Tenets &amp; Voice
+          </h2>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(3, 1fr);
+              gap: 28px;
+              margin-bottom: 48px;
+            "
+          >
+            <div
+              style="
+                background: rgba(255, 255, 255, 0.45);
+                border-radius: 20px;
+                padding: 30px;
+              "
+            >
+              <div
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 18px;
+                  letter-spacing: 0.08em;
+                  color: #43403a;
+                  margin-bottom: 12px;
+                "
+              >
+                Space first
+              </div>
+              <p style="font-size: 13px; line-height: 1.7; color: #7a7568">
+                The interface practises what it teaches. White space is the
+                default; we add elements reluctantly.
+              </p>
+            </div>
+            <div
+              style="
+                background: rgba(255, 255, 255, 0.45);
+                border-radius: 20px;
+                padding: 30px;
+              "
+            >
+              <div
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 18px;
+                  letter-spacing: 0.08em;
+                  color: #43403a;
+                  margin-bottom: 12px;
+                "
+              >
+                One accent
+              </div>
+              <p style="font-size: 13px; line-height: 1.7; color: #7a7568">
+                Teal carries meaning. Clay appears only as feedback. Colour is
+                information, never decoration.
+              </p>
+            </div>
+            <div
+              style="
+                background: rgba(255, 255, 255, 0.45);
+                border-radius: 20px;
+                padding: 30px;
+              "
+            >
+              <div
+                style="
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 18px;
+                  letter-spacing: 0.08em;
+                  color: #43403a;
+                  margin-bottom: 12px;
+                "
+              >
+                Calm motion
+              </div>
+              <p style="font-size: 13px; line-height: 1.7; color: #7a7568">
+                Transitions are slow and eased. Nothing flashes, bounces or
+                demands attention.
+              </p>
+            </div>
+          </div>
+
+          <div
+            style="
+              font-size: 10px;
+              letter-spacing: 0.32em;
+              color: #9a9484;
+              margin-bottom: 24px;
+            "
+          >
+            VOICE — ENGLISH, ALWAYS
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px">
+            <div
+              style="
+                background: rgba(255, 255, 255, 0.45);
+                border-radius: 20px;
+                padding: 30px;
+                border-left: none;
+              "
+            >
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 12px;
+                  letter-spacing: 0.2em;
+                  color: #6e8e89;
+                  margin-bottom: 18px;
+                "
+              >
+                <span
+                  style="
+                    width: 18px;
+                    height: 18px;
+                    border-radius: 50%;
+                    background: #6e8e89;
+                    color: #fff;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                  "
+                  ><svg
+                    width="10"
+                    height="10"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="4 12 10 18 20 6"></polyline></svg></span
+                >DO
+              </div>
+              <p style="font-size: 13.5px; line-height: 1.8; color: #6f6a5c">
+                “Give each element room to breathe.”<br />“Nicely balanced —
+                keep going.”<br />Gentle, instructive, encouraging.
+              </p>
+            </div>
+            <div
+              style="
+                background: rgba(255, 255, 255, 0.45);
+                border-radius: 20px;
+                padding: 30px;
+              "
+            >
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  font-family: &quot;Marcellus&quot;, serif;
+                  font-size: 12px;
+                  letter-spacing: 0.2em;
+                  color: #c98a6e;
+                  margin-bottom: 18px;
+                "
+              >
+                <span
+                  style="
+                    width: 18px;
+                    height: 18px;
+                    border-radius: 50%;
+                    background: #c98a6e;
+                    color: #fff;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                  "
+                  ><svg
+                    width="10"
+                    height="10"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.8"
+                    stroke-linecap="round"
+                  >
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                    <line x1="18" y1="6" x2="6" y2="18"></line></svg></span
+                >DON'T
+              </div>
+              <p style="font-size: 13.5px; line-height: 1.8; color: #6f6a5c">
+                “WRONG! Try again!!!”<br />Exclamation pile-ups, scolding,
+                jargon, or rewarding speed over understanding.
+              </p>
+            </div>
+          </div>
+
+          <div style="margin-top: 64px; text-align: center">
+            <div
+              style="
+                font-family: &quot;Marcellus&quot;, serif;
+                font-size: 20px;
+                letter-spacing: 0.28em;
+                padding-left: 0.28em;
+                color: #43403a;
+              "
+            >
+              ALIGNER
+            </div>
+            <div
+              style="
+                font-size: 10px;
+                letter-spacing: 0.3em;
+                color: #9a9484;
+                margin-top: 10px;
+              "
+            >
+              DESIGN SYSTEM · 1.0 · 2026
+            </div>
+          </div>
+        </section>
+      </div>
+    </x-dc>
+  </body>
+</html>
