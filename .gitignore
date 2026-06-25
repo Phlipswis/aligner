@@ -187,3 +187,17 @@ Temporary Items
 .nfs*
 # VS Code
 *.vscode
+
+# React Native template build artifacts
+aligner/node_modules/
+aligner/android/.gradle/
+aligner/android/.kotlin/
+aligner/android/app/.cxx/
+aligner/android/build/
+aligner/android/app/build/
+aligner/android/local.properties
+aligner/ios/build/
+aligner/ios/Pods/
+aligner/ios/DerivedData/
+aligner/ios/**/*.xcuserstate
+aligner/ios/**/.xcode.env.local
