@@ -171,13 +171,6 @@ export default function JourneyScreen({
         })}
       </ScrollView>
 
-      {/* Home indicator */}
-      <View
-        style={[
-          styles.homeIndicator,
-          {bottom: insets.bottom > 0 ? insets.bottom - 4 : 9},
-        ]}
-      />
     </View>
   );
 }
@@ -380,13 +373,5 @@ const styles = StyleSheet.create({
     fontFamily: F.serif,
     fontSize: 14,
     color: 'rgba(67, 64, 58, 0.34)',
-  },
-  homeIndicator: {
-    position: 'absolute',
-    alignSelf: 'center',
-    width: 134,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: 'rgba(67, 64, 58, 0.25)',
   },
 });

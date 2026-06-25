@@ -196,13 +196,6 @@ export default function SettingsScreen({onClose}: Props) {
         <Text style={styles.versionText}>ALIGNER&nbsp;&nbsp;·&nbsp;&nbsp;1.0.0</Text>
       </View>
 
-      {/* Home indicator */}
-      <View
-        style={[
-          styles.homeIndicator,
-          {bottom: insets.bottom > 0 ? insets.bottom - 4 : 9},
-        ]}
-      />
     </View>
   );
 }
@@ -420,13 +413,5 @@ const styles = StyleSheet.create({
     fontSize: 11,
     letterSpacing: 2,
     color: 'rgba(67, 64, 58, 0.4)',
-  },
-  homeIndicator: {
-    position: 'absolute',
-    alignSelf: 'center',
-    width: 134,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: 'rgba(67, 64, 58, 0.25)',
   },
 });

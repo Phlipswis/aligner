@@ -68,8 +68,6 @@ export default function HomeScreen({onBegin, onSettings}: Props) {
         </TouchableOpacity>
       </View>
 
-      {/* Home indicator */}
-      <View style={[styles.homeIndicator, {bottom: insets.bottom > 0 ? insets.bottom - 4 : 9}]} />
     </View>
   );
 }
@@ -242,14 +240,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 40,
     zIndex: 3,
-  },
-  homeIndicator: {
-    position: 'absolute',
-    alignSelf: 'center',
-    width: 134,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: 'rgba(67, 64, 58, 0.28)',
-    zIndex: 5,
   },
 });
