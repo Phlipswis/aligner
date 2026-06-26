@@ -100,41 +100,44 @@ export default function JourneyScreen({
       </View>
 
       {/* Journey path */}
-      <ScrollView
-        style={styles.scrollArea}
-        contentContainerStyle={styles.pathContent}
-        showsVerticalScrollIndicator={false}>
+      <View style={styles.scrollArea}>
+        {/* Dotted center line — outside pathContent so left:'50%' is relative to full width */}
+        <View style={styles.dottedLine} pointerEvents="none" />
 
-        {/* Dotted center line */}
-        <View style={styles.dottedLine} />
+        <ScrollView
+          contentContainerStyle={styles.pathContent}
+          showsVerticalScrollIndicator={false}>
 
         {PRINCIPLES.map((principle, i) => {
           const state = getNodeState(i, completedCount);
           const isLeft = i % 2 === 0;
 
+          const statusColor =
+            state === 'current' ? C.clay
+            : state === 'complete' ? C.teal
+            : '#B0A994';
+          const statusLabel =
+            state === 'complete' ? 'COMPLETE'
+            : state === 'current' ? 'CONTINUE'
+            : 'LOCKED';
+
+          const label = (
+            <>
+              <Text style={styles.labelText}>{principle}</Text>
+              <Text style={[styles.statusText, {color: statusColor}]}>
+                {statusLabel}
+              </Text>
+            </>
+          );
+
           return (
             <View key={i} style={styles.nodeRow}>
-              {/* Left label */}
-              {isLeft && (
-                <View style={styles.labelLeft}>
-                  <Text style={styles.labelText}>{principle}</Text>
-                  <Text
-                    style={[
-                      styles.statusText,
-                      state === 'current' && {color: C.clay},
-                      state === 'complete' && {color: C.teal},
-                      state === 'locked' && {color: '#B0A994'},
-                    ]}>
-                    {state === 'complete'
-                      ? 'COMPLETE'
-                      : state === 'current'
-                      ? 'CONTINUE'
-                      : 'LOCKED'}
-                  </Text>
-                </View>
-              )}
+              {/* Left side — always rendered first */}
+              <View style={styles.labelLeft}>
+                {isLeft && label}
+              </View>
 
-              {/* Node */}
+              {/* Node — always in the centre */}
               <View style={styles.nodeCenter}>
                 <JourneyNode
                   index={i}
@@ -143,33 +146,15 @@ export default function JourneyScreen({
                 />
               </View>
 
-              {/* Right label */}
-              {!isLeft && (
-                <View style={styles.labelRight}>
-                  <Text style={styles.labelText}>{principle}</Text>
-                  <Text
-                    style={[
-                      styles.statusText,
-                      state === 'current' && {color: C.clay},
-                      state === 'complete' && {color: C.teal},
-                      state === 'locked' && {color: '#B0A994'},
-                    ]}>
-                    {state === 'complete'
-                      ? 'COMPLETE'
-                      : state === 'current'
-                      ? 'CONTINUE'
-                      : 'LOCKED'}
-                  </Text>
-                </View>
-              )}
-
-              {/* Placeholder for non-label side */}
-              {isLeft && <View style={styles.labelRight} />}
-              {!isLeft && <View style={styles.labelLeft} />}
+              {/* Right side — always rendered last */}
+              <View style={styles.labelRight}>
+                {!isLeft && label}
+              </View>
             </View>
           );
         })}
-      </ScrollView>
+        </ScrollView>
+      </View>
 
     </View>
   );
@@ -178,26 +163,7 @@ export default function JourneyScreen({
 function ChevronLeft() {
   return (
     <View style={{width: 20, height: 20, alignItems: 'center', justifyContent: 'center'}}>
-      <View
-        style={{
-          width: 1.5,
-          height: 12,
-          backgroundColor: C.ink80,
-          position: 'absolute',
-          transform: [{rotate: '-45deg'}, {translateY: -4}],
-          borderRadius: 1,
-        }}
-      />
-      <View
-        style={{
-          width: 1.5,
-          height: 12,
-          backgroundColor: C.ink80,
-          position: 'absolute',
-          transform: [{rotate: '45deg'}, {translateY: 4}],
-          borderRadius: 1,
-        }}
-      />
+      <View style={{width: 9, height: 9, borderTopWidth: 1.5, borderLeftWidth: 1.5, borderColor: C.ink80, transform: [{rotate: '45deg'}]}} />
     </View>
   );
 }
@@ -278,25 +244,23 @@ const styles = StyleSheet.create({
   dottedLine: {
     position: 'absolute',
     left: '50%',
-    top: 40,
-    bottom: 30,
-    width: 0,
+    marginLeft: -1,
+    top: 0,
+    bottom: 0,
+    width: 2,
     borderLeftWidth: 2,
     borderLeftColor: '#CBC3AC',
     borderStyle: 'dashed',
-    zIndex: 1,
   },
   nodeRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     marginVertical: 14,
-    zIndex: 2,
   },
   nodeCenter: {
     width: 80,
     alignItems: 'center',
-    zIndex: 3,
   },
   labelLeft: {
     flex: 1,

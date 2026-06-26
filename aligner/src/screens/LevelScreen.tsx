@@ -469,8 +469,7 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
 function BackChevron() {
   return (
     <View style={{width: 20, height: 20, alignItems: 'center', justifyContent: 'center'}}>
-      <View style={{width: 1.5, height: 12, backgroundColor: C.ink80, position: 'absolute', transform: [{rotate: '-45deg'}, {translateY: -4}], borderRadius: 1}} />
-      <View style={{width: 1.5, height: 12, backgroundColor: C.ink80, position: 'absolute', transform: [{rotate: '45deg'}, {translateY: 4}], borderRadius: 1}} />
+      <View style={{width: 9, height: 9, borderTopWidth: 1.5, borderLeftWidth: 1.5, borderColor: C.ink80, transform: [{rotate: '45deg'}]}} />
     </View>
   );
 }
