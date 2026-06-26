@@ -8,6 +8,7 @@ import {
   StatusBar,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {Music, Bolt} from 'lucide-react-native';
 import MonumentMotif from '../components/MonumentMotif';
 import {C, F} from '../theme';
 
@@ -61,10 +62,10 @@ export default function HomeScreen({onBegin, onSettings}: Props) {
       {/* Bottom nav */}
       <View style={[styles.bottomNav, {paddingBottom: insets.bottom + 16}]}>
         <TouchableOpacity onPress={onSettings} hitSlop={{top: 12, bottom: 12, left: 20, right: 20}}>
-          <GearIcon color="rgba(67, 64, 58, 0.62)" />
+          <Bolt color="rgba(67, 64, 58, 0.62)" size={24} />
         </TouchableOpacity>
         <TouchableOpacity hitSlop={{top: 12, bottom: 12, left: 20, right: 20}}>
-          <MusicNoteIcon color="rgba(67, 64, 58, 0.62)" />
+          <Music color="rgba(67, 64, 58, 0.62)" size={24} />
         </TouchableOpacity>
       </View>
 
@@ -72,94 +73,6 @@ export default function HomeScreen({onBegin, onSettings}: Props) {
   );
 }
 
-function GearIcon({color}: {color: string}) {
-  const rays = [0, 45, 90, 135, 180, 225, 270, 315];
-  return (
-    <View style={{width: 24, height: 24, alignItems: 'center', justifyContent: 'center'}}>
-      {rays.map(deg => {
-        const rad = (deg * Math.PI) / 180;
-        const r = 8;
-        return (
-          <View
-            key={deg}
-            style={{
-              position: 'absolute',
-              width: 3,
-              height: 3,
-              borderRadius: 1.5,
-              backgroundColor: color,
-              left: 10.5 + Math.cos(rad) * r,
-              top: 10.5 + Math.sin(rad) * r,
-            }}
-          />
-        );
-      })}
-      <View style={{width: 7, height: 7, borderRadius: 3.5, borderWidth: 1.4, borderColor: color}} />
-    </View>
-  );
-}
-
-function MusicNoteIcon({color}: {color: string}) {
-  return (
-    <View style={{width: 24, height: 24}}>
-      <View
-        style={{
-          position: 'absolute',
-          left: 4,
-          bottom: 3,
-          width: 7,
-          height: 7,
-          borderRadius: 3.5,
-          backgroundColor: color,
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 14,
-          bottom: 3,
-          width: 7,
-          height: 7,
-          borderRadius: 3.5,
-          backgroundColor: color,
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 9,
-          top: 3,
-          width: 1.4,
-          height: 14,
-          backgroundColor: color,
-          borderRadius: 1,
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          right: 1,
-          top: 1,
-          width: 1.4,
-          height: 12,
-          backgroundColor: color,
-          borderRadius: 1,
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 9,
-          top: 3,
-          width: 10,
-          height: 1.4,
-          backgroundColor: color,
-          borderRadius: 1,
-        }}
-      />
-    </View>
-  );
-}
 
 const styles = StyleSheet.create({
   container: {

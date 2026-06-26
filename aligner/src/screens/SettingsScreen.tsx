@@ -8,6 +8,7 @@ import {
   Animated,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {Music, Volume2, Globe, EllipsisVertical, RotateCcw, Trophy, ChevronRight} from 'lucide-react-native';
 import {C, F} from '../theme';
 
 type Props = {
@@ -116,7 +117,7 @@ function AudioCard({icon, label, defaultValue}: {icon: 'music' | 'sound'; label:
   return (
     <View style={styles.audioCard}>
       <View style={styles.audioIconRing}>
-        {icon === 'music' ? <MusicIcon /> : <SoundIcon />}
+        {icon === 'music' ? <Music color={C.teal} size={24} /> : <Volume2 color={C.teal} size={24} />}
       </View>
       <Text style={styles.audioLabel}>{label}</Text>
       <Slider value={val} onChange={setVal} />
@@ -145,7 +146,7 @@ function RowItem({
       <View style={styles.rowIcon}>{icon}</View>
       <Text style={[styles.rowLabel, danger && {color: '#B07A5E'}]}>{label}</Text>
       {value !== undefined && <Text style={styles.rowValue}>{value}</Text>}
-      {!danger && <ChevronRight />}
+      {!danger && <ChevronRight color="#BDB49C" size={16} strokeWidth={1.4}/>}
     </TouchableOpacity>
   );
 }
@@ -177,17 +178,17 @@ export default function SettingsScreen({onClose}: Props) {
       {/* List */}
       <View style={styles.listSection}>
         <RowItem
-          icon={<GlobeIcon />}
+          icon={<Globe color={C.teal} size={20} strokeWidth={1.4}/>}
           label="LANGUAGE"
           value="English"
         />
-        <RowItem icon={<InfoIcon />} label="CREDITS" />
-        <RowItem icon={<ResetIcon />} label="RESET PROGRESS" danger />
+        <RowItem icon={<EllipsisVertical color={C.teal} size={20} strokeWidth={1.4}/>} label="CREDITS" />
+        <RowItem icon={<RotateCcw color={C.teal} size={20} strokeWidth={1.4}/>} label="RESET PROGRESS" danger />
       </View>
 
       {/* Achievements button */}
       <TouchableOpacity style={styles.achievementsBtn}>
-        <TrophyIcon />
+        <Trophy color={C.white} size={18} strokeWidth={1.4}/>
         <Text style={styles.achievementsBtnText}>ACHIEVEMENTS</Text>
       </TouchableOpacity>
 
@@ -201,74 +202,6 @@ export default function SettingsScreen({onClose}: Props) {
 }
 
 // ── icon primitives ────────────────────────────────────────────────────────────
-
-function MusicIcon() {
-  return (
-    <View style={{width: 22, height: 22}}>
-      <View style={{position: 'absolute', left: 0, bottom: 2, width: 7, height: 7, borderRadius: 3.5, backgroundColor: C.teal}} />
-      <View style={{position: 'absolute', right: 1, bottom: 2, width: 7, height: 7, borderRadius: 3.5, backgroundColor: C.teal}} />
-      <View style={{position: 'absolute', left: 5, top: 1, width: 1.4, height: 14, backgroundColor: C.teal, borderRadius: 1}} />
-      <View style={{position: 'absolute', right: 1, top: 0, width: 1.4, height: 12, backgroundColor: C.teal, borderRadius: 1}} />
-      <View style={{position: 'absolute', left: 5, top: 1, width: 16, height: 1.4, backgroundColor: C.teal, borderRadius: 1}} />
-    </View>
-  );
-}
-
-function SoundIcon() {
-  return (
-    <View style={{width: 22, height: 22, alignItems: 'center', justifyContent: 'center'}}>
-      <View style={{position: 'absolute', left: 1, top: 7, width: 5, height: 8, backgroundColor: C.teal}} />
-      <View style={{position: 'absolute', left: 6, top: 4, width: 5, height: 14, backgroundColor: C.teal, borderTopRightRadius: 3, borderBottomRightRadius: 3}} />
-    </View>
-  );
-}
-
-function GlobeIcon() {
-  return (
-    <View style={{width: 20, height: 20, alignItems: 'center', justifyContent: 'center'}}>
-      <View style={{width: 16, height: 16, borderRadius: 8, borderWidth: 1.4, borderColor: C.teal}} />
-      <View style={{position: 'absolute', left: 2, top: 9, right: 2, height: 1.4, backgroundColor: C.teal}} />
-      <View style={{position: 'absolute', top: 2, bottom: 2, left: 9, width: 1.4, backgroundColor: C.teal}} />
-    </View>
-  );
-}
-
-function InfoIcon() {
-  return (
-    <View style={{width: 20, height: 20, alignItems: 'center', justifyContent: 'center'}}>
-      <View style={{width: 16, height: 16, borderRadius: 8, borderWidth: 1.4, borderColor: C.teal}} />
-      <View style={{width: 1.4, height: 5, backgroundColor: C.teal, borderRadius: 1, marginTop: 2}} />
-      <View style={{width: 2, height: 2, borderRadius: 1, backgroundColor: C.teal, marginTop: -8}} />
-    </View>
-  );
-}
-
-function TrophyIcon() {
-  return (
-    <View style={{width: 18, height: 18, alignItems: 'center', justifyContent: 'center'}}>
-      <View style={{width: 10, height: 7, borderRadius: 2, borderWidth: 1.5, borderColor: '#F6F2E8', borderBottomWidth: 0}} />
-      <View style={{width: 1.5, height: 5, backgroundColor: '#F6F2E8', borderRadius: 1}} />
-      <View style={{width: 8, height: 1.5, backgroundColor: '#F6F2E8', borderRadius: 1}} />
-    </View>
-  );
-}
-
-function ResetIcon() {
-  return (
-    <View style={{width: 20, height: 20, alignItems: 'center', justifyContent: 'center'}}>
-      <View style={{width: 14, height: 14, borderRadius: 7, borderWidth: 1.4, borderColor: '#B07A5E', borderTopColor: 'transparent'}} />
-    </View>
-  );
-}
-
-function ChevronRight() {
-  return (
-    <View style={{width: 16, height: 16, alignItems: 'center', justifyContent: 'center'}}>
-      <View style={{width: 1.5, height: 8, backgroundColor: '#BDB49C', transform: [{rotate: '45deg'}, {translateY: -3}], borderRadius: 1}} />
-      <View style={{width: 1.5, height: 8, backgroundColor: '#BDB49C', transform: [{rotate: '-45deg'}, {translateY: 3}], borderRadius: 1}} />
-    </View>
-  );
-}
 
 function CloseX() {
   return (

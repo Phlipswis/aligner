@@ -22,6 +22,7 @@ export const C = {
   border: 'rgba(67, 64, 58, 0.12)',
   borderLight: 'rgba(67, 64, 58, 0.07)',
   inkFaint: 'rgba(67, 64, 58, 0.25)',
+  white: '#F6F2E8'
 } as const;
 
 // Font family names match the TTF filenames downloaded by `npm run fonts`.
