@@ -337,12 +337,9 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
     const anims = shapeAnims.current;
     const frame = tf.current;
 
-    let lastTs = 0;
+    const STEP = 1000 / 60; // fixed 16.667 ms step — Matter.js requirement
     const loop = (ts: number) => {
-      const delta = lastTs ? Math.min(ts - lastTs, 50) : 16;
-      lastTs = ts;
-
-      Matter.Engine.update(engine, delta);
+      Matter.Engine.update(engine, STEP);
 
       // Sync body positions → Animated values (60 fps, zero React re-renders)
       const pos: Record<string, {x: number; y: number}> = {};
