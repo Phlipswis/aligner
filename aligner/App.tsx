@@ -1,4 +1,4 @@
-import React, {useState, useCallback, useEffect} from 'react';
+import React, {useState, useCallback, useEffect, useRef} from 'react';
 import {Animated, StatusBar, StyleSheet, View} from 'react-native';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 
@@ -10,6 +10,15 @@ import SettingsScreen from './src/screens/SettingsScreen';
 import {useMusic} from './src/hooks/useMusic';
 import {setSfxVolume} from './src/sounds/sfx';
 import {useBeginTransition, TRANSITION_CFG, type BtnCenter} from './src/hooks/useBeginTransition';
+import {C} from './src/theme';
+
+// ── Curtain transition config ─────────────────────────────────────────────────
+const CURTAIN = {
+  color:    C.parchment,   // solid colour that covers the screen between routes
+  coverMs:  180,           // how long it takes to cover the current screen
+  revealMs: 260,           // how long it takes to reveal the next screen
+} as const;
+// ─────────────────────────────────────────────────────────────────────────────
 
 type Screen =
   | {name: 'home'}
@@ -42,7 +51,30 @@ export default function App() {
     startTransition,
   } = useBeginTransition();
 
+  // Raw setter — used only by the begin transition (its own animation layer).
   const go = useCallback((next: Screen) => setScreen(next), []);
+
+  // Curtain setter — covers the screen, swaps the route, then uncovers.
+  const curtainOpacity = useRef(new Animated.Value(0)).current;
+  const goFade = useCallback(
+    (next: Screen) => {
+      curtainOpacity.stopAnimation();
+      Animated.timing(curtainOpacity, {
+        toValue: 1,
+        duration: CURTAIN.coverMs,
+        useNativeDriver: true,
+      }).start(({finished}) => {
+        if (!finished) return;
+        setScreen(next);
+        Animated.timing(curtainOpacity, {
+          toValue: 0,
+          duration: CURTAIN.revealMs,
+          useNativeDriver: true,
+        }).start();
+      });
+    },
+    [curtainOpacity],
+  );
 
   const handleBegin = useCallback(
     (btnCenter: BtnCenter) => {
@@ -68,40 +100,37 @@ export default function App() {
       <StatusBar barStyle="dark-content" />
       <View style={styles.root}>
 
-        {/* Home — fades out during begin transition */}
+        {/* Home — also controlled by homeOpacity during the begin transition */}
         {screen.name === 'home' && (
           <Animated.View style={[StyleSheet.absoluteFill, {opacity: homeOpacity}]}>
             <HomeScreen
               onBegin={handleBegin}
-              onSettings={() => go({name: 'settings', from: screen})}
+              onSettings={() => goFade({name: 'settings', from: screen})}
               musicOn={musicOn}
               onMusicToggle={handleMusicToggle}
             />
           </Animated.View>
         )}
 
-        {/* Journey — pre-mounted during transition (active=true) so it exists
-            behind the circle before phase 2 starts. After the transition,
-            kept alive by screen.name === 'journey'. */}
+        {/* Journey — pre-mounted while active so the circle cross-fade has a target */}
         {(active || screen.name === 'journey') && (
           <Animated.View style={[StyleSheet.absoluteFill, {opacity: journeyOpacity}]}>
             <JourneyScreen
               completedCount={completedCount}
-              onBack={() => go({name: 'home'})}
-              onSettings={() => go({name: 'settings', from: screen})}
-              onLevel={i => go({name: 'level', principleIndex: i})}
+              onBack={() => goFade({name: 'home'})}
+              onSettings={() => goFade({name: 'settings', from: screen})}
+              onLevel={i => goFade({name: 'level', principleIndex: i})}
             />
           </Animated.View>
         )}
 
-        {/* Other screens — no transition animation */}
         {screen.name === 'level' && (
           <View style={StyleSheet.absoluteFill}>
             <LevelScreen
               principleIndex={screen.principleIndex}
-              onBack={() => go({name: 'journey'})}
+              onBack={() => goFade({name: 'journey'})}
               onComplete={score =>
-                go({name: 'levelComplete', score, principleIndex: screen.principleIndex})
+                goFade({name: 'levelComplete', score, principleIndex: screen.principleIndex})
               }
             />
           </View>
@@ -114,9 +143,9 @@ export default function App() {
               principleIndex={screen.principleIndex}
               onContinue={() => {
                 setCompletedCount(c => Math.max(c, screen.principleIndex + 1));
-                go({name: 'journey'});
+                goFade({name: 'journey'});
               }}
-              onReplay={() => go({name: 'level', principleIndex: screen.principleIndex})}
+              onReplay={() => goFade({name: 'level', principleIndex: screen.principleIndex})}
             />
           </View>
         )}
@@ -124,7 +153,7 @@ export default function App() {
         {screen.name === 'settings' && (
           <View style={StyleSheet.absoluteFill}>
             <SettingsScreen
-              onClose={() => go(screen.from)}
+              onClose={() => goFade(screen.from)}
               musicOn={musicOn}
               musicVolume={musicVolume}
               onMusicVolumeChange={handleMusicVolumeChange}
@@ -135,9 +164,14 @@ export default function App() {
           </View>
         )}
 
-        {/* Expanding circle overlay — above all screens during the transition.
-            Phase 1: expands from button size to fill screen (circleScale).
-            Phase 2: fades out while journey fades in (circleOpacity). */}
+        {/* Curtain — solid parchment overlay that covers the swap point.
+            Rendered above screens but below the begin-transition circle. */}
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.curtain, {opacity: curtainOpacity}]}
+        />
+
+        {/* Begin-transition circle overlay */}
         {active && (
           <Animated.View
             pointerEvents="none"
@@ -161,6 +195,11 @@ export default function App() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+  },
+  curtain: {
+    position: 'absolute',
+    top: 0, left: 0, right: 0, bottom: 0,
+    backgroundColor: CURTAIN.color,
   },
   circle: {
     position: 'absolute',
