@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {ChevronLeft, RotateCcw} from 'lucide-react-native';
+import Matter from 'matter-js';
 import {C, F} from '../theme';
 import SoundButton from '../components/SoundButton';
 
@@ -28,320 +29,424 @@ type ShapeConfig = {
   startPct: {x: number; y: number};
 };
 
-// Five shapes clustered near the center so they all start overlapping
+// Five shapes clustered near centre so they start overlapping
 const SHAPES: ShapeConfig[] = [
-  {
-    id: 'circle',
-    type: 'circle',
-    color: C.tealLight,
-    size: {w: 60, h: 60},
-    startPct: {x: 0.35, y: 0.32},
-  },
-  {
-    id: 'triangle',
-    type: 'triangle',
-    color: C.sage,
-    size: {w: 64, h: 56},
-    startPct: {x: 0.48, y: 0.27},
-  },
-  {
-    id: 'square',
-    type: 'roundedSquare',
-    color: C.dustyBlue,
-    size: {w: 54, h: 54},
-    startPct: {x: 0.40, y: 0.43},
-  },
-  {
-    id: 'bar',
-    type: 'bar',
-    color: C.sand,
-    size: {w: 96, h: 24},
-    startPct: {x: 0.26, y: 0.45},
-  },
-  {
-    id: 'dot',
-    type: 'circle',
-    color: C.clay,
-    size: {w: 50, h: 50},
-    startPct: {x: 0.44, y: 0.37},
-  },
+  {id: 'circle', type: 'circle',       color: C.tealLight, size: {w: 60, h: 60}, startPct: {x: 0.35, y: 0.32}},
+  {id: 'triangle', type: 'triangle',   color: C.sage,      size: {w: 64, h: 56}, startPct: {x: 0.48, y: 0.27}},
+  {id: 'square', type: 'roundedSquare',color: C.dustyBlue, size: {w: 54, h: 54}, startPct: {x: 0.40, y: 0.43}},
+  {id: 'bar', type: 'bar',             color: C.sand,      size: {w: 96, h: 24}, startPct: {x: 0.26, y: 0.45}},
+  {id: 'dot', type: 'circle',          color: C.clay,      size: {w: 50, h: 50}, startPct: {x: 0.44, y: 0.37}},
 ];
 
-const TIGHT_THRESHOLD = 100;
+// ── physics constants ──────────────────────────────────────────────────────────
+const TIGHT_THRESHOLD = 130;
 const FINISH_BTN_TARGET = 108;
 const TIGHT_PADDING = 16;
-const DECAY = 0.95;
+const WALL_T = 80;       // wall thickness (px)
+const FLING_SCALE = 0.4; // drag px/ms → Matter px/step
+const MAX_SPEED = 30;    // cap on fling velocity (px/step)
 
-// Score = average "spread" across all pairs; 100% when every pair has distance >= TIGHT_THRESHOLD
-function computeScore(
-  pans: Record<string, {x: number; y: number}>,
-  shapes: ShapeConfig[],
-  cw: number,
-  ch: number,
-): number {
-  if (shapes.length < 2) return 100;
-  const fw = cw || 300;
-  const fh = ch || 400;
+const BODY_OPTS: Matter.IChamferableBodyDefinition = {
+  restitution: 0.85,   // bounciness
+  frictionAir: 0.015,  // air drag — slow decay for hockey-puck sliding
+  friction: 0.05,
+};
+const WALL_OPTS: Matter.IChamferableBodyDefinition = {
+  isStatic: true,
+  restitution: 0.85,
+  friction: 0,
+  frictionStatic: 0,
+  label: 'wall',
+};
+// ──────────────────────────────────────────────────────────────────────────────
+
+// Score = average fractional distance across all pairs; 100% when all ≥ TIGHT_THRESHOLD
+function computeScore(pos: Record<string, {x: number; y: number}>): number {
   let total = 0;
   let count = 0;
-  for (let i = 0; i < shapes.length; i++) {
-    for (let j = i + 1; j < shapes.length; j++) {
-      const pi = pans[shapes[i].id] ?? {x: shapes[i].startPct.x * fw, y: shapes[i].startPct.y * fh};
-      const pj = pans[shapes[j].id] ?? {x: shapes[j].startPct.x * fw, y: shapes[j].startPct.y * fh};
-      const cxi = pi.x + shapes[i].size.w / 2;
-      const cyi = pi.y + shapes[i].size.h / 2;
-      const cxj = pj.x + shapes[j].size.w / 2;
-      const cyj = pj.y + shapes[j].size.h / 2;
-      const dist = Math.sqrt((cxi - cxj) ** 2 + (cyi - cyj) ** 2);
-      total += Math.min(1, dist / TIGHT_THRESHOLD);
+  for (let i = 0; i < SHAPES.length; i++) {
+    for (let j = i + 1; j < SHAPES.length; j++) {
+      const pi = pos[SHAPES[i].id];
+      const pj = pos[SHAPES[j].id];
+      if (!pi || !pj) continue;
+      const dx = (pi.x + SHAPES[i].size.w / 2) - (pj.x + SHAPES[j].size.w / 2);
+      const dy = (pi.y + SHAPES[i].size.h / 2) - (pj.y + SHAPES[j].size.h / 2);
+      total += Math.min(1, Math.sqrt(dx * dx + dy * dy) / TIGHT_THRESHOLD);
       count++;
     }
   }
-  return Math.round((total / count) * 100);
+  return count > 0 ? Math.round((total / count) * 100) : 0;
 }
 
 type TightBox = {left: number; top: number; right: number; bottom: number};
 
-function getTightInfo(
-  pans: Record<string, {x: number; y: number}>,
-  shapes: ShapeConfig[],
-  cw: number,
-  ch: number,
-): {isTight: boolean; box: TightBox | null} {
-  const fw = cw || 300;
-  const fh = ch || 400;
-  const tightIds = new Set<string>();
-
-  for (let i = 0; i < shapes.length; i++) {
-    for (let j = i + 1; j < shapes.length; j++) {
-      const pi = pans[shapes[i].id] ?? {x: shapes[i].startPct.x * fw, y: shapes[i].startPct.y * fh};
-      const pj = pans[shapes[j].id] ?? {x: shapes[j].startPct.x * fw, y: shapes[j].startPct.y * fh};
-      const cxi = pi.x + shapes[i].size.w / 2;
-      const cyi = pi.y + shapes[i].size.h / 2;
-      const cxj = pj.x + shapes[j].size.w / 2;
-      const cyj = pj.y + shapes[j].size.h / 2;
-      if (Math.sqrt((cxi - cxj) ** 2 + (cyi - cyj) ** 2) < TIGHT_THRESHOLD) {
-        tightIds.add(shapes[i].id);
-        tightIds.add(shapes[j].id);
+function getTightInfo(pos: Record<string, {x: number; y: number}>): {
+  isTight: boolean;
+  box: TightBox | null;
+} {
+  const ids = new Set<string>();
+  for (let i = 0; i < SHAPES.length; i++) {
+    for (let j = i + 1; j < SHAPES.length; j++) {
+      const pi = pos[SHAPES[i].id];
+      const pj = pos[SHAPES[j].id];
+      if (!pi || !pj) continue;
+      const dx = (pi.x + SHAPES[i].size.w / 2) - (pj.x + SHAPES[j].size.w / 2);
+      const dy = (pi.y + SHAPES[i].size.h / 2) - (pj.y + SHAPES[j].size.h / 2);
+      if (Math.sqrt(dx * dx + dy * dy) < TIGHT_THRESHOLD) {
+        ids.add(SHAPES[i].id);
+        ids.add(SHAPES[j].id);
       }
     }
   }
-
-  if (tightIds.size === 0) return {isTight: false, box: null};
-
-  let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
-  shapes.forEach(s => {
-    if (!tightIds.has(s.id)) return;
-    const pos = pans[s.id] ?? {x: s.startPct.x * fw, y: s.startPct.y * fh};
-    left = Math.min(left, pos.x);
-    top = Math.min(top, pos.y);
-    right = Math.max(right, pos.x + s.size.w);
-    bottom = Math.max(bottom, pos.y + s.size.h);
+  if (ids.size === 0) return {isTight: false, box: null};
+  let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+  SHAPES.forEach(s => {
+    if (!ids.has(s.id)) return;
+    const p = pos[s.id];
+    if (!p) return;
+    l = Math.min(l, p.x);
+    t = Math.min(t, p.y);
+    r = Math.max(r, p.x + s.size.w);
+    b = Math.max(b, p.y + s.size.h);
   });
+  return {isTight: true, box: {left: l, top: t, right: r, bottom: b}};
+}
 
-  return {isTight: true, box: {left, top, right, bottom}};
+// Creates a Matter.js body centred at (cx, cy) matching the shape's footprint.
+// Inertia is locked to Infinity so shapes slide without spinning (hockey puck).
+function makeBody(s: ShapeConfig, cx: number, cy: number): Matter.Body {
+  let body: Matter.Body;
+  const {w, h} = s.size;
+  if (s.type === 'circle') {
+    body = Matter.Bodies.circle(cx, cy, w / 2, BODY_OPTS);
+  } else if (s.type === 'triangle') {
+    // Circular approximation keeps collision clean; triangle visual is approximate anyway
+    body = Matter.Bodies.circle(cx, cy, Math.min(w, h) * 0.44, BODY_OPTS);
+  } else {
+    // roundedSquare + bar → rectangle body
+    body = Matter.Bodies.rectangle(cx, cy, w, h, BODY_OPTS);
+  }
+  Matter.Body.setInertia(body, Infinity); // no rotation
+  return body;
 }
 
 function ShapeView({type, color, size}: {type: ShapeType; color: string; size: {w: number; h: number}}) {
   if (type === 'circle') {
-    return (
-      <View style={{width: size.w, height: size.h, borderRadius: size.w / 2, backgroundColor: color}} />
-    );
+    return <View style={{width: size.w, height: size.h, borderRadius: size.w / 2, backgroundColor: color}} />;
   }
   if (type === 'triangle') {
     return (
-      <View
-        style={{
-          width: 0,
-          height: 0,
-          borderLeftWidth: size.w / 2,
-          borderRightWidth: size.w / 2,
-          borderBottomWidth: size.h,
-          borderLeftColor: 'transparent',
-          borderRightColor: 'transparent',
-          borderBottomColor: color,
-        }}
-      />
+      <View style={{
+        width: 0, height: 0,
+        borderLeftWidth: size.w / 2, borderRightWidth: size.w / 2, borderBottomWidth: size.h,
+        borderLeftColor: 'transparent', borderRightColor: 'transparent', borderBottomColor: color,
+      }} />
     );
   }
   if (type === 'roundedSquare') {
-    return (
-      <View style={{width: size.w, height: size.h, borderRadius: 12, backgroundColor: color, transform: [{rotate: '8deg'}]}} />
-    );
+    return <View style={{width: size.w, height: size.h, borderRadius: 12, backgroundColor: color, transform: [{rotate: '8deg'}]}} />;
   }
-  return (
-    <View style={{width: size.w, height: size.h, borderRadius: size.h / 2, backgroundColor: color}} />
-  );
-}
-
-type DraggableShapeProps = {
-  config: ShapeConfig;
-  canvasWidth: number;
-  canvasHeight: number;
-  onPositionChange: (id: string, pos: {x: number; y: number}) => void;
-  isDraggingThis: boolean;
-  onDragStart: (id: string) => void;
-  onDragEnd: (id: string) => void;
-  initialPos: {x: number; y: number};
-};
-
-function DraggableShape({
-  config,
-  canvasWidth,
-  canvasHeight,
-  onPositionChange,
-  isDraggingThis,
-  onDragStart,
-  onDragEnd,
-  initialPos,
-}: DraggableShapeProps) {
-  const pan = useRef(new Animated.ValueXY(initialPos)).current;
-  const lastPos = useRef(initialPos);
-  const currentDecay = useRef<Animated.CompositeAnimation | null>(null);
-
-  useEffect(() => {
-    currentDecay.current?.stop();
-    pan.setValue(initialPos);
-    lastPos.current = initialPos;
-  }, []);
-
-  const panResponder = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onMoveShouldSetPanResponder: () => true,
-      onPanResponderGrant: () => {
-        // Snap to current animated position before picking up during a decay
-        currentDecay.current?.stop();
-        currentDecay.current = null;
-        const curX = (pan.x as any)._value;
-        const curY = (pan.y as any)._value;
-        lastPos.current = {x: curX, y: curY};
-        pan.setOffset(lastPos.current);
-        pan.setValue({x: 0, y: 0});
-        onDragStart(config.id);
-      },
-      onPanResponderMove: Animated.event([null, {dx: pan.x, dy: pan.y}], {
-        useNativeDriver: false,
-      }),
-      onPanResponderRelease: (_, gesture) => {
-        pan.flattenOffset();
-
-        const rawX = lastPos.current.x + gesture.dx;
-        const rawY = lastPos.current.y + gesture.dy;
-        const clampedX = Math.max(0, Math.min(rawX, canvasWidth - config.size.w));
-        const clampedY = Math.max(0, Math.min(rawY, canvasHeight - config.size.h));
-
-        pan.setValue({x: clampedX, y: clampedY});
-        lastPos.current = {x: clampedX, y: clampedY};
-        onDragEnd(config.id);
-
-        const decay = Animated.decay(pan, {
-          velocity: {x: gesture.vx, y: gesture.vy},
-          deceleration: DECAY,
-          useNativeDriver: false,
-        });
-        currentDecay.current = decay;
-
-        decay.start(() => {
-          currentDecay.current = null;
-          const finalX = Math.max(0, Math.min((pan.x as any)._value, canvasWidth - config.size.w));
-          const finalY = Math.max(0, Math.min((pan.y as any)._value, canvasHeight - config.size.h));
-          pan.setValue({x: finalX, y: finalY});
-          lastPos.current = {x: finalX, y: finalY};
-          onPositionChange(config.id, {x: finalX, y: finalY});
-        });
-      },
-    }),
-  ).current;
-
-  return (
-    <Animated.View
-      {...panResponder.panHandlers}
-      style={[
-        styles.draggable,
-        {transform: pan.getTranslateTransform()},
-        isDraggingThis && styles.draggingShape,
-      ]}>
-      <ShapeView type={config.type} color={config.color} size={config.size} />
-    </Animated.View>
-  );
+  return <View style={{width: size.w, height: size.h, borderRadius: size.h / 2, backgroundColor: color}} />;
 }
 
 export default function LevelScreen({onBack, onComplete, principleIndex}: Props) {
   const insets = useSafeAreaInsets();
   const [canvasLayout, setCanvasLayout] = useState({width: 0, height: 0});
-  const [positions, setPositions] = useState<Record<string, {x: number; y: number}>>({});
-  const [draggingId, setDraggingId] = useState<string | null>(null);
   const [score, setScore] = useState(0);
-  const [key, setKey] = useState(0);
+  const [tight, setTight] = useState(true);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
 
-  const finishWidthAnim = useRef(new Animated.Value(0)).current;
-  const finishOpacityAnim = useRef(new Animated.Value(0)).current;
-  const finishMarginAnim = finishWidthAnim.interpolate({
+  // ── animated values (stable refs, updated at 60 fps — no React re-renders) ──
+  const shapeAnims = useRef<Record<string, Animated.ValueXY>>({});
+  SHAPES.forEach(s => {
+    if (!shapeAnims.current[s.id]) {
+      shapeAnims.current[s.id] = new Animated.ValueXY({x: 0, y: 0});
+    }
+  });
+
+  // Tight frame: individual Animated.Value for each dimension so we can drive
+  // position at 60 fps without any React state updates
+  const tf = useRef({
+    left:    new Animated.Value(0),
+    top:     new Animated.Value(0),
+    width:   new Animated.Value(0),
+    height:  new Animated.Value(0),
+    opacity: new Animated.Value(0),
+  });
+
+  // Finish button
+  const finishW   = useRef(new Animated.Value(0)).current;
+  const finishOp  = useRef(new Animated.Value(0)).current;
+  const finishMgn = finishW.interpolate({
     inputRange: [0, FINISH_BTN_TARGET],
     outputRange: [0, 12],
     extrapolate: 'clamp',
   });
 
-  const tightInfo = getTightInfo(positions, SHAPES, canvasLayout.width, canvasLayout.height);
-  const tight = tightInfo.isTight;
-  const tightBox = tightInfo.box;
+  // ── physics refs ───────────────────────────────────────────────────────────
+  const engineRef       = useRef<Matter.Engine | null>(null);
+  const bodiesRef       = useRef<Record<string, Matter.Body>>({});
+  const rafIdRef        = useRef(0);
+  const canvasSzRef     = useRef({width: 0, height: 0});
+  const canvasViewRef   = useRef<View>(null);
+  const canvasOriginRef = useRef({x: 0, y: 0}); // absolute page position of canvas top-left
+  const lastTightRef    = useRef(true);
+  const lastScoreTRef   = useRef(0);
+  const dragRef = useRef<{
+    id: string;
+    offX: number; // touch offset from body centre X
+    offY: number;
+    bx: number;   // last body centre X
+    by: number;
+    vx: number;   // velocity px/ms
+    vy: number;
+    t: number;    // timestamp ms
+  } | null>(null);
 
+  // ── canvas pan responder ───────────────────────────────────────────────────
+  const canvasPR = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder:  () => true,
+
+      onPanResponderGrant: evt => {
+        const tx = evt.nativeEvent.pageX - canvasOriginRef.current.x;
+        const ty = evt.nativeEvent.pageY - canvasOriginRef.current.y;
+        // Hit-test from top to bottom of render order (reverse SHAPES order)
+        for (let i = SHAPES.length - 1; i >= 0; i--) {
+          const s = SHAPES[i];
+          const body = bodiesRef.current[s.id];
+          if (!body) continue;
+          const sx = body.position.x - s.size.w / 2;
+          const sy = body.position.y - s.size.h / 2;
+          if (tx >= sx && tx <= sx + s.size.w && ty >= sy && ty <= sy + s.size.h) {
+            Matter.Body.setStatic(body, true);
+            dragRef.current = {
+              id: s.id,
+              offX: tx - body.position.x,
+              offY: ty - body.position.y,
+              bx: body.position.x,
+              by: body.position.y,
+              vx: 0,
+              vy: 0,
+              t: Date.now(),
+            };
+            setDraggingId(s.id);
+            break;
+          }
+        }
+      },
+
+      onPanResponderMove: evt => {
+        const d = dragRef.current;
+        if (!d) return;
+        const tx = evt.nativeEvent.pageX - canvasOriginRef.current.x;
+        const ty = evt.nativeEvent.pageY - canvasOriginRef.current.y;
+        const s = SHAPES.find(sh => sh.id === d.id)!;
+        const {width, height} = canvasSzRef.current;
+        // Desired body centre — keep within canvas
+        const hW = s.size.w / 2;
+        const hH = s.size.h / 2;
+        const cx = Math.max(hW, Math.min(tx - d.offX, width  - hW));
+        const cy = Math.max(hH, Math.min(ty - d.offY, height - hH));
+        // Track velocity for fling
+        const now = Date.now();
+        const dt = now - d.t;
+        if (dt > 0) {
+          d.vx = (cx - d.bx) / dt;
+          d.vy = (cy - d.by) / dt;
+        }
+        d.bx = cx;
+        d.by = cy;
+        d.t = now;
+        // Teleport body and immediately sync visual
+        const body = bodiesRef.current[d.id];
+        if (body) {
+          Matter.Body.setPosition(body, {x: cx, y: cy});
+          shapeAnims.current[d.id]?.setValue({x: cx - s.size.w / 2, y: cy - s.size.h / 2});
+        }
+      },
+
+      onPanResponderRelease: () => {
+        const d = dragRef.current;
+        if (!d) return;
+        const body = bodiesRef.current[d.id];
+        if (body) {
+          const vx = Math.max(-MAX_SPEED, Math.min(d.vx * FLING_SCALE * 16, MAX_SPEED));
+          const vy = Math.max(-MAX_SPEED, Math.min(d.vy * FLING_SCALE * 16, MAX_SPEED));
+          Matter.Body.setStatic(body, false);
+          Matter.Body.setVelocity(body, {x: vx, y: vy});
+        }
+        dragRef.current = null;
+        setDraggingId(null);
+      },
+
+      onPanResponderTerminate: () => {
+        const d = dragRef.current;
+        if (!d) return;
+        const body = bodiesRef.current[d.id];
+        if (body) {
+          Matter.Body.setStatic(body, false);
+          Matter.Body.setVelocity(body, {x: 0, y: 0});
+        }
+        dragRef.current = null;
+        setDraggingId(null);
+      },
+    }),
+  ).current;
+
+  // ── physics setup + render loop ────────────────────────────────────────────
   useEffect(() => {
-    Animated.parallel([
-      Animated.timing(finishWidthAnim, {
-        toValue: tight ? 0 : FINISH_BTN_TARGET,
-        duration: tight ? 150 : 220,
-        useNativeDriver: false,
-      }),
-      Animated.timing(finishOpacityAnim, {
-        toValue: tight ? 0 : 1,
-        duration: tight ? 150 : 220,
-        useNativeDriver: false,
-      }),
-    ]).start();
-  }, [tight]);
+    const {width, height} = canvasLayout;
+    if (!width || !height) return;
 
+    // Tear down any previous engine
+    if (engineRef.current) {
+      Matter.Engine.clear(engineRef.current);
+      cancelAnimationFrame(rafIdRef.current);
+    }
+
+    const engine = Matter.Engine.create({gravity: {x: 0, y: 0, scale: 0}});
+    engineRef.current = engine;
+    canvasSzRef.current = {width, height};
+
+    // Walls
+    const walls = [
+      Matter.Bodies.rectangle(width / 2,          -WALL_T / 2,          width + WALL_T * 2, WALL_T,          WALL_OPTS),
+      Matter.Bodies.rectangle(width / 2,           height + WALL_T / 2, width + WALL_T * 2, WALL_T,          WALL_OPTS),
+      Matter.Bodies.rectangle(-WALL_T / 2,         height / 2,           WALL_T,            height + WALL_T * 2, WALL_OPTS),
+      Matter.Bodies.rectangle(width + WALL_T / 2,  height / 2,           WALL_T,            height + WALL_T * 2, WALL_OPTS),
+    ];
+
+    // Shape bodies
+    const bodies: Record<string, Matter.Body> = {};
+    SHAPES.forEach(s => {
+      const cx = s.startPct.x * width  + s.size.w / 2;
+      const cy = s.startPct.y * height + s.size.h / 2;
+      bodies[s.id] = makeBody(s, cx, cy);
+      shapeAnims.current[s.id]?.setValue({x: cx - s.size.w / 2, y: cy - s.size.h / 2});
+    });
+    bodiesRef.current = bodies;
+
+    Matter.Composite.add(engine.world, [...walls, ...Object.values(bodies)]);
+
+    // Capture refs for use inside loop closure
+    const anims = shapeAnims.current;
+    const frame = tf.current;
+
+    let lastTs = 0;
+    const loop = (ts: number) => {
+      const delta = lastTs ? Math.min(ts - lastTs, 50) : 16;
+      lastTs = ts;
+
+      Matter.Engine.update(engine, delta);
+
+      // Sync body positions → Animated values (60 fps, zero React re-renders)
+      const pos: Record<string, {x: number; y: number}> = {};
+      SHAPES.forEach(s => {
+        const body = bodies[s.id];
+        if (!body) return;
+        const px = body.position.x - s.size.w / 2;
+        const py = body.position.y - s.size.h / 2;
+        anims[s.id]?.setValue({x: px, y: py});
+        pos[s.id] = {x: px, y: py};
+      });
+
+      // Tight frame position — driven by Animated values, no re-render
+      const info = getTightInfo(pos);
+      if (info.isTight && info.box) {
+        const bx = info.box;
+        frame.left.setValue(bx.left   - TIGHT_PADDING);
+        frame.top.setValue(bx.top     - TIGHT_PADDING);
+        frame.width.setValue(bx.right  - bx.left + TIGHT_PADDING * 2);
+        frame.height.setValue(bx.bottom - bx.top  + TIGHT_PADDING * 2);
+        frame.opacity.setValue(1);
+      } else {
+        frame.opacity.setValue(0);
+      }
+
+      // Throttle React state updates to ~10 fps
+      if (ts - lastScoreTRef.current > 100) {
+        lastScoreTRef.current = ts;
+        setScore(computeScore(pos));
+
+        if (info.isTight !== lastTightRef.current) {
+          lastTightRef.current = info.isTight;
+          setTight(info.isTight);
+          Animated.parallel([
+            Animated.timing(finishW, {
+              toValue:  info.isTight ? 0 : FINISH_BTN_TARGET,
+              duration: info.isTight ? 150 : 220,
+              useNativeDriver: false,
+            }),
+            Animated.timing(finishOp, {
+              toValue:  info.isTight ? 0 : 1,
+              duration: info.isTight ? 150 : 220,
+              useNativeDriver: false,
+            }),
+          ]).start();
+        }
+      }
+
+      rafIdRef.current = requestAnimationFrame(loop);
+    };
+    rafIdRef.current = requestAnimationFrame(loop);
+
+    return () => {
+      cancelAnimationFrame(rafIdRef.current);
+      Matter.Engine.clear(engine);
+    };
+  }, [canvasLayout]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ── handlers ──────────────────────────────────────────────────────────────
   const handleCanvasLayout = useCallback((e: LayoutChangeEvent) => {
     const {width, height} = e.nativeEvent.layout;
     if (width > 0 && height > 0) {
+      canvasSzRef.current = {width, height};
       setCanvasLayout({width, height});
-      const initPos: Record<string, {x: number; y: number}> = {};
-      SHAPES.forEach(s => {
-        initPos[s.id] = {x: s.startPct.x * width, y: s.startPct.y * height};
+      // Measure absolute page position so PanResponder can convert pageX/Y → canvas coords
+      canvasViewRef.current?.measure((_x, _y, _w, _h, pageX, pageY) => {
+        canvasOriginRef.current = {x: pageX, y: pageY};
       });
-      setPositions(initPos);
-      setScore(computeScore(initPos, SHAPES, width, height));
     }
   }, []);
 
-  const handlePositionChange = useCallback(
-    (id: string, pos: {x: number; y: number}) => {
-      setPositions(prev => {
-        const next = {...prev, [id]: pos};
-        setScore(computeScore(next, SHAPES, canvasLayout.width, canvasLayout.height));
-        return next;
-      });
-    },
-    [canvasLayout],
-  );
-
   const handleReset = useCallback(() => {
-    setKey(k => k + 1);
-    const initPos: Record<string, {x: number; y: number}> = {};
+    const {width, height} = canvasSzRef.current;
+    if (!width || !height) return;
+    // Cancel drag
+    if (dragRef.current) {
+      const body = bodiesRef.current[dragRef.current.id];
+      if (body) Matter.Body.setStatic(body, false);
+      dragRef.current = null;
+      setDraggingId(null);
+    }
+    // Reset every body
     SHAPES.forEach(s => {
-      initPos[s.id] = {
-        x: s.startPct.x * canvasLayout.width,
-        y: s.startPct.y * canvasLayout.height,
-      };
+      const body = bodiesRef.current[s.id];
+      if (!body) return;
+      const cx = s.startPct.x * width  + s.size.w / 2;
+      const cy = s.startPct.y * height + s.size.h / 2;
+      Matter.Body.setStatic(body, true);
+      Matter.Body.setPosition(body, {x: cx, y: cy});
+      Matter.Body.setVelocity(body, {x: 0, y: 0});
+      Matter.Body.setAngularVelocity(body, 0);
+      Matter.Body.setStatic(body, false);
     });
-    setPositions(initPos);
-    setScore(computeScore(initPos, SHAPES, canvasLayout.width, canvasLayout.height));
-  }, [canvasLayout]);
+  }, []);
 
   const handleFinish = useCallback(() => {
     onComplete(score);
   }, [score, onComplete]);
+
+  // ── render ────────────────────────────────────────────────────────────────
+  const frame = tf.current;
+
+  // Render non-dragged shapes first so dragged shape appears on top
+  const renderOrder = [
+    ...SHAPES.filter(s => s.id !== draggingId),
+    ...SHAPES.filter(s => s.id === draggingId),
+  ];
 
   return (
     <View style={[styles.container, {paddingTop: insets.top}]}>
@@ -372,46 +477,48 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
         </View>
       </View>
 
-      {/* Canvas */}
-      <View style={styles.canvas} onLayout={handleCanvasLayout}>
-        {/* TOO TIGHT indicator — bounding box drawn around the actual overlapping shapes */}
-        {tight && canvasLayout.width > 0 && tightBox && (
-          <View
-            pointerEvents="none"
+      {/* Canvas — single PanResponder handles all shape drags */}
+      <View
+        ref={canvasViewRef}
+        style={styles.canvas}
+        onLayout={handleCanvasLayout}
+        {...canvasPR.panHandlers}>
+        {/* Shapes rendered first (lower z-order) */}
+        {canvasLayout.width > 0 && renderOrder.map(s => {
+          const anim = shapeAnims.current[s.id];
+          if (!anim) return null;
+          return (
+            <Animated.View
+              key={s.id}
+              style={[
+                styles.draggable,
+                {transform: anim.getTranslateTransform()},
+                draggingId === s.id && styles.draggingShape,
+              ]}>
+              <ShapeView type={s.type} color={s.color} size={s.size} />
+            </Animated.View>
+          );
+        })}
+
+        {/* Tight frame last — renders above shapes visually, but touch-transparent */}
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <Animated.View
             style={[
               styles.tooTightFrame,
               {
-                left: tightBox.left - TIGHT_PADDING,
-                top: tightBox.top - TIGHT_PADDING,
-                width: tightBox.right - tightBox.left + TIGHT_PADDING * 2,
-                height: tightBox.bottom - tightBox.top + TIGHT_PADDING * 2,
+                left:    frame.left,
+                top:     frame.top,
+                width:   frame.width,
+                height:  frame.height,
+                opacity: frame.opacity,
               },
             ]}>
             <View style={styles.tooTightChip}>
               <View style={styles.tooTightDot} />
               <Text style={styles.tooTightLabel}>TOO TIGHT</Text>
             </View>
-          </View>
-        )}
-
-        {/* Draggable shapes */}
-        {canvasLayout.width > 0 &&
-          SHAPES.map(shape => (
-            <DraggableShape
-              key={`${shape.id}-${key}`}
-              config={shape}
-              canvasWidth={canvasLayout.width}
-              canvasHeight={canvasLayout.height}
-              initialPos={{
-                x: shape.startPct.x * canvasLayout.width,
-                y: shape.startPct.y * canvasLayout.height,
-              }}
-              onPositionChange={handlePositionChange}
-              isDraggingThis={draggingId === shape.id}
-              onDragStart={id => setDraggingId(id)}
-              onDragEnd={() => setDraggingId(null)}
-            />
-          ))}
+          </Animated.View>
+        </View>
       </View>
 
       {/* Bottom controls */}
@@ -424,12 +531,7 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
           </SoundButton>
           <Animated.View
             pointerEvents={tight ? 'none' : 'auto'}
-            style={{
-              marginLeft: finishMarginAnim,
-              width: finishWidthAnim,
-              overflow: 'hidden',
-              opacity: finishOpacityAnim,
-            }}>
+            style={{marginLeft: finishMgn, width: finishW, overflow: 'hidden', opacity: finishOp}}>
             <SoundButton style={styles.finishBtn} onPress={handleFinish} sound="transition">
               <Text style={styles.finishBtnText}>FINISH</Text>
             </SoundButton>
@@ -530,7 +632,6 @@ const styles = StyleSheet.create({
     borderColor: C.clay,
     borderRadius: 16,
     backgroundColor: 'rgba(201, 138, 110, 0.07)',
-    zIndex: 5,
     overflow: 'visible',
   },
   tooTightChip: {

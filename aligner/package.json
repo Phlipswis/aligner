@@ -14,6 +14,7 @@
   "dependencies": {
     "@react-native/new-app-screen": "nightly",
     "lucide-react-native": "^1.21.0",
+    "matter-js": "^0.20.0",
     "react": "19.2.3",
     "react-native": "nightly",
     "react-native-safe-area-context": "^5.5.2",
@@ -33,6 +34,7 @@
     "@react-native/metro-config": "nightly",
     "@react-native/typescript-config": "nightly",
     "@types/jest": "^29.5.13",
+    "@types/matter-js": "^0.20.2",
     "@types/react": "^19.2.0",
     "@types/react-test-renderer": "^19.1.0",
     "eslint": "^8.19.0",
