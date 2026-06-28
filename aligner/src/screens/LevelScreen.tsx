@@ -6,9 +6,9 @@ import {
   PanResponder,
   Animated,
   LayoutChangeEvent,
-  Platform,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {ChevronLeft, RotateCcw} from 'lucide-react-native';
 import {C, F} from '../theme';
 import SoundButton from '../components/SoundButton';
 
@@ -26,96 +26,126 @@ type ShapeConfig = {
   color: string;
   size: {w: number; h: number};
   startPct: {x: number; y: number};
-  targetPct: {x: number; y: number};
 };
 
+// Five shapes clustered near the center so they all start overlapping
 const SHAPES: ShapeConfig[] = [
   {
     id: 'circle',
     type: 'circle',
     color: C.tealLight,
     size: {w: 60, h: 60},
-    startPct: {x: 0.06, y: 0.06},
-    targetPct: {x: 0.12, y: 0.58},
+    startPct: {x: 0.35, y: 0.32},
   },
   {
     id: 'triangle',
     type: 'triangle',
     color: C.sage,
     size: {w: 64, h: 56},
-    startPct: {x: 0.25, y: 0.04},
-    targetPct: {x: 0.60, y: 0.10},
+    startPct: {x: 0.48, y: 0.27},
   },
   {
     id: 'square',
     type: 'roundedSquare',
     color: C.dustyBlue,
     size: {w: 54, h: 54},
-    startPct: {x: 0.06, y: 0.30},
-    targetPct: {x: 0.68, y: 0.45},
+    startPct: {x: 0.40, y: 0.43},
   },
   {
     id: 'bar',
     type: 'bar',
     color: C.sand,
     size: {w: 96, h: 24},
-    startPct: {x: 0.10, y: 0.54},
-    targetPct: {x: 0.28, y: 0.80},
+    startPct: {x: 0.26, y: 0.45},
+  },
+  {
+    id: 'dot',
+    type: 'circle',
+    color: C.clay,
+    size: {w: 50, h: 50},
+    startPct: {x: 0.44, y: 0.37},
   },
 ];
 
-const SNAP_THRESHOLD = 45;
-const MAX_DIST_FACTOR = 0.45;
+const TIGHT_THRESHOLD = 100;
+const FINISH_BTN_TARGET = 108;
+const TIGHT_PADDING = 16;
+const DECAY = 0.95;
 
+// Score = average "spread" across all pairs; 100% when every pair has distance >= TIGHT_THRESHOLD
 function computeScore(
   pans: Record<string, {x: number; y: number}>,
   shapes: ShapeConfig[],
   cw: number,
   ch: number,
 ): number {
-  if (cw === 0 || ch === 0) return 0;
-  const maxDist = Math.sqrt((cw * MAX_DIST_FACTOR) ** 2 + (ch * MAX_DIST_FACTOR) ** 2);
-  const scores = shapes.map(s => {
-    const pos = pans[s.id] ?? {x: s.startPct.x * cw, y: s.startPct.y * ch};
-    const cx = pos.x + s.size.w / 2;
-    const cy = pos.y + s.size.h / 2;
-    const tx = s.targetPct.x * cw + s.size.w / 2;
-    const ty = s.targetPct.y * ch + s.size.h / 2;
-    const dist = Math.sqrt((cx - tx) ** 2 + (cy - ty) ** 2);
-    return Math.max(0, 100 - (dist / maxDist) * 100);
-  });
-  return Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
-}
-
-function isTooTight(
-  pans: Record<string, {x: number; y: number}>,
-  shapes: ShapeConfig[],
-): boolean {
-  const positions = shapes.map(s => ({
-    cx: (pans[s.id]?.x ?? s.startPct.x * 300) + s.size.w / 2,
-    cy: (pans[s.id]?.y ?? s.startPct.y * 400) + s.size.h / 2,
-  }));
-  for (let i = 0; i < positions.length; i++) {
-    for (let j = i + 1; j < positions.length; j++) {
-      const dx = positions[i].cx - positions[j].cx;
-      const dy = positions[i].cy - positions[j].cy;
-      if (Math.sqrt(dx * dx + dy * dy) < 80) return true;
+  if (shapes.length < 2) return 100;
+  const fw = cw || 300;
+  const fh = ch || 400;
+  let total = 0;
+  let count = 0;
+  for (let i = 0; i < shapes.length; i++) {
+    for (let j = i + 1; j < shapes.length; j++) {
+      const pi = pans[shapes[i].id] ?? {x: shapes[i].startPct.x * fw, y: shapes[i].startPct.y * fh};
+      const pj = pans[shapes[j].id] ?? {x: shapes[j].startPct.x * fw, y: shapes[j].startPct.y * fh};
+      const cxi = pi.x + shapes[i].size.w / 2;
+      const cyi = pi.y + shapes[i].size.h / 2;
+      const cxj = pj.x + shapes[j].size.w / 2;
+      const cyj = pj.y + shapes[j].size.h / 2;
+      const dist = Math.sqrt((cxi - cxj) ** 2 + (cyi - cyj) ** 2);
+      total += Math.min(1, dist / TIGHT_THRESHOLD);
+      count++;
     }
   }
-  return false;
+  return Math.round((total / count) * 100);
+}
+
+type TightBox = {left: number; top: number; right: number; bottom: number};
+
+function getTightInfo(
+  pans: Record<string, {x: number; y: number}>,
+  shapes: ShapeConfig[],
+  cw: number,
+  ch: number,
+): {isTight: boolean; box: TightBox | null} {
+  const fw = cw || 300;
+  const fh = ch || 400;
+  const tightIds = new Set<string>();
+
+  for (let i = 0; i < shapes.length; i++) {
+    for (let j = i + 1; j < shapes.length; j++) {
+      const pi = pans[shapes[i].id] ?? {x: shapes[i].startPct.x * fw, y: shapes[i].startPct.y * fh};
+      const pj = pans[shapes[j].id] ?? {x: shapes[j].startPct.x * fw, y: shapes[j].startPct.y * fh};
+      const cxi = pi.x + shapes[i].size.w / 2;
+      const cyi = pi.y + shapes[i].size.h / 2;
+      const cxj = pj.x + shapes[j].size.w / 2;
+      const cyj = pj.y + shapes[j].size.h / 2;
+      if (Math.sqrt((cxi - cxj) ** 2 + (cyi - cyj) ** 2) < TIGHT_THRESHOLD) {
+        tightIds.add(shapes[i].id);
+        tightIds.add(shapes[j].id);
+      }
+    }
+  }
+
+  if (tightIds.size === 0) return {isTight: false, box: null};
+
+  let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+  shapes.forEach(s => {
+    if (!tightIds.has(s.id)) return;
+    const pos = pans[s.id] ?? {x: s.startPct.x * fw, y: s.startPct.y * fh};
+    left = Math.min(left, pos.x);
+    top = Math.min(top, pos.y);
+    right = Math.max(right, pos.x + s.size.w);
+    bottom = Math.max(bottom, pos.y + s.size.h);
+  });
+
+  return {isTight: true, box: {left, top, right, bottom}};
 }
 
 function ShapeView({type, color, size}: {type: ShapeType; color: string; size: {w: number; h: number}}) {
   if (type === 'circle') {
     return (
-      <View
-        style={{
-          width: size.w,
-          height: size.h,
-          borderRadius: size.w / 2,
-          backgroundColor: color,
-        }}
-      />
+      <View style={{width: size.w, height: size.h, borderRadius: size.w / 2, backgroundColor: color}} />
     );
   }
   if (type === 'triangle') {
@@ -136,27 +166,11 @@ function ShapeView({type, color, size}: {type: ShapeType; color: string; size: {
   }
   if (type === 'roundedSquare') {
     return (
-      <View
-        style={{
-          width: size.w,
-          height: size.h,
-          borderRadius: 12,
-          backgroundColor: color,
-          transform: [{rotate: '8deg'}],
-        }}
-      />
+      <View style={{width: size.w, height: size.h, borderRadius: 12, backgroundColor: color, transform: [{rotate: '8deg'}]}} />
     );
   }
-  // bar
   return (
-    <View
-      style={{
-        width: size.w,
-        height: size.h,
-        borderRadius: size.h / 2,
-        backgroundColor: color,
-      }}
-    />
+    <View style={{width: size.w, height: size.h, borderRadius: size.h / 2, backgroundColor: color}} />
   );
 }
 
@@ -168,7 +182,6 @@ type DraggableShapeProps = {
   isDraggingThis: boolean;
   onDragStart: (id: string) => void;
   onDragEnd: (id: string) => void;
-  isOnTarget: boolean;
   initialPos: {x: number; y: number};
 };
 
@@ -180,21 +193,29 @@ function DraggableShape({
   isDraggingThis,
   onDragStart,
   onDragEnd,
-  isOnTarget,
   initialPos,
 }: DraggableShapeProps) {
   const pan = useRef(new Animated.ValueXY(initialPos)).current;
   const lastPos = useRef(initialPos);
+  const currentDecay = useRef<Animated.CompositeAnimation | null>(null);
 
   useEffect(() => {
+    currentDecay.current?.stop();
     pan.setValue(initialPos);
     lastPos.current = initialPos;
   }, []);
 
   const panResponder = useRef(
     PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
       onPanResponderGrant: () => {
+        // Snap to current animated position before picking up during a decay
+        currentDecay.current?.stop();
+        currentDecay.current = null;
+        const curX = (pan.x as any)._value;
+        const curY = (pan.y as any)._value;
+        lastPos.current = {x: curX, y: curY};
         pan.setOffset(lastPos.current);
         pan.setValue({x: 0, y: 0});
         onDragStart(config.id);
@@ -207,23 +228,28 @@ function DraggableShape({
 
         const rawX = lastPos.current.x + gesture.dx;
         const rawY = lastPos.current.y + gesture.dy;
+        const clampedX = Math.max(0, Math.min(rawX, canvasWidth - config.size.w));
+        const clampedY = Math.max(0, Math.min(rawY, canvasHeight - config.size.h));
 
-        const tx = config.targetPct.x * canvasWidth;
-        const ty = config.targetPct.y * canvasHeight;
-        const dist = Math.sqrt((rawX - tx) ** 2 + (rawY - ty) ** 2);
-
-        let finalX = Math.max(0, Math.min(rawX, canvasWidth - config.size.w));
-        let finalY = Math.max(0, Math.min(rawY, canvasHeight - config.size.h));
-
-        if (dist < SNAP_THRESHOLD) {
-          finalX = tx;
-          finalY = ty;
-        }
-
-        pan.setValue({x: finalX, y: finalY});
-        lastPos.current = {x: finalX, y: finalY};
-        onPositionChange(config.id, {x: finalX, y: finalY});
+        pan.setValue({x: clampedX, y: clampedY});
+        lastPos.current = {x: clampedX, y: clampedY};
         onDragEnd(config.id);
+
+        const decay = Animated.decay(pan, {
+          velocity: {x: gesture.vx, y: gesture.vy},
+          deceleration: DECAY,
+          useNativeDriver: false,
+        });
+        currentDecay.current = decay;
+
+        decay.start(() => {
+          currentDecay.current = null;
+          const finalX = Math.max(0, Math.min((pan.x as any)._value, canvasWidth - config.size.w));
+          const finalY = Math.max(0, Math.min((pan.y as any)._value, canvasHeight - config.size.h));
+          pan.setValue({x: finalX, y: finalY});
+          lastPos.current = {x: finalX, y: finalY};
+          onPositionChange(config.id, {x: finalX, y: finalY});
+        });
       },
     }),
   ).current;
@@ -235,49 +261,9 @@ function DraggableShape({
         styles.draggable,
         {transform: pan.getTranslateTransform()},
         isDraggingThis && styles.draggingShape,
-        isOnTarget && styles.onTargetShape,
       ]}>
-      {isOnTarget && (
-        <View style={styles.onTargetHalo} />
-      )}
       <ShapeView type={config.type} color={config.color} size={config.size} />
-      {isOnTarget && (
-        <View style={styles.checkBadge}>
-          <CheckIcon />
-        </View>
-      )}
     </Animated.View>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <View style={{width: 18, height: 18, alignItems: 'center', justifyContent: 'center'}}>
-      <View
-        style={{
-          position: 'absolute',
-          left: 2,
-          top: 9,
-          width: 5,
-          height: 1.5,
-          backgroundColor: '#F6F2E8',
-          transform: [{rotate: '45deg'}],
-          borderRadius: 1,
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 5,
-          top: 6,
-          width: 9,
-          height: 1.5,
-          backgroundColor: '#F6F2E8',
-          transform: [{rotate: '-45deg'}],
-          borderRadius: 1,
-        }}
-      />
-    </View>
   );
 }
 
@@ -287,8 +273,34 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
   const [positions, setPositions] = useState<Record<string, {x: number; y: number}>>({});
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [score, setScore] = useState(0);
-  const [onTargets, setOnTargets] = useState<Record<string, boolean>>({});
   const [key, setKey] = useState(0);
+
+  const finishWidthAnim = useRef(new Animated.Value(0)).current;
+  const finishOpacityAnim = useRef(new Animated.Value(0)).current;
+  const finishMarginAnim = finishWidthAnim.interpolate({
+    inputRange: [0, FINISH_BTN_TARGET],
+    outputRange: [0, 12],
+    extrapolate: 'clamp',
+  });
+
+  const tightInfo = getTightInfo(positions, SHAPES, canvasLayout.width, canvasLayout.height);
+  const tight = tightInfo.isTight;
+  const tightBox = tightInfo.box;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(finishWidthAnim, {
+        toValue: tight ? 0 : FINISH_BTN_TARGET,
+        duration: tight ? 150 : 220,
+        useNativeDriver: false,
+      }),
+      Animated.timing(finishOpacityAnim, {
+        toValue: tight ? 0 : 1,
+        duration: tight ? 150 : 220,
+        useNativeDriver: false,
+      }),
+    ]).start();
+  }, [tight]);
 
   const handleCanvasLayout = useCallback((e: LayoutChangeEvent) => {
     const {width, height} = e.nativeEvent.layout;
@@ -307,30 +319,12 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
     (id: string, pos: {x: number; y: number}) => {
       setPositions(prev => {
         const next = {...prev, [id]: pos};
-        const newScore = computeScore(next, SHAPES, canvasLayout.width, canvasLayout.height);
-        setScore(newScore);
-
-        const newOnTargets: Record<string, boolean> = {};
-        SHAPES.forEach(s => {
-          const p = next[s.id] ?? {x: s.startPct.x * canvasLayout.width, y: s.startPct.y * canvasLayout.height};
-          const tx = s.targetPct.x * canvasLayout.width;
-          const ty = s.targetPct.y * canvasLayout.height;
-          const dist = Math.sqrt((p.x - tx) ** 2 + (p.y - ty) ** 2);
-          newOnTargets[s.id] = dist < SNAP_THRESHOLD;
-        });
-        setOnTargets(newOnTargets);
-
-        if (newScore >= 85) {
-          setTimeout(() => onComplete(newScore), 600);
-        }
-
+        setScore(computeScore(next, SHAPES, canvasLayout.width, canvasLayout.height));
         return next;
       });
     },
-    [canvasLayout, onComplete],
+    [canvasLayout],
   );
-
-  const tight = isTooTight(positions, SHAPES);
 
   const handleReset = useCallback(() => {
     setKey(k => k + 1);
@@ -343,22 +337,18 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
     });
     setPositions(initPos);
     setScore(computeScore(initPos, SHAPES, canvasLayout.width, canvasLayout.height));
-    setOnTargets({});
   }, [canvasLayout]);
 
-  const targetSlots = SHAPES.map(s => ({
-    left: s.targetPct.x * canvasLayout.width,
-    top: s.targetPct.y * canvasLayout.height,
-    width: s.size.w,
-    height: s.size.h,
-  }));
+  const handleFinish = useCallback(() => {
+    onComplete(score);
+  }, [score, onComplete]);
 
   return (
     <View style={[styles.container, {paddingTop: insets.top}]}>
       {/* Top bar */}
       <View style={styles.topBar}>
         <SoundButton style={styles.iconBtn} onPress={onBack}>
-          <BackChevron />
+          <ChevronLeft size={20} color={C.ink80} strokeWidth={1.4} />
         </SoundButton>
         <View style={styles.chapterLabel}>
           <Text style={styles.chapterEyebrow}>CHAPTER VII</Text>
@@ -384,40 +374,17 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
 
       {/* Canvas */}
       <View style={styles.canvas} onLayout={handleCanvasLayout}>
-        {/* Target ghost slots */}
-        {canvasLayout.width > 0 &&
-          targetSlots.map((slot, i) => (
-            <View
-              key={`target-${i}`}
-              style={[
-                styles.targetSlot,
-                {
-                  left: slot.left,
-                  top: slot.top,
-                  width: slot.width,
-                  height: SHAPES[i].type === 'triangle' ? slot.height * 0.8 : slot.height,
-                  borderRadius:
-                    SHAPES[i].type === 'circle'
-                      ? slot.width / 2
-                      : SHAPES[i].type === 'bar'
-                      ? slot.height / 2
-                      : 12,
-                },
-              ]}>
-              <Text style={styles.dropLabel}>DROP</Text>
-            </View>
-          ))}
-
-        {/* TOO TIGHT indicator */}
-        {tight && canvasLayout.width > 0 && (
+        {/* TOO TIGHT indicator — bounding box drawn around the actual overlapping shapes */}
+        {tight && canvasLayout.width > 0 && tightBox && (
           <View
+            pointerEvents="none"
             style={[
               styles.tooTightFrame,
               {
-                left: SHAPES[0].startPct.x * canvasLayout.width - 16,
-                top: SHAPES[0].startPct.y * canvasLayout.height - 16,
-                width: 160,
-                height: 160,
+                left: tightBox.left - TIGHT_PADDING,
+                top: tightBox.top - TIGHT_PADDING,
+                width: tightBox.right - tightBox.left + TIGHT_PADDING * 2,
+                height: tightBox.bottom - tightBox.top + TIGHT_PADDING * 2,
               },
             ]}>
             <View style={styles.tooTightChip}>
@@ -429,7 +396,7 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
 
         {/* Draggable shapes */}
         {canvasLayout.width > 0 &&
-          SHAPES.map((shape, i) => (
+          SHAPES.map(shape => (
             <DraggableShape
               key={`${shape.id}-${key}`}
               config={shape}
@@ -443,7 +410,6 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
               isDraggingThis={draggingId === shape.id}
               onDragStart={id => setDraggingId(id)}
               onDragEnd={() => setDraggingId(null)}
-              isOnTarget={!!onTargets[shape.id]}
             />
           ))}
       </View>
@@ -453,31 +419,23 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
         <Text style={styles.hint}>Give each element room to breathe.</Text>
         <View style={styles.btnRow}>
           <SoundButton style={styles.ghostBtn} onPress={handleReset}>
-            <RestoreIcon />
+            <RotateCcw size={14} color={C.ink80} strokeWidth={1.4} />
             <Text style={styles.ghostBtnText}>RESET</Text>
           </SoundButton>
-          <SoundButton style={styles.tintedBtn}>
-            <Text style={styles.tintedBtnText}>HINT</Text>
-          </SoundButton>
+          <Animated.View
+            pointerEvents={tight ? 'none' : 'auto'}
+            style={{
+              marginLeft: finishMarginAnim,
+              width: finishWidthAnim,
+              overflow: 'hidden',
+              opacity: finishOpacityAnim,
+            }}>
+            <SoundButton style={styles.finishBtn} onPress={handleFinish} sound="transition">
+              <Text style={styles.finishBtnText}>FINISH</Text>
+            </SoundButton>
+          </Animated.View>
         </View>
       </View>
-
-    </View>
-  );
-}
-
-function BackChevron() {
-  return (
-    <View style={{width: 20, height: 20, alignItems: 'center', justifyContent: 'center'}}>
-      <View style={{width: 9, height: 9, borderTopWidth: 1.5, borderLeftWidth: 1.5, borderColor: C.ink80, transform: [{rotate: '45deg'}]}} />
-    </View>
-  );
-}
-
-function RestoreIcon() {
-  return (
-    <View style={{width: 15, height: 15, alignItems: 'center', justifyContent: 'center'}}>
-      <View style={{width: 10, height: 10, borderRadius: 5, borderWidth: 1.5, borderColor: C.ink80, borderRightColor: 'transparent'}} />
     </View>
   );
 }
@@ -562,31 +520,15 @@ const styles = StyleSheet.create({
   },
   canvas: {
     flex: 1,
-    marginHorizontal: 16,
-    borderRadius: 24,
     backgroundColor: '#F0EAD8',
     overflow: 'hidden',
-  },
-  targetSlot: {
-    position: 'absolute',
-    borderWidth: 1.7,
-    borderStyle: 'dashed',
-    borderColor: 'rgba(110, 142, 137, 0.55)',
-    backgroundColor: 'rgba(110, 142, 137, 0.05)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dropLabel: {
-    fontSize: 8,
-    letterSpacing: 2,
-    color: 'rgba(79, 111, 106, 0.6)',
   },
   tooTightFrame: {
     position: 'absolute',
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: C.clay,
-    borderRadius: 20,
+    borderRadius: 16,
     backgroundColor: 'rgba(201, 138, 110, 0.07)',
     zIndex: 5,
     overflow: 'visible',
@@ -631,29 +573,6 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 16,
   },
-  onTargetShape: {
-    zIndex: 10,
-  },
-  onTargetHalo: {
-    position: 'absolute',
-    top: -6,
-    left: -6,
-    right: -6,
-    bottom: -6,
-    borderRadius: 999,
-    backgroundColor: 'rgba(110, 142, 137, 0.14)',
-  },
-  checkBadge: {
-    position: 'absolute',
-    top: -8,
-    right: -8,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: C.teal,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   bottomArea: {
     paddingHorizontal: 26,
     paddingTop: 14,
@@ -668,7 +587,8 @@ const styles = StyleSheet.create({
   },
   btnRow: {
     flexDirection: 'row',
-    gap: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   ghostBtn: {
     flexDirection: 'row',
@@ -686,17 +606,18 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
     color: C.ink80,
   },
-  tintedBtn: {
+  finishBtn: {
+    width: FINISH_BTN_TARGET,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     paddingVertical: 11,
-    paddingHorizontal: 22,
     borderRadius: 999,
     borderWidth: 1,
     borderColor: 'rgba(110, 142, 137, 0.45)',
     backgroundColor: 'rgba(110, 142, 137, 0.1)',
   },
-  tintedBtnText: {
+  finishBtnText: {
     fontFamily: F.serif,
     fontSize: 11,
     letterSpacing: 2,
