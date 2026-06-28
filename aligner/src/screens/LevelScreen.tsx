@@ -6,6 +6,7 @@ import {
   PanResponder,
   Animated,
   LayoutChangeEvent,
+  Pressable,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {ChevronLeft, RotateCcw} from 'lucide-react-native';
@@ -155,6 +156,8 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
   const [score, setScore] = useState(0);
   const [tight, setTight] = useState(true);
   const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [showHint, setShowHint] = useState(false);
+  const hintAnim = useRef(new Animated.Value(0)).current;
 
   // ── animated values (stable refs, updated at 60 fps — no React re-renders) ──
   const shapeAnims = useRef<Record<string, Animated.ValueXY>>({});
@@ -439,6 +442,24 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
     onComplete(score);
   }, [score, onComplete]);
 
+  const openHint = useCallback(() => {
+    setShowHint(true);
+    Animated.spring(hintAnim, {
+      toValue: 1,
+      useNativeDriver: true,
+      tension: 60,
+      friction: 12,
+    }).start();
+  }, [hintAnim]);
+
+  const closeHint = useCallback(() => {
+    Animated.timing(hintAnim, {
+      toValue: 0,
+      duration: 220,
+      useNativeDriver: true,
+    }).start(() => setShowHint(false));
+  }, [hintAnim]);
+
   // ── render ────────────────────────────────────────────────────────────────
   const frame = tf.current;
 
@@ -459,7 +480,7 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
           <Text style={styles.chapterEyebrow}>CHAPTER VII</Text>
           <Text style={styles.chapterTitle}>WHITE SPACE</Text>
         </View>
-        <SoundButton style={styles.iconBtn}>
+        <SoundButton style={styles.iconBtn} onPress={openHint}>
           <Text style={[styles.hintText, {fontFamily: F.serif}]}>?</Text>
         </SoundButton>
       </View>
@@ -538,6 +559,96 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
           </Animated.View>
         </View>
       </View>
+
+      {/* Hint overlay */}
+      {showHint && (
+        <>
+          {/* Backdrop */}
+          <Animated.View
+            pointerEvents="auto"
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                backgroundColor: '#1A1814',
+                opacity: hintAnim.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [0, 0.52],
+                }),
+              },
+            ]}>
+            <Pressable style={StyleSheet.absoluteFill} onPress={closeHint} />
+          </Animated.View>
+
+          {/* Sheet */}
+          <Animated.View
+            style={[
+              styles.hintSheet,
+              {paddingBottom: insets.bottom + 28},
+              {
+                transform: [{
+                  translateY: hintAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [420, 0],
+                  }),
+                }],
+                opacity: hintAnim.interpolate({
+                  inputRange: [0, 0.25],
+                  outputRange: [0, 1],
+                  extrapolate: 'clamp',
+                }),
+              },
+            ]}>
+            {/* Drag pill */}
+            <View style={styles.sheetPill} />
+
+            {/* Header */}
+            <View style={styles.hintHeader}>
+              <View>
+                <Text style={styles.hintEyebrow}>HINT</Text>
+                <Text style={styles.hintTitle}>White Space</Text>
+              </View>
+              <SoundButton style={styles.hintCloseBtn} onPress={closeHint}>
+                <CloseIcon />
+              </SoundButton>
+            </View>
+
+            {/* Mini illustration */}
+            <View style={styles.hintIllustration}>
+              <View style={styles.hintShapeCircle} />
+              <View style={styles.hintShapeBar} />
+              <View style={styles.hintShapeSquare} />
+              <View style={styles.hintShapeTriangleWrap}>
+                <View style={styles.hintShapeTriangle} />
+              </View>
+              <View style={styles.hintShapeDot} />
+            </View>
+
+            {/* Body text */}
+            <Text style={styles.hintBody}>
+              Drag each shape until all five have room to breathe. No two pieces should crowd each other.
+            </Text>
+            <Text style={styles.hintBody2}>
+              The score climbs to{' '}
+              <Text style={styles.hintHighlight}>100%</Text>
+              {' '}once every pair of shapes is sufficiently far apart.
+            </Text>
+
+            {/* CTA */}
+            <SoundButton style={styles.hintGotItBtn} onPress={closeHint}>
+              <Text style={styles.hintGotItText}>GOT IT</Text>
+            </SoundButton>
+          </Animated.View>
+        </>
+      )}
+    </View>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <View style={{width: 16, height: 16, alignItems: 'center', justifyContent: 'center'}}>
+      <View style={{position: 'absolute', width: 1.5, height: 13, backgroundColor: C.ink80, borderRadius: 1, transform: [{rotate: '45deg'}]}} />
+      <View style={{position: 'absolute', width: 1.5, height: 13, backgroundColor: C.ink80, borderRadius: 1, transform: [{rotate: '-45deg'}]}} />
     </View>
   );
 }
@@ -723,5 +834,146 @@ const styles = StyleSheet.create({
     fontSize: 11,
     letterSpacing: 2,
     color: C.tealDeep,
+  },
+  // ── hint sheet ──────────────────────────────────────────────────────────────
+  hintSheet: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: C.creamSurface,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+    paddingHorizontal: 28,
+    paddingTop: 12,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: -14},
+    shadowOpacity: 0.14,
+    shadowRadius: 22,
+    elevation: 12,
+  },
+  sheetPill: {
+    alignSelf: 'center',
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: C.tealMuted,
+    marginBottom: 22,
+  },
+  hintHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    marginBottom: 20,
+  },
+  hintEyebrow: {
+    fontSize: 9,
+    letterSpacing: 3.5,
+    color: C.inkMuted,
+    marginBottom: 6,
+  },
+  hintTitle: {
+    fontFamily: F.serif,
+    fontSize: 24,
+    letterSpacing: 2,
+    color: C.ink,
+  },
+  hintCloseBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: C.border,
+    backgroundColor: C.parchment,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 2,
+  },
+  hintIllustration: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    marginBottom: 22,
+    paddingVertical: 16,
+    paddingHorizontal: 8,
+    backgroundColor: '#EFE8D8',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: C.borderLight,
+  },
+  hintShapeCircle: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: C.tealLight,
+  },
+  hintShapeBar: {
+    width: 50,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: C.sand,
+  },
+  hintShapeSquare: {
+    width: 30,
+    height: 30,
+    borderRadius: 7,
+    backgroundColor: C.dustyBlue,
+    transform: [{rotate: '8deg'}],
+  },
+  hintShapeTriangleWrap: {
+    width: 36,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  hintShapeTriangle: {
+    width: 0,
+    height: 0,
+    borderLeftWidth: 18,
+    borderRightWidth: 18,
+    borderBottomWidth: 32,
+    borderLeftColor: 'transparent',
+    borderRightColor: 'transparent',
+    borderBottomColor: C.sage,
+  },
+  hintShapeDot: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: C.clay,
+  },
+  hintBody: {
+    fontSize: 14,
+    lineHeight: 22,
+    color: C.inkSoft,
+    marginBottom: 10,
+  },
+  hintBody2: {
+    fontSize: 14,
+    lineHeight: 22,
+    color: C.inkSoft,
+    marginBottom: 28,
+  },
+  hintHighlight: {
+    color: C.teal,
+    fontFamily: F.serif,
+  },
+  hintGotItBtn: {
+    width: '100%',
+    paddingVertical: 16,
+    borderRadius: 999,
+    backgroundColor: C.teal,
+    alignItems: 'center',
+    shadowColor: C.teal,
+    shadowOffset: {width: 0, height: 10},
+    shadowOpacity: 0.55,
+    shadowRadius: 14,
+    elevation: 6,
+  },
+  hintGotItText: {
+    fontFamily: F.serif,
+    fontSize: 13,
+    letterSpacing: 4,
+    color: C.white,
   },
 });
