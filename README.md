@@ -89,4 +89,14 @@ You can use this project under MIT License.
 
 ---
 
+## Third Party Content
+
+Music: [Calming Zen by prettyjohn1](https://pixabay.com/music/meditationspiritual-calming-zen-537655/) under Pixabay License 
+
+| Sound           | Source                                                                                                  |
+|-----------------|---------------------------------------------------------------------------------------------------------|
+| Button          | [Pixabay](https://pixabay.com/de/sound-effects/film-spezialeffekte-soft-app-button-tap-sound-5-547873/) |
+| Soft Transition | [Pixabay](https://pixabay.com/de/sound-effects/film-spezialeffekte-soft-transition-338894/)             |
+
+---
 _University of Lübeck - Interaktive Systeme SoSe26_

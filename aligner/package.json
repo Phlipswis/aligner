@@ -17,6 +17,7 @@
     "react": "19.2.3",
     "react-native": "nightly",
     "react-native-safe-area-context": "^5.5.2",
+    "react-native-sound": "^0.13.0",
     "react-native-svg": "^15.15.5"
   },
   "devDependencies": {

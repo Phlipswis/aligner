@@ -2,7 +2,6 @@ import React, {useRef, useState, useCallback, useEffect} from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   PanResponder,
   Animated,
@@ -11,6 +10,7 @@ import {
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {C, F} from '../theme';
+import SoundButton from '../components/SoundButton';
 
 type Props = {
   onBack: () => void;
@@ -357,16 +357,16 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
     <View style={[styles.container, {paddingTop: insets.top}]}>
       {/* Top bar */}
       <View style={styles.topBar}>
-        <TouchableOpacity style={styles.iconBtn} onPress={onBack}>
+        <SoundButton style={styles.iconBtn} onPress={onBack}>
           <BackChevron />
-        </TouchableOpacity>
+        </SoundButton>
         <View style={styles.chapterLabel}>
           <Text style={styles.chapterEyebrow}>CHAPTER VII</Text>
           <Text style={styles.chapterTitle}>WHITE SPACE</Text>
         </View>
-        <TouchableOpacity style={styles.iconBtn}>
+        <SoundButton style={styles.iconBtn}>
           <Text style={[styles.hintText, {fontFamily: F.serif}]}>?</Text>
-        </TouchableOpacity>
+        </SoundButton>
       </View>
 
       {/* Score meter */}
@@ -452,13 +452,13 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
       <View style={[styles.bottomArea, {paddingBottom: insets.bottom + 16}]}>
         <Text style={styles.hint}>Give each element room to breathe.</Text>
         <View style={styles.btnRow}>
-          <TouchableOpacity style={styles.ghostBtn} onPress={handleReset}>
+          <SoundButton style={styles.ghostBtn} onPress={handleReset}>
             <RestoreIcon />
             <Text style={styles.ghostBtnText}>RESET</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.tintedBtn}>
+          </SoundButton>
+          <SoundButton style={styles.tintedBtn}>
             <Text style={styles.tintedBtnText}>HINT</Text>
-          </TouchableOpacity>
+          </SoundButton>
         </View>
       </View>
 
