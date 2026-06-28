@@ -1,18 +1,24 @@
-import React, {useState, useRef} from 'react';
+import React, {useRef, useEffect} from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   PanResponder,
   Animated,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Music, Volume2, Globe, EllipsisVertical, RotateCcw, Trophy, ChevronRight} from 'lucide-react-native';
+import SoundButton from '../components/SoundButton';
 import {C, F} from '../theme';
 
 type Props = {
   onClose: () => void;
+  musicOn: boolean;
+  musicVolume: number;
+  onMusicVolumeChange: (v: number) => void;
+  soundOn: boolean;
+  soundVolume: number;
+  onSoundVolumeChange: (v: number) => void;
 };
 
 const SLIDER_WIDTH = 140;
@@ -27,6 +33,12 @@ function Slider({
   const panX = useRef(new Animated.Value(value * SLIDER_WIDTH)).current;
   const lastX = useRef(value * SLIDER_WIDTH);
   const displayValue = useRef(value);
+
+  useEffect(() => {
+    const newX = value * SLIDER_WIDTH;
+    panX.setValue(newX);
+    lastX.current = newX;
+  }, [value, panX]);
 
   const panResponder = useRef(
     PanResponder.create({
@@ -111,16 +123,54 @@ const slStyles = StyleSheet.create({
   },
 });
 
-function AudioCard({icon, label, defaultValue}: {icon: 'music' | 'sound'; label: string; defaultValue: number}) {
-  const [val, setVal] = useState(defaultValue);
-
+function MusicCard({
+  musicOn,
+  musicVolume,
+  onMusicVolumeChange,
+}: {
+  musicOn: boolean;
+  musicVolume: number;
+  onMusicVolumeChange: (v: number) => void;
+}) {
   return (
     <View style={styles.audioCard}>
       <View style={styles.audioIconRing}>
-        {icon === 'music' ? <Music color={C.teal} size={24} /> : <Volume2 color={C.teal} size={24} />}
+        <View style={styles.musicIconWrapper}>
+          <Music color={C.teal} size={24} />
+          {!musicOn && <View style={styles.musicStroke} />}
+        </View>
       </View>
-      <Text style={styles.audioLabel}>{label}</Text>
-      <Slider value={val} onChange={setVal} />
+      <Text style={styles.audioLabel}>MUSIC</Text>
+      <Slider
+        value={musicOn ? musicVolume : 0}
+        onChange={onMusicVolumeChange}
+      />
+    </View>
+  );
+}
+
+function SoundCard({
+  soundOn,
+  soundVolume,
+  onSoundVolumeChange,
+}: {
+  soundOn: boolean;
+  soundVolume: number;
+  onSoundVolumeChange: (v: number) => void;
+}) {
+  return (
+    <View style={styles.audioCard}>
+      <View style={styles.audioIconRing}>
+        <View style={styles.musicIconWrapper}>
+          <Volume2 color={C.teal} size={24} />
+          {!soundOn && <View style={styles.musicStroke} />}
+        </View>
+      </View>
+      <Text style={styles.audioLabel}>SOUND</Text>
+      <Slider
+        value={soundOn ? soundVolume : 0}
+        onChange={onSoundVolumeChange}
+      />
     </View>
   );
 }
@@ -139,7 +189,7 @@ function RowItem({
   danger?: boolean;
 }) {
   return (
-    <TouchableOpacity
+    <SoundButton
       style={[styles.rowItem, danger && styles.rowItemDanger]}
       onPress={onPress}
       activeOpacity={0.7}>
@@ -147,20 +197,20 @@ function RowItem({
       <Text style={[styles.rowLabel, danger && {color: '#B07A5E'}]}>{label}</Text>
       {value !== undefined && <Text style={styles.rowValue}>{value}</Text>}
       {!danger && <ChevronRight color="#BDB49C" size={16} strokeWidth={1.4}/>}
-    </TouchableOpacity>
+    </SoundButton>
   );
 }
 
-export default function SettingsScreen({onClose}: Props) {
+export default function SettingsScreen({onClose, musicOn, musicVolume, onMusicVolumeChange, soundOn, soundVolume, onSoundVolumeChange}: Props) {
   const insets = useSafeAreaInsets();
 
   return (
     <View style={[styles.container, {paddingTop: insets.top}]}>
       {/* Close button */}
       <View style={styles.closeRow}>
-        <TouchableOpacity style={styles.iconBtn} onPress={onClose}>
+        <SoundButton style={styles.iconBtn} onPress={onClose}>
           <CloseX />
-        </TouchableOpacity>
+        </SoundButton>
       </View>
 
       {/* Title */}
@@ -171,8 +221,16 @@ export default function SettingsScreen({onClose}: Props) {
 
       {/* Audio cards */}
       <View style={styles.audioRow}>
-        <AudioCard icon="music" label="MUSIC" defaultValue={0.68} />
-        <AudioCard icon="sound" label="SOUND" defaultValue={0.88} />
+        <MusicCard
+          musicOn={musicOn}
+          musicVolume={musicVolume}
+          onMusicVolumeChange={onMusicVolumeChange}
+        />
+        <SoundCard
+          soundOn={soundOn}
+          soundVolume={soundVolume}
+          onSoundVolumeChange={onSoundVolumeChange}
+        />
       </View>
 
       {/* List */}
@@ -187,10 +245,10 @@ export default function SettingsScreen({onClose}: Props) {
       </View>
 
       {/* Achievements button */}
-      <TouchableOpacity style={styles.achievementsBtn}>
+      <SoundButton style={styles.achievementsBtn}>
         <Trophy color={C.white} size={18} strokeWidth={1.4}/>
         <Text style={styles.achievementsBtnText}>ACHIEVEMENTS</Text>
-      </TouchableOpacity>
+      </SoundButton>
 
       {/* Version */}
       <View style={[styles.versionArea, {paddingBottom: insets.bottom + 20}]}>
@@ -275,6 +333,20 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(110, 142, 137, 0.5)',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  musicIconWrapper: {
+    width: 24,
+    height: 24,
+  },
+  musicStroke: {
+    position: 'absolute',
+    width: 2,
+    height: 34,
+    backgroundColor: C.teal,
+    borderRadius: 1,
+    top: -5,
+    left: 11,
+    transform: [{rotate: '-45deg'}],
   },
   audioLabel: {
     fontFamily: F.serif,

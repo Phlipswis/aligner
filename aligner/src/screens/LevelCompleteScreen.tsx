@@ -2,12 +2,12 @@ import React from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   ScrollView,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {C, F} from '../theme';
+import SoundButton from '../components/SoundButton';
 
 type Props = {
   score: number;
@@ -169,13 +169,13 @@ export default function LevelCompleteScreen({
           <View style={styles.spacer} />
 
           {/* CTA */}
-          <TouchableOpacity style={styles.continueBtn} onPress={onContinue}>
+          <SoundButton style={styles.continueBtn} onPress={onContinue}>
             <Text style={styles.continueBtnText}>CONTINUE</Text>
-          </TouchableOpacity>
+          </SoundButton>
 
-          <TouchableOpacity style={styles.replayBtn} onPress={onReplay}>
+          <SoundButton style={styles.replayBtn} onPress={onReplay}>
             <Text style={styles.replayBtnText}>REPLAY LEVEL</Text>
-          </TouchableOpacity>
+          </SoundButton>
         </ScrollView>
       </View>
 

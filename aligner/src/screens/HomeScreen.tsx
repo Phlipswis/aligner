@@ -2,7 +2,6 @@ import React from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   Dimensions,
   StatusBar,
@@ -10,17 +9,20 @@ import {
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Music, Bolt} from 'lucide-react-native';
 import MonumentMotif from '../components/MonumentMotif';
+import SoundButton from '../components/SoundButton';
 import {C, F} from '../theme';
 
 type Props = {
   onBegin: () => void;
   onSettings: () => void;
+  musicOn: boolean;
+  onMusicToggle: () => void;
 };
 
 const {width} = Dimensions.get('window');
 
 
-export default function HomeScreen({onBegin, onSettings}: Props) {
+export default function HomeScreen({onBegin, onSettings, musicOn, onMusicToggle}: Props) {
   const insets = useSafeAreaInsets();
   const motifHeight = 340;
 
@@ -52,21 +54,24 @@ export default function HomeScreen({onBegin, onSettings}: Props) {
         <View style={styles.spacerMiddle} />
 
         {/* BEGIN button */}
-        <TouchableOpacity style={styles.beginButton} onPress={onBegin} activeOpacity={0.75}>
+        <SoundButton sound="transition" style={styles.beginButton} onPress={onBegin} activeOpacity={0.75}>
           <Text style={styles.beginText}>BEGIN</Text>
-        </TouchableOpacity>
+        </SoundButton>
 
         <View style={styles.spacerBottom} />
       </View>
 
       {/* Bottom nav */}
       <View style={[styles.bottomNav, {paddingBottom: insets.bottom + 16}]}>
-        <TouchableOpacity onPress={onSettings} hitSlop={{top: 12, bottom: 12, left: 20, right: 20}}>
+        <SoundButton onPress={onSettings} hitSlop={{top: 12, bottom: 12, left: 20, right: 20}}>
           <Bolt color="rgba(67, 64, 58, 0.62)" size={24} />
-        </TouchableOpacity>
-        <TouchableOpacity hitSlop={{top: 12, bottom: 12, left: 20, right: 20}}>
-          <Music color="rgba(67, 64, 58, 0.62)" size={24} />
-        </TouchableOpacity>
+        </SoundButton>
+        <SoundButton onPress={onMusicToggle} hitSlop={{top: 12, bottom: 12, left: 20, right: 20}}>
+          <View style={styles.musicIconWrapper}>
+            <Music color="rgba(67, 64, 58, 0.62)" size={24} />
+            {!musicOn && <View style={styles.musicStroke} />}
+          </View>
+        </SoundButton>
       </View>
 
     </View>
@@ -153,5 +158,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 40,
     zIndex: 3,
+  },
+  musicIconWrapper: {
+    width: 24,
+    height: 24,
+  },
+  musicStroke: {
+    position: 'absolute',
+    width: 2,
+    height: 34,
+    backgroundColor: 'rgba(67, 64, 58, 0.62)',
+    borderRadius: 1,
+    top: -5,
+    left: 11,
+    transform: [{rotate: '-45deg'}],
   },
 });

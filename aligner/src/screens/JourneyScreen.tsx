@@ -2,12 +2,12 @@ import React from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   ScrollView,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {C, F} from '../theme';
+import SoundButton from '../components/SoundButton';
 
 type Props = {
   onBack: () => void;
@@ -49,17 +49,17 @@ function JourneyNode({
 
   if (state === 'complete') {
     return (
-      <TouchableOpacity onPress={onPress} style={styles.nodeComplete}>
+      <SoundButton onPress={onPress} style={styles.nodeComplete}>
         <Text style={styles.nodeRomanComplete}>{roman}</Text>
-      </TouchableOpacity>
+      </SoundButton>
     );
   }
 
   if (state === 'current') {
     return (
-      <TouchableOpacity onPress={onPress} style={styles.nodeCurrent}>
+      <SoundButton onPress={onPress} style={styles.nodeCurrent}>
         <Text style={styles.nodeRomanCurrent}>{roman}</Text>
-      </TouchableOpacity>
+      </SoundButton>
     );
   }
 
@@ -82,12 +82,12 @@ export default function JourneyScreen({
     <View style={[styles.container, {paddingTop: insets.top}]}>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity style={styles.iconBtn} onPress={onBack}>
+        <SoundButton style={styles.iconBtn} onPress={onBack}>
           <ChevronLeft />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.iconBtn} onPress={onSettings}>
+        </SoundButton>
+        <SoundButton style={styles.iconBtn} onPress={onSettings}>
           <GearSmall />
-        </TouchableOpacity>
+        </SoundButton>
       </View>
 
       {/* Title */}
