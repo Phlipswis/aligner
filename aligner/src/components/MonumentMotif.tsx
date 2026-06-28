@@ -81,7 +81,7 @@ export default function MonumentMotif({containerWidth, containerHeight}: Props) 
       <View
         style={{
           position: 'absolute',
-          left: Math.round(182 * scale) - 8,
+          left: Math.round(275 * scale) - 8,
           bottom: Math.round(286 * scale),
           width: 16,
           height: 16,

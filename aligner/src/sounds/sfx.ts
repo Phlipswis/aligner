@@ -55,3 +55,7 @@ export function playTransition() {
   if (!s?.isLoaded()) return;
   s.stop(() => s.play());
 }
+
+// Eagerly load all sounds at module init so they are ready before the first press.
+ensureClickLoaded();
+ensureTransitionLoaded();

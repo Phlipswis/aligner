@@ -1,5 +1,7 @@
-import React from 'react';
+import React, {useEffect, useRef} from 'react';
 import {
+  Animated,
+  Easing,
   View,
   Text,
   StyleSheet,
@@ -13,7 +15,7 @@ import SoundButton from '../components/SoundButton';
 import {C, F} from '../theme';
 
 type Props = {
-  onBegin: () => void;
+  onBegin: (center: {x: number; y: number}) => void;
   onSettings: () => void;
   musicOn: boolean;
   onMusicToggle: () => void;
@@ -21,10 +23,85 @@ type Props = {
 
 const {width} = Dimensions.get('window');
 
+// ── Pulse ring config ────────────────────────────────────────────────────────
+const RING = {
+  count:        2,
+  durationMs:   4000,                         // time for one ring to fully expand
+  maxScale:     1.5,                          // how large each ring grows (× button size)
+  peakOpacity:  0.45,                         // opacity at the start of each ring
+  borderWidth:  1.2,
+  borderColor:  'rgba(67, 64, 58, 0.55)',     // matches button border
+  buttonSize:   118,                          // must match beginButton width/height
+} as const;
+// ─────────────────────────────────────────────────────────────────────────────
+
+function PulseRings() {
+  const anims = useRef(
+    Array.from({length: RING.count}, () => new Animated.Value(0)),
+  ).current;
+
+  useEffect(() => {
+    const composite = Animated.parallel(
+      anims.map((anim, i) =>
+        Animated.sequence([
+          // Stagger: each ring waits before starting its first cycle
+          Animated.delay((i / RING.count) * RING.durationMs),
+          Animated.loop(
+            Animated.timing(anim, {
+              toValue: 1,
+              duration: RING.durationMs,
+              easing: Easing.out(Easing.cubic),
+              useNativeDriver: true,
+            }),
+          ),
+        ]),
+      ),
+    );
+
+    composite.start();
+    return () => composite.stop();
+  }, [anims]);
+
+  return (
+    <>
+      {anims.map((anim, i) => {
+        const scale = anim.interpolate({
+          inputRange:  [0, 1],
+          outputRange: [1, RING.maxScale],
+        });
+        const opacity = anim.interpolate({
+          inputRange:  [0, 0.12, 1],
+          outputRange: [0, RING.peakOpacity, 0],
+        });
+        return (
+          <Animated.View
+            key={i}
+            pointerEvents="none"
+            style={[
+              styles.ring,
+              {transform: [{scale}], opacity},
+            ]}
+          />
+        );
+      })}
+    </>
+  );
+}
 
 export default function HomeScreen({onBegin, onSettings, musicOn, onMusicToggle}: Props) {
   const insets = useSafeAreaInsets();
   const motifHeight = 340;
+  const beginBtnRef = useRef<View>(null);
+
+  const handleBeginPress = () => {
+    if (beginBtnRef.current) {
+      beginBtnRef.current.measureInWindow((x, y, w, h) => {
+        onBegin({x: x + w / 2, y: y + h / 2});
+      });
+    } else {
+      onBegin({x: width / 2, y: Dimensions.get('window').height * 0.65});
+    }
+  };
 
   return (
     <View style={[styles.container, {paddingTop: insets.top}]}>
@@ -53,10 +130,21 @@ export default function HomeScreen({onBegin, onSettings, musicOn, onMusicToggle}
 
         <View style={styles.spacerMiddle} />
 
-        {/* BEGIN button */}
-        <SoundButton sound="transition" style={styles.beginButton} onPress={onBegin} activeOpacity={0.75}>
-          <Text style={styles.beginText}>BEGIN</Text>
-        </SoundButton>
+        {/* BEGIN button + pulse rings.
+            Rings are absolute siblings behind the button, all centred within
+            the wrapper by sharing the same 118×118 footprint. */}
+        <View style={styles.beginWrapper}>
+          <PulseRings />
+          <View ref={beginBtnRef} collapsable={false}>
+            <SoundButton
+              sound="transition"
+              style={styles.beginButton}
+              onPress={handleBeginPress}
+              activeOpacity={0.75}>
+              <Text style={styles.beginText}>BEGIN</Text>
+            </SoundButton>
+          </View>
+        </View>
 
         <View style={styles.spacerBottom} />
       </View>
@@ -129,6 +217,22 @@ const styles = StyleSheet.create({
   spacerMiddle: {
     flex: 1,
   },
+  // Wrapper sizes to the button (118×118). Rings are absolute siblings
+  // at the same offset, so they share the same centre point.
+  beginWrapper: {
+    width: RING.buttonSize,
+    height: RING.buttonSize,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  ring: {
+    position: 'absolute',
+    width:        RING.buttonSize,
+    height:       RING.buttonSize,
+    borderRadius: RING.buttonSize / 2,
+    borderWidth:  RING.borderWidth,
+    borderColor:  RING.borderColor,
+  },
   beginButton: {
     width: 118,
     height: 118,
@@ -147,7 +251,7 @@ const styles = StyleSheet.create({
     color: C.ink,
   },
   spacerBottom: {
-    height: 120,
+    height: 170,
   },
   bottomNav: {
     position: 'absolute',
