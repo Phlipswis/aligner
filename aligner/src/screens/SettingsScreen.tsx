@@ -244,11 +244,13 @@ export default function SettingsScreen({onClose, musicOn, musicVolume, onMusicVo
         <RowItem icon={<RotateCcw color={C.teal} size={20} strokeWidth={1.4}/>} label="RESET PROGRESS" danger />
       </View>
 
-      {/* Achievements button */}
+      {/*
+      Achievements button
       <SoundButton style={styles.achievementsBtn}>
         <Trophy color={C.white} size={18} strokeWidth={1.4}/>
         <Text style={styles.achievementsBtnText}>ACHIEVEMENTS</Text>
       </SoundButton>
+      */}
 
       {/* Version */}
       <View style={[styles.versionArea, {paddingBottom: insets.bottom + 20}]}>
@@ -386,6 +388,7 @@ const styles = StyleSheet.create({
     color: C.inkMuted,
     letterSpacing: 0.5,
   },
+  /*
   achievementsBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -408,6 +411,7 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
     color: '#F6F2E8',
   },
+  */
   versionArea: {
     flex: 1,
     alignItems: 'center',
