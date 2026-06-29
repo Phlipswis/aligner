@@ -270,7 +270,9 @@ function getMovementInfo(
   }
 
   const avgDist       = bestTotal / 5;
-  const score         = Math.round(Math.max(0, 1 - avgDist / SCORE_RANGE) * 100);
+  // 2 px dead-zone: shapes at rest are never pixel-perfect on waypoint centres,
+  // so subtract 2 before dividing so a ~2 px residual distance rounds to 100%.
+  const score         = Math.min(100, Math.round(Math.max(0, 1 - Math.max(0, avgDist - 2) / SCORE_RANGE) * 100));
   const isFlowing     = bestDists.every(d => d < FINISH_DIST);
   const filledWaypoints = bestDists.map(d => d < FINISH_DIST);
 

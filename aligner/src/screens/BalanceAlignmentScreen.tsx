@@ -92,7 +92,9 @@ function getBalanceInfo(
   const imbalance = total > 0 ? Math.abs(leftW - rightW) / total : 1;
   // Score: 0 when everything is on one side, 100 at perfect balance.
   // Normalise so the threshold region sits around 88–100%.
-  const score = Math.round(Math.max(0, 1 - imbalance) * 100);
+  // 0.02 dead-zone so the best achievable split (≈1.5% imbalance with these
+  // discrete shape weights) falls inside the dead-zone and scores 100%.
+  const score = Math.min(100, Math.round(Math.max(0, 1 - Math.max(0, imbalance - 0.02)) * 100));
   const isBalanced = imbalance < BALANCE_THRESHOLD;
   const heavySide = imbalance < 0.03 ? null : leftW > rightW ? 'left' : 'right';
 

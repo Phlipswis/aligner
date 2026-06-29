@@ -47,8 +47,10 @@ const SHAPES: ShapeConfig[] = [
 const GROUP_A = ['a1', 'a2', 'a3'];
 const GROUP_B = ['b1', 'b2', 'b3'];
 
-// Score peaks when same-family shapes touch (~44 px centre-to-centre for circles).
-const IDEAL_AVG_DIST   = 50;
+// Score peaks at the natural touching distance for each family:
+// circles (44 px diameter) touch at 44 px, squares (40 px) touch at 40 px.
+const IDEAL_A          = 44;
+const IDEAL_B          = 40;
 const SCORE_FALLOFF    = 150; // distance beyond IDEAL at which score → 0
 // All pairwise distances within a family must be below this to unlock FINISH.
 const CLUSTER_THRESHOLD = 90;
@@ -102,13 +104,16 @@ function getRepetitionInfo(pos: Record<string, {x: number; y: number}>): Repetit
   const mA = groupMetrics(GROUP_A, pos);
   const mB = groupMetrics(GROUP_B, pos);
 
-  const scoreA = Math.max(0, 1 - Math.abs(mA.avgDist - IDEAL_AVG_DIST) / SCORE_FALLOFF);
-  const scoreB = Math.max(0, 1 - Math.abs(mB.avgDist - IDEAL_AVG_DIST) / SCORE_FALLOFF);
-  const score = Math.round(((scoreA + scoreB) / 2) * 100);
+  const scoreA = Math.max(0, 1 - Math.abs(mA.avgDist - IDEAL_A) / SCORE_FALLOFF);
+  const scoreB = Math.max(0, 1 - Math.abs(mB.avgDist - IDEAL_B) / SCORE_FALLOFF);
 
   const isGrouped =
     mA.maxDist < CLUSTER_THRESHOLD &&
     mB.maxDist < CLUSTER_THRESHOLD;
+
+  // When groups are fully formed (FINISH condition), physics micro-jitter
+  // prevents avgDist from landing exactly on the ideal → clamp to 100%.
+  const score = isGrouped ? 100 : Math.round(((scoreA + scoreB) / 2) * 100);
 
   return {score, isGrouped};
 }

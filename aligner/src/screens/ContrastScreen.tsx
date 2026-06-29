@@ -35,13 +35,13 @@ type ShapeConfig = {
 // because size contrast only reads when different elements are placed
 // in proximity so the viewer can compare them directly.
 const SHAPES: ShapeConfig[] = [
-  {id: 'bigCircle',  type: 'circle',        color: C.tealLight, size: {w: 68, h: 68}, startPct: {x: 0.27, y: 0.26}},
-  {id: 'wideBar',    type: 'bar',           color: C.sand,      size: {w: 88, h: 22}, startPct: {x: 0.32, y: 0.44}},
-  {id: 'bigTri',     type: 'triangle',      color: C.sage,      size: {w: 62, h: 54}, startPct: {x: 0.44, y: 0.30}},
+  {id: 'bigCircle',  type: 'circle',        color: C.tealLight, size: {w: 68, h: 68}, startPct: {x: 0.14, y: 0.18}},
+  {id: 'wideBar',    type: 'bar',           color: C.sand,      size: {w: 88, h: 22}, startPct: {x: 0.10, y: 0.40}},
+  {id: 'bigTri',     type: 'triangle',      color: C.sage,      size: {w: 62, h: 54}, startPct: {x: 0.16, y: 0.62}},
   // Small shapes render on top of large ones (higher z-order)
-  {id: 'tinyCirc',   type: 'circle',        color: C.clay,      size: {w: 22, h: 22}, startPct: {x: 0.50, y: 0.36}},
-  {id: 'tinyTri',    type: 'triangle',      color: C.dustyBlue, size: {w: 22, h: 20}, startPct: {x: 0.38, y: 0.52}},
-  {id: 'tinyBar',    type: 'bar',           color: C.tealDeep,  size: {w: 38, h: 12}, startPct: {x: 0.52, y: 0.50}},
+  {id: 'tinyCirc',   type: 'circle',        color: C.clay,      size: {w: 22, h: 22}, startPct: {x: 0.70, y: 0.22}},
+  {id: 'tinyTri',    type: 'triangle',      color: C.dustyBlue, size: {w: 22, h: 20}, startPct: {x: 0.68, y: 0.46}},
+  {id: 'tinyBar',    type: 'bar',           color: C.tealDeep,  size: {w: 38, h: 12}, startPct: {x: 0.58, y: 0.64}},
 ];
 
 const LARGE_IDS = ['bigCircle', 'wideBar', 'bigTri'];
@@ -95,7 +95,9 @@ function getContrastInfo(pos: Record<string, {x: number; y: number}>): ContrastI
       minDist = Math.min(minDist, Math.sqrt(dx * dx + dy * dy));
     });
 
-    total += Math.max(0, 1 - minDist / SCORE_RANGE);
+    // Dead-zone: any distance up to 50 px (touching distance) counts as full
+    // contribution so that physically-touching shapes give 100%.
+    total += Math.max(0, 1 - Math.max(0, minDist - 50) / SCORE_RANGE);
     if (minDist > PAIR_THRESHOLD) allPaired = false;
   });
 

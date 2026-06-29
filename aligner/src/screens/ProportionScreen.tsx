@@ -36,7 +36,7 @@ type ShapeConfig = {
 // largest at top, smallest at bottom.
 const SHAPES: ShapeConfig[] = [
   {id: 'qui',  type: 'circle',        color: C.clay,      size: {w: 22, h: 22}, startPct: {x: 0.46, y: 0.10}},
-  {id: 'quat', type: 'bar',           color: C.dustyBlue, size: {w: 64, h: 16}, startPct: {x: 0.22, y: 0.24}},
+  {id: 'quat', type: 'bar',           color: C.dustyBlue, size: {w: 46, h: 12}, startPct: {x: 0.22, y: 0.24}},
   {id: 'ter',  type: 'triangle',      color: C.sage,      size: {w: 50, h: 44}, startPct: {x: 0.50, y: 0.38}},
   {id: 'sec',  type: 'roundedSquare', color: C.sand,      size: {w: 52, h: 52}, startPct: {x: 0.26, y: 0.54}},
   {id: 'hero', type: 'circle',        color: C.tealLight, size: {w: 72, h: 72}, startPct: {x: 0.46, y: 0.68}},
@@ -879,9 +879,9 @@ const styles = StyleSheet.create({
     borderBottomColor: C.sage,
   },
   hintQuat: {
-    width: 46,
-    height: 11,
-    borderRadius: 5,
+    width: 34,
+    height: 9,
+    borderRadius: 4,
     backgroundColor: C.dustyBlue,
   },
   hintQui: {
