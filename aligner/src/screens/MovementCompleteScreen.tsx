@@ -6,6 +6,7 @@ import {
   ScrollView,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {Check} from 'lucide-react-native';
 import {C, F} from '../theme';
 import SoundButton from '../components/SoundButton';
 
@@ -19,25 +20,24 @@ type Props = {
 const EFFECTS = [
   {
     color: C.teal,
-    title: 'Clearer hierarchy',
-    body: 'Separation lets the eye group and rank elements without effort.',
+    title: 'Guides attention naturally',
+    body: 'Deliberate flow leads users through content without confusion or effort.',
   },
   {
     color: C.clay,
-    title: 'Stronger focus',
-    body: 'Emptiness around an object pulls attention straight to it.',
+    title: 'Improves storytelling',
+    body: 'Sequential arrangement helps communicate a clear narrative arc.',
   },
   {
     color: C.dustyBlue,
-    title: 'A calmer, premium feel',
-    body: 'Generous spacing reads as considered, quiet and high-quality.',
+    title: 'Increases conversions',
+    body: 'Designs that lead the eye toward a call-to-action drive measurably higher results.',
   },
 ];
 
 function ShapeComposition() {
   return (
     <View style={StyleSheet.absoluteFill}>
-      {/* Circle teal */}
       <View
         style={{
           position: 'absolute',
@@ -49,7 +49,6 @@ function ShapeComposition() {
           backgroundColor: C.tealLight,
         }}
       />
-      {/* Triangle sage */}
       <View
         style={{
           position: 'absolute',
@@ -65,7 +64,6 @@ function ShapeComposition() {
           borderBottomColor: C.sage,
         }}
       />
-      {/* Clay circle */}
       <View
         style={{
           position: 'absolute',
@@ -78,7 +76,6 @@ function ShapeComposition() {
           opacity: 0.9,
         }}
       />
-      {/* Blue square */}
       <View
         style={{
           position: 'absolute',
@@ -91,7 +88,6 @@ function ShapeComposition() {
           transform: [{rotate: '-7deg'}],
         }}
       />
-      {/* Teal bar */}
       <View
         style={{
           position: 'absolute',
@@ -107,7 +103,7 @@ function ShapeComposition() {
   );
 }
 
-export default function LevelCompleteScreen({
+export default function MovementCompleteScreen({
   score,
   principleIndex,
   onContinue,
@@ -117,14 +113,11 @@ export default function LevelCompleteScreen({
 
   return (
     <View style={[styles.container, {paddingTop: insets.top}]}>
-      {/* Composition panel at top */}
       <View style={styles.compositionPanel}>
-        {/* Status bar area */}
         <View style={styles.statusBar} />
         <ShapeComposition />
       </View>
 
-      {/* Explanation card — overlaps composition */}
       <View style={styles.card}>
         <ScrollView
           showsVerticalScrollIndicator={false}
@@ -132,28 +125,24 @@ export default function LevelCompleteScreen({
             styles.cardContent,
             {paddingBottom: insets.bottom + 20},
           ]}>
-          {/* Header row */}
           <View style={styles.cardHeader}>
             <View style={styles.completeBadge}>
               <View style={styles.checkCircle}>
-                <CheckSmall />
+                <Check size={11} color="#F6F2E8" strokeWidth={2.5} />
               </View>
               <Text style={styles.completeLabel}>LEVEL COMPLETE</Text>
             </View>
             <Text style={styles.matchScore}>{score}% MATCH</Text>
           </View>
 
-          {/* Principle heading */}
-          <Text style={styles.principleTitle}>WHITE SPACE</Text>
+          <Text style={styles.principleTitle}>MOVEMENT</Text>
 
-          {/* Explanation body */}
           <Text style={styles.body}>
-            The empty area around and between elements is not wasted space. By
-            giving each shape room to breathe, the composition becomes calmer
-            and every element reads on its own.
+            The eye is never still. By arranging elements intentionally, a
+            designer guides attention from the headline to supporting details
+            to the call-to-action turning a layout into a story.
           </Text>
 
-          {/* Effects */}
           <Text style={styles.effectsLabel}>POTENTIAL EFFECTS</Text>
 
           {EFFECTS.map((effect, i) => (
@@ -168,7 +157,6 @@ export default function LevelCompleteScreen({
 
           <View style={styles.spacer} />
 
-          {/* CTA */}
           <SoundButton style={styles.continueBtn} onPress={onContinue}>
             <Text style={styles.continueBtnText}>CONTINUE</Text>
           </SoundButton>
@@ -178,41 +166,10 @@ export default function LevelCompleteScreen({
           </SoundButton>
         </ScrollView>
       </View>
-
     </View>
   );
 }
 
-function CheckSmall() {
-  return (
-    <View style={{width: 12, height: 12, alignItems: 'center', justifyContent: 'center'}}>
-      <View
-        style={{
-          position: 'absolute',
-          left: 1,
-          top: 7,
-          width: 4,
-          height: 1.5,
-          backgroundColor: '#F6F2E8',
-          transform: [{rotate: '45deg'}],
-          borderRadius: 1,
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 3,
-          top: 4,
-          width: 7,
-          height: 1.5,
-          backgroundColor: '#F6F2E8',
-          transform: [{rotate: '-45deg'}],
-          borderRadius: 1,
-        }}
-      />
-    </View>
-  );
-}
 
 const styles = StyleSheet.create({
   container: {
