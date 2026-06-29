@@ -30,7 +30,7 @@ type ShapeConfig = {
   startPct: {x: number; y: number};
 };
 
-// Five shapes at starkly different sizes — the visual importance of each
+// Five shapes at starkly different sizes - the visual importance of each
 // is immediately obvious. They start in the WRONG order (smallest at top,
 // largest at bottom). The player must drag them into correct hierarchy:
 // largest at top, smallest at bottom.
@@ -468,7 +468,7 @@ export default function ProportionScreen({onBack, onComplete}: Props) {
           );
         })}
 
-        {/* NO HIERARCHY chip — visible while shapes are not in size order */}
+        {/* NO HIERARCHY chip - visible while shapes are not in size order */}
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           {!isOrdered && (
             <View style={styles.noHierarchyOuter}>
@@ -542,17 +542,17 @@ export default function ProportionScreen({onBack, onComplete}: Props) {
             {/* Illustration: vertical size hierarchy, large → small top → bottom */}
             <View style={styles.hintIllustration}>
               <View style={styles.hintColumn}>
-                {/* hero — large circle */}
+                {/* hero - large circle */}
                 <View style={styles.hintHero} />
-                {/* sec — medium square */}
+                {/* sec - medium square */}
                 <View style={styles.hintSec} />
-                {/* ter — triangle */}
+                {/* ter - triangle */}
                 <View style={styles.hintTerWrap}>
                   <View style={styles.hintTer} />
                 </View>
-                {/* quat — bar */}
+                {/* quat - bar */}
                 <View style={styles.hintQuat} />
-                {/* qui — tiny dot */}
+                {/* qui - tiny dot */}
                 <View style={styles.hintQui} />
               </View>
               <View style={styles.hintLabels}>
@@ -563,7 +563,7 @@ export default function ProportionScreen({onBack, onComplete}: Props) {
             </View>
 
             <Text style={styles.hintBody}>
-              Larger shapes carry more visual weight — the viewer looks at them first. Drag the biggest shape to the top and arrange each one below in descending size.
+              Larger shapes carry more visual weight. The viewer looks at them first. Drag the biggest shape to the top and arrange each one below in descending size.
             </Text>
             <Text style={styles.hintBody2}>
               The score reaches{' '}
@@ -849,7 +849,7 @@ const styles = StyleSheet.create({
   hintLabelSpacer: {
     flex: 1,
   },
-  // Hint shapes — decreasing size top to bottom
+  // Hint shapes - decreasing size top to bottom
   hintHero: {
     width: 52,
     height: 52,

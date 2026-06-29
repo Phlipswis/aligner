@@ -125,7 +125,7 @@ export default function WhiteSpaceCompleteScreen({
         <ShapeComposition />
       </View>
 
-      {/* Explanation card — overlaps composition */}
+      {/* Explanation card overlaps composition */}
       <View style={styles.card}>
         <ScrollView
           showsVerticalScrollIndicator={false}

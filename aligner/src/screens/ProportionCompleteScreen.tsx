@@ -139,8 +139,7 @@ export default function ProportionCompleteScreen({
 
           <Text style={styles.body}>
             Size is a signal. Larger elements naturally demand more attention,
-            so proportion is how a designer communicates what matters most —
-            without needing a single word.
+            so proportion is how a designer communicates what matters most without needing a single word.
           </Text>
 
           <Text style={styles.effectsLabel}>POTENTIAL EFFECTS</Text>

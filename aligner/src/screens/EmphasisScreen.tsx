@@ -155,7 +155,7 @@ export default function EmphasisScreen({onBack, onComplete}: Props) {
     }
   });
 
-  // Animated frame around the hero — shows "BLENDS IN" warning when hero is not isolated
+  // Animated frame around the hero shows "BLENDS IN" warning when hero is not isolated
   const tf = useRef({
     left:    new Animated.Value(0),
     top:     new Animated.Value(0),
@@ -458,7 +458,7 @@ export default function EmphasisScreen({onBack, onComplete}: Props) {
           );
         })}
 
-        {/* "BLENDS IN" indicator — visible when hero is too close to others */}
+        {/* "BLENDS IN" indicator visible when hero is too close to others */}
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           <Animated.View
             style={[
@@ -555,7 +555,7 @@ export default function EmphasisScreen({onBack, onComplete}: Props) {
             </View>
 
             <Text style={styles.hintBody}>
-              Drag the large shape away from the cluster. Emphasis works through isolation — the focal point needs open space around it to command attention.
+              Drag the large shape away from the cluster. Emphasis works through isolation. The focal point needs open space around it to command attention.
             </Text>
             <Text style={styles.hintBody2}>
               The score climbs to{' '}

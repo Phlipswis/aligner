@@ -139,7 +139,7 @@ export default function RepetitionCompleteScreen({
 
           <Text style={styles.body}>
             Familiarity breeds trust. By repeating colors, shapes, and spacing
-            throughout a design, the composition feels unified — and users
+            throughout a design, the composition feels unified and users
             learn the visual language faster.
           </Text>
 

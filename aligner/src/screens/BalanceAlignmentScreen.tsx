@@ -30,7 +30,7 @@ type ShapeConfig = {
   startPct: {x: number; y: number};
 };
 
-// All shapes start on the right half — the player distributes them
+// All shapes start on the right half. The player distributes them
 // across the centre line until left and right visual weight is equal.
 const SHAPES: ShapeConfig[] = [
   {id: 'bigCircle', type: 'circle',        color: C.tealLight, size: {w: 68, h: 68}, startPct: {x: 0.54, y: 0.22}},
@@ -40,7 +40,7 @@ const SHAPES: ShapeConfig[] = [
   {id: 'dot',       type: 'circle',        color: C.clay,      size: {w: 44, h: 44}, startPct: {x: 0.68, y: 0.34}},
 ];
 
-// Visual weight of a shape — approximated by bounding-box area.
+// Visual weight of a shape approximated by bounding-box area.
 function shapeWeight(s: ShapeConfig): number {
   return s.size.w * s.size.h;
 }
@@ -519,7 +519,7 @@ export default function BalanceAlignmentScreen({onBack, onComplete}: Props) {
             </View>
 
             <Text style={styles.hintBody}>
-              Drag shapes across the centre line until both sides feel equally weighted. Bigger shapes carry more visual weight — a small cluster can balance a single large form.
+              Drag shapes across the centre line until both sides feel equally weighted. Bigger shapes carry more visual weight. A small cluster can balance a single large form.
             </Text>
             <Text style={styles.hintBody2}>
               The score reaches{' '}
@@ -640,7 +640,7 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 16,
   },
-  // Dashed vertical centre axis — always visible
+  // Dashed vertical centre axis always visible
   centerLine: {
     position: 'absolute',
     left: '50%',

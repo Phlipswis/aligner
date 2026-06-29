@@ -31,14 +31,14 @@ type ShapeConfig = {
 };
 
 // Two families of identical shapes, scrambled together.
-// The player clusters each family — when the same element repeats
+// The player clusters each family - when the same element repeats
 // in a group, the viewer immediately recognises the pattern as intentional.
 const SHAPES: ShapeConfig[] = [
-  // Family A — teal circles
+  // Family A - teal circles
   {id: 'a1', type: 'circle',        color: C.tealLight, size: {w: 44, h: 44}, startPct: {x: 0.18, y: 0.28}},
   {id: 'a2', type: 'circle',        color: C.tealLight, size: {w: 44, h: 44}, startPct: {x: 0.55, y: 0.20}},
   {id: 'a3', type: 'circle',        color: C.tealLight, size: {w: 44, h: 44}, startPct: {x: 0.40, y: 0.60}},
-  // Family B — clay rounded squares
+  // Family B - clay rounded squares
   {id: 'b1', type: 'roundedSquare', color: C.clay,      size: {w: 40, h: 40}, startPct: {x: 0.32, y: 0.44}},
   {id: 'b2', type: 'roundedSquare', color: C.clay,      size: {w: 40, h: 40}, startPct: {x: 0.62, y: 0.42}},
   {id: 'b3', type: 'roundedSquare', color: C.clay,      size: {w: 40, h: 40}, startPct: {x: 0.22, y: 0.64}},
@@ -485,7 +485,7 @@ export default function RepetitionScreen({onBack, onComplete}: Props) {
           );
         })}
 
-        {/* NO PATTERN chip — disappears once both families are clustered */}
+        {/* NO PATTERN chip - disappears once both families are clustered */}
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           {!isGrouped && (
             <View style={styles.noPatternOuter}>
@@ -596,7 +596,7 @@ export default function RepetitionScreen({onBack, onComplete}: Props) {
             </View>
 
             <Text style={styles.hintBody}>
-              Drag the teal circles together and the clay squares together. When the same element repeats in a cluster, the viewer recognises it as intentional — that recognition is what repetition creates.
+              Drag the teal circles together and the clay squares together. When the same element repeats in a cluster, the viewer recognises it as intentional that recognition is what repetition creates.
             </Text>
             <Text style={styles.hintBody2}>
               The score reaches{' '}

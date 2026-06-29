@@ -42,19 +42,19 @@ const SHAPES: ShapeConfig[] = [
 // Z-pattern reading path: A → B → M → C → D
 // A: top-left (entry), B: top-right, M: diagonal midpoint, C: bottom-left, D: bottom-right (exit)
 const WAYPOINTS = [
-  {x: 0.14, y: 0.15},  // A — entry
-  {x: 0.81, y: 0.15},  // B — top-right
-  {x: 0.49, y: 0.47},  // M — diagonal midpoint
-  {x: 0.17, y: 0.79},  // C — bottom-left
-  {x: 0.83, y: 0.79},  // D — exit
+  {x: 0.14, y: 0.15},  // A - entry
+  {x: 0.81, y: 0.15},  // B - top-right
+  {x: 0.49, y: 0.47},  // M - diagonal midpoint
+  {x: 0.17, y: 0.79},  // C - bottom-left
+  {x: 0.83, y: 0.79},  // D - exit
 ];
 
 // Pairs of consecutive waypoints that get a directional arrow drawn between them.
 const ARROW_PAIRS = [[0, 1], [1, 2], [2, 3], [3, 4]];
 
 const WAYPOINT_RADIUS  = 30;
-const FINISH_DIST      = 50;   // px — shape centre must be within this to fill a waypoint
-const SCORE_RANGE      = 210;  // px — distance at which score → 0
+const FINISH_DIST      = 50;   // px - shape centre must be within this to fill a waypoint
+const SCORE_RANGE      = 210;  // px - distance at which score → 0
 
 const FINISH_BTN_TARGET = 108;
 const WALL_T            = 80;
@@ -186,7 +186,7 @@ function ZArrow({
         opacity,
         transform: [{rotate: `${angle}deg`}],
       }}>
-      {/* Shaft — 4 px gap at tail, 12 px reserved for arrowhead */}
+      {/* Shaft - 4 px gap at tail, 12 px reserved for arrowhead */}
       <View
         style={{
           position: 'absolute',
@@ -634,7 +634,7 @@ export default function MovementScreen({onBack, onComplete}: Props) {
 
         {cw > 0 && (
           <>
-            {/* Layer 1 — directional arrows between waypoints */}
+            {/* Layer 1 - directional arrows between waypoints */}
             {ARROW_PAIRS.map(([a, b], i) => (
               <ZArrow
                 key={i}
@@ -644,7 +644,7 @@ export default function MovementScreen({onBack, onComplete}: Props) {
               />
             ))}
 
-            {/* Layer 2 — waypoint target circles */}
+            {/* Layer 2 - waypoint target circles */}
             {WAYPOINTS.map((_, i) => {
               const filled = filledWaypoints[i];
               return (
@@ -668,7 +668,7 @@ export default function MovementScreen({onBack, onComplete}: Props) {
               );
             })}
 
-            {/* Layer 3 — draggable shapes */}
+            {/* Layer 3 - draggable shapes */}
             {renderOrder.map(s => {
               const anim = shapeAnims.current[s.id];
               if (!anim) return null;
@@ -687,7 +687,7 @@ export default function MovementScreen({onBack, onComplete}: Props) {
           </>
         )}
 
-        {/* Layer 4 — NO FLOW chip */}
+        {/* Layer 4 - NO FLOW chip */}
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           {!isFlowing && (
             <View style={styles.noFlowOuter}>
@@ -772,7 +772,7 @@ export default function MovementScreen({onBack, onComplete}: Props) {
             </View>
 
             <Text style={styles.hintBody}>
-              Western audiences scan in a Z-shape — top-left to top-right, diagonally down through the middle, then across to the bottom-right. The arrows on the canvas show this path.
+              Western audiences scan in a Z-shape top-left to top-right, diagonally down through the middle, then across to the bottom-right. The arrows on the canvas show this path.
             </Text>
             <Text style={styles.hintBody2}>
               Place a shape at each waypoint to light up the arrows. The score reaches{' '}

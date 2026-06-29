@@ -140,7 +140,7 @@ export default function BalanceAlignmentCompleteScreen({
           <Text style={styles.body}>
             Visual weight does not mean physical weight. By distributing
             elements so no single side feels heavier, the composition becomes
-            stable and professional — and the eye moves through it with ease.
+            stable and professional. The eye moves through it with ease.
           </Text>
 
           <Text style={styles.effectsLabel}>POTENTIAL EFFECTS</Text>

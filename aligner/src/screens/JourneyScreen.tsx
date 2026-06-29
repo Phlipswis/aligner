@@ -101,7 +101,7 @@ export default function JourneyScreen({
 
       {/* Journey path */}
       <View style={styles.scrollArea}>
-        {/* Dotted center line — outside pathContent so left:'50%' is relative to full width */}
+        {/* Dotted center line. Outside pathContent so left:'50%' is relative to full width */}
         <View style={styles.dottedLine} pointerEvents="none" />
 
         <ScrollView
@@ -133,12 +133,12 @@ export default function JourneyScreen({
 
           return (
             <View key={i} style={styles.nodeRow}>
-              {/* Left side — always rendered first */}
+              {/* Left side always rendered first */}
               <View style={styles.labelLeft}>
                 {isLeft && label}
               </View>
 
-              {/* Node — always in the centre */}
+              {/* Node always in the centre */}
               <View style={styles.nodeCenter}>
                 <JourneyNode
                   index={i}
@@ -147,7 +147,7 @@ export default function JourneyScreen({
                 />
               </View>
 
-              {/* Right side — always rendered last */}
+              {/* Right side always rendered last */}
               <View style={styles.labelRight}>
                 {!isLeft && label}
               </View>

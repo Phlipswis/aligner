@@ -140,7 +140,7 @@ export default function EmphasisCompleteScreen({
           <Text style={styles.body}>
             One element can speak louder than everything else. By giving a
             single shape room to dominate, the composition gains a clear focal
-            point — the viewer knows instantly where to look.
+            point. The viewer knows instantly where to look.
           </Text>
 
           <Text style={styles.effectsLabel}>POTENTIAL EFFECTS</Text>

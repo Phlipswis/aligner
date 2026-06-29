@@ -140,7 +140,7 @@ export default function MovementCompleteScreen({
           <Text style={styles.body}>
             The eye is never still. By arranging elements intentionally, a
             designer guides attention from the headline to supporting details
-            to the call-to-action — turning a layout into a story.
+            to the call-to-action turning a layout into a story.
           </Text>
 
           <Text style={styles.effectsLabel}>POTENTIAL EFFECTS</Text>

@@ -31,7 +31,7 @@ type ShapeConfig = {
 };
 
 // Three large shapes and three small shapes, scrambled together.
-// The player must bring each large shape close to a small one —
+// The player must bring each large shape close to a small one
 // because size contrast only reads when different elements are placed
 // in proximity so the viewer can compare them directly.
 const SHAPES: ShapeConfig[] = [
@@ -436,7 +436,7 @@ export default function ContrastScreen({onBack, onComplete}: Props) {
           );
         })}
 
-        {/* LOW CONTRAST chip — visible until every large shape has a small partner nearby */}
+        {/* LOW CONTRAST chip visible until every large shape has a small partner nearby */}
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           {!isContrasted && (
             <View style={styles.lowContrastOuter}>
@@ -531,7 +531,7 @@ export default function ContrastScreen({onBack, onComplete}: Props) {
             </View>
 
             <Text style={styles.hintBody}>
-              Drag each small shape next to a large one. Contrast only works when differently-sized elements are placed close together — the comparison is what creates the visual difference.
+              Drag each small shape next to a large one. Contrast only works when differently-sized elements are placed close together. The comparison is what creates the visual difference.
             </Text>
             <Text style={styles.hintBody2}>
               The score reaches{' '}
@@ -650,7 +650,7 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 16,
   },
-  // Indicator — shown at top-centre while composition has low contrast
+  // Indicator shown at top-centre while composition has low contrast
   lowContrastOuter: {
     position: 'absolute',
     top: 16,
