@@ -108,7 +108,8 @@ export default function JourneyScreen({
           contentContainerStyle={styles.pathContent}
           showsVerticalScrollIndicator={false}>
 
-        {PRINCIPLES.map((principle, i) => {
+        {[...PRINCIPLES].map((_, idx) => idx).reverse().map(i => {
+          const principle = PRINCIPLES[i];
           const state = getNodeState(i, completedCount);
           const isLeft = i % 2 === 0;
 

@@ -19,25 +19,24 @@ type Props = {
 const EFFECTS = [
   {
     color: C.teal,
-    title: 'Clearer hierarchy',
-    body: 'Separation lets the eye group and rank elements without effort.',
+    title: 'Easier reading',
+    body: 'Clear contrast between elements reduces eye strain and improves scanning.',
   },
   {
     color: C.clay,
-    title: 'Stronger focus',
-    body: 'Emptiness around an object pulls attention straight to it.',
+    title: 'Better accessibility',
+    body: 'Strong contrast ensures content is legible for users with visual impairments.',
   },
   {
     color: C.dustyBlue,
-    title: 'A calmer, premium feel',
-    body: 'Generous spacing reads as considered, quiet and high-quality.',
+    title: 'Strong visual hierarchy',
+    body: 'Contrasting sizes, colors, and weights guide the eye from most to least important.',
   },
 ];
 
 function ShapeComposition() {
   return (
     <View style={StyleSheet.absoluteFill}>
-      {/* Circle teal */}
       <View
         style={{
           position: 'absolute',
@@ -49,7 +48,6 @@ function ShapeComposition() {
           backgroundColor: C.tealLight,
         }}
       />
-      {/* Triangle sage */}
       <View
         style={{
           position: 'absolute',
@@ -65,7 +63,6 @@ function ShapeComposition() {
           borderBottomColor: C.sage,
         }}
       />
-      {/* Clay circle */}
       <View
         style={{
           position: 'absolute',
@@ -78,7 +75,6 @@ function ShapeComposition() {
           opacity: 0.9,
         }}
       />
-      {/* Blue square */}
       <View
         style={{
           position: 'absolute',
@@ -91,7 +87,6 @@ function ShapeComposition() {
           transform: [{rotate: '-7deg'}],
         }}
       />
-      {/* Teal bar */}
       <View
         style={{
           position: 'absolute',
@@ -107,7 +102,7 @@ function ShapeComposition() {
   );
 }
 
-export default function LevelCompleteScreen({
+export default function ContrastCompleteScreen({
   score,
   principleIndex,
   onContinue,
@@ -117,14 +112,11 @@ export default function LevelCompleteScreen({
 
   return (
     <View style={[styles.container, {paddingTop: insets.top}]}>
-      {/* Composition panel at top */}
       <View style={styles.compositionPanel}>
-        {/* Status bar area */}
         <View style={styles.statusBar} />
         <ShapeComposition />
       </View>
 
-      {/* Explanation card — overlaps composition */}
       <View style={styles.card}>
         <ScrollView
           showsVerticalScrollIndicator={false}
@@ -132,7 +124,6 @@ export default function LevelCompleteScreen({
             styles.cardContent,
             {paddingBottom: insets.bottom + 20},
           ]}>
-          {/* Header row */}
           <View style={styles.cardHeader}>
             <View style={styles.completeBadge}>
               <View style={styles.checkCircle}>
@@ -143,17 +134,14 @@ export default function LevelCompleteScreen({
             <Text style={styles.matchScore}>{score}% MATCH</Text>
           </View>
 
-          {/* Principle heading */}
-          <Text style={styles.principleTitle}>WHITE SPACE</Text>
+          <Text style={styles.principleTitle}>CONTRAST</Text>
 
-          {/* Explanation body */}
           <Text style={styles.body}>
-            The empty area around and between elements is not wasted space. By
-            giving each shape room to breathe, the composition becomes calmer
-            and every element reads on its own.
+            Difference is what makes things visible. By ensuring elements are
+            clearly distinct from one another, contrast improves readability,
+            accessibility, and visual hierarchy all at once.
           </Text>
 
-          {/* Effects */}
           <Text style={styles.effectsLabel}>POTENTIAL EFFECTS</Text>
 
           {EFFECTS.map((effect, i) => (
@@ -168,7 +156,6 @@ export default function LevelCompleteScreen({
 
           <View style={styles.spacer} />
 
-          {/* CTA */}
           <SoundButton style={styles.continueBtn} onPress={onContinue}>
             <Text style={styles.continueBtnText}>CONTINUE</Text>
           </SoundButton>
@@ -178,7 +165,6 @@ export default function LevelCompleteScreen({
           </SoundButton>
         </ScrollView>
       </View>
-
     </View>
   );
 }

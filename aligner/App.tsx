@@ -4,9 +4,41 @@ import {SafeAreaProvider} from 'react-native-safe-area-context';
 
 import HomeScreen from './src/screens/HomeScreen';
 import JourneyScreen from './src/screens/JourneyScreen';
-import LevelScreen from './src/screens/LevelScreen';
-import LevelCompleteScreen from './src/screens/LevelCompleteScreen';
+import EmphasisScreen from './src/screens/EmphasisScreen';
+import BalanceAlignmentScreen from './src/screens/BalanceAlignmentScreen';
+import ContrastScreen from './src/screens/ContrastScreen';
+import RepetitionScreen from './src/screens/RepetitionScreen';
+import ProportionScreen from './src/screens/ProportionScreen';
+import MovementScreen from './src/screens/MovementScreen';
+import WhiteSpaceScreen from './src/screens/WhiteSpaceScreen';
+import EmphasisCompleteScreen from './src/screens/EmphasisCompleteScreen';
+import BalanceAlignmentCompleteScreen from './src/screens/BalanceAlignmentCompleteScreen';
+import ContrastCompleteScreen from './src/screens/ContrastCompleteScreen';
+import RepetitionCompleteScreen from './src/screens/RepetitionCompleteScreen';
+import ProportionCompleteScreen from './src/screens/ProportionCompleteScreen';
+import MovementCompleteScreen from './src/screens/MovementCompleteScreen';
+import WhiteSpaceCompleteScreen from './src/screens/WhiteSpaceCompleteScreen';
+
+const LEVEL_COMPLETE_SCREENS = [
+  EmphasisCompleteScreen,
+  BalanceAlignmentCompleteScreen,
+  ContrastCompleteScreen,
+  RepetitionCompleteScreen,
+  ProportionCompleteScreen,
+  MovementCompleteScreen,
+  WhiteSpaceCompleteScreen,
+] as const;
 import SettingsScreen from './src/screens/SettingsScreen';
+
+const LEVEL_SCREENS = [
+  EmphasisScreen,
+  BalanceAlignmentScreen,
+  ContrastScreen,
+  RepetitionScreen,
+  ProportionScreen,
+  MovementScreen,
+  WhiteSpaceScreen,
+] as const;
 import {useMusic} from './src/hooks/useMusic';
 import {setSfxVolume} from './src/sounds/sfx';
 import {useBeginTransition, TRANSITION_CFG, type BtnCenter} from './src/hooks/useBeginTransition';
@@ -124,31 +156,37 @@ export default function App() {
           </Animated.View>
         )}
 
-        {screen.name === 'level' && (
-          <View style={StyleSheet.absoluteFill}>
-            <LevelScreen
-              principleIndex={screen.principleIndex}
-              onBack={() => goFade({name: 'journey'})}
-              onComplete={score =>
-                goFade({name: 'levelComplete', score, principleIndex: screen.principleIndex})
-              }
-            />
-          </View>
-        )}
+        {screen.name === 'level' && (() => {
+          const LevelScreen = LEVEL_SCREENS[screen.principleIndex] ?? WhiteSpaceScreen;
+          return (
+            <View style={StyleSheet.absoluteFill}>
+              <LevelScreen
+                principleIndex={screen.principleIndex}
+                onBack={() => goFade({name: 'journey'})}
+                onComplete={score =>
+                  goFade({name: 'levelComplete', score, principleIndex: screen.principleIndex})
+                }
+              />
+            </View>
+          );
+        })()}
 
-        {screen.name === 'levelComplete' && (
-          <View style={StyleSheet.absoluteFill}>
-            <LevelCompleteScreen
-              score={screen.score}
-              principleIndex={screen.principleIndex}
-              onContinue={() => {
-                setCompletedCount(c => Math.max(c, screen.principleIndex + 1));
-                goFade({name: 'journey'});
-              }}
-              onReplay={() => goFade({name: 'level', principleIndex: screen.principleIndex})}
-            />
-          </View>
-        )}
+        {screen.name === 'levelComplete' && (() => {
+          const LevelCompleteScreen = LEVEL_COMPLETE_SCREENS[screen.principleIndex] ?? WhiteSpaceCompleteScreen;
+          return (
+            <View style={StyleSheet.absoluteFill}>
+              <LevelCompleteScreen
+                score={screen.score}
+                principleIndex={screen.principleIndex}
+                onContinue={() => {
+                  setCompletedCount(c => Math.max(c, screen.principleIndex + 1));
+                  goFade({name: 'journey'});
+                }}
+                onReplay={() => goFade({name: 'level', principleIndex: screen.principleIndex})}
+              />
+            </View>
+          );
+        })()}
 
         {screen.name === 'settings' && (
           <View style={StyleSheet.absoluteFill}>

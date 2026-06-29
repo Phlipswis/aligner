@@ -30,7 +30,6 @@ type ShapeConfig = {
   startPct: {x: number; y: number};
 };
 
-// Five shapes clustered near centre so they start overlapping
 const SHAPES: ShapeConfig[] = [
   {id: 'circle', type: 'circle',       color: C.tealLight, size: {w: 60, h: 60}, startPct: {x: 0.35, y: 0.32}},
   {id: 'triangle', type: 'triangle',   color: C.sage,      size: {w: 64, h: 56}, startPct: {x: 0.48, y: 0.27}},
@@ -39,17 +38,16 @@ const SHAPES: ShapeConfig[] = [
   {id: 'dot', type: 'circle',          color: C.clay,      size: {w: 50, h: 50}, startPct: {x: 0.44, y: 0.37}},
 ];
 
-// ── physics constants ──────────────────────────────────────────────────────────
 const TIGHT_THRESHOLD = 130;
 const FINISH_BTN_TARGET = 108;
 const TIGHT_PADDING = 16;
-const WALL_T = 80;       // wall thickness (px)
-const FLING_SCALE = 0.4; // drag px/ms → Matter px/step
-const MAX_SPEED = 30;    // cap on fling velocity (px/step)
+const WALL_T = 80;
+const FLING_SCALE = 0.4;
+const MAX_SPEED = 30;
 
 const BODY_OPTS: Matter.IChamferableBodyDefinition = {
-  restitution: 0.85,   // bounciness
-  frictionAir: 0.015,  // air drag — slow decay for hockey-puck sliding
+  restitution: 0.85,
+  frictionAir: 0.015,
   friction: 0.05,
 };
 const WALL_OPTS: Matter.IChamferableBodyDefinition = {
@@ -59,9 +57,7 @@ const WALL_OPTS: Matter.IChamferableBodyDefinition = {
   frictionStatic: 0,
   label: 'wall',
 };
-// ──────────────────────────────────────────────────────────────────────────────
 
-// Score = average fractional distance across all pairs; 100% when all ≥ TIGHT_THRESHOLD
 function computeScore(pos: Record<string, {x: number; y: number}>): number {
   let total = 0;
   let count = 0;
@@ -113,21 +109,17 @@ function getTightInfo(pos: Record<string, {x: number; y: number}>): {
   return {isTight: true, box: {left: l, top: t, right: r, bottom: b}};
 }
 
-// Creates a Matter.js body centred at (cx, cy) matching the shape's footprint.
-// Inertia is locked to Infinity so shapes slide without spinning (hockey puck).
 function makeBody(s: ShapeConfig, cx: number, cy: number): Matter.Body {
   let body: Matter.Body;
   const {w, h} = s.size;
   if (s.type === 'circle') {
     body = Matter.Bodies.circle(cx, cy, w / 2, BODY_OPTS);
   } else if (s.type === 'triangle') {
-    // Circular approximation keeps collision clean; triangle visual is approximate anyway
     body = Matter.Bodies.circle(cx, cy, Math.min(w, h) * 0.44, BODY_OPTS);
   } else {
-    // roundedSquare + bar → rectangle body
     body = Matter.Bodies.rectangle(cx, cy, w, h, BODY_OPTS);
   }
-  Matter.Body.setInertia(body, Infinity); // no rotation
+  Matter.Body.setInertia(body, Infinity);
   return body;
 }
 
@@ -150,7 +142,7 @@ function ShapeView({type, color, size}: {type: ShapeType; color: string; size: {
   return <View style={{width: size.w, height: size.h, borderRadius: size.h / 2, backgroundColor: color}} />;
 }
 
-export default function LevelScreen({onBack, onComplete, principleIndex}: Props) {
+export default function BalanceAlignmentScreen({onBack, onComplete, principleIndex}: Props) {
   const insets = useSafeAreaInsets();
   const [canvasLayout, setCanvasLayout] = useState({width: 0, height: 0});
   const [score, setScore] = useState(0);
@@ -159,7 +151,6 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
   const [showHint, setShowHint] = useState(false);
   const hintAnim = useRef(new Animated.Value(0)).current;
 
-  // ── animated values (stable refs, updated at 60 fps — no React re-renders) ──
   const shapeAnims = useRef<Record<string, Animated.ValueXY>>({});
   SHAPES.forEach(s => {
     if (!shapeAnims.current[s.id]) {
@@ -167,8 +158,6 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
     }
   });
 
-  // Tight frame: individual Animated.Value for each dimension so we can drive
-  // position at 60 fps without any React state updates
   const tf = useRef({
     left:    new Animated.Value(0),
     top:     new Animated.Value(0),
@@ -177,7 +166,6 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
     opacity: new Animated.Value(0),
   });
 
-  // Finish button
   const finishW   = useRef(new Animated.Value(0)).current;
   const finishOp  = useRef(new Animated.Value(0)).current;
   const finishMgn = finishW.interpolate({
@@ -186,27 +174,25 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
     extrapolate: 'clamp',
   });
 
-  // ── physics refs ───────────────────────────────────────────────────────────
   const engineRef       = useRef<Matter.Engine | null>(null);
   const bodiesRef       = useRef<Record<string, Matter.Body>>({});
   const rafIdRef        = useRef(0);
   const canvasSzRef     = useRef({width: 0, height: 0});
   const canvasViewRef   = useRef<View>(null);
-  const canvasOriginRef = useRef({x: 0, y: 0}); // absolute page position of canvas top-left
+  const canvasOriginRef = useRef({x: 0, y: 0});
   const lastTightRef    = useRef(true);
   const lastScoreTRef   = useRef(0);
   const dragRef = useRef<{
     id: string;
-    offX: number; // touch offset from body centre X
+    offX: number;
     offY: number;
-    bx: number;   // last body centre X
+    bx: number;
     by: number;
-    vx: number;   // velocity px/ms
+    vx: number;
     vy: number;
-    t: number;    // timestamp ms
+    t: number;
   } | null>(null);
 
-  // ── canvas pan responder ───────────────────────────────────────────────────
   const canvasPR = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
@@ -215,7 +201,6 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
       onPanResponderGrant: evt => {
         const tx = evt.nativeEvent.pageX - canvasOriginRef.current.x;
         const ty = evt.nativeEvent.pageY - canvasOriginRef.current.y;
-        // Hit-test from top to bottom of render order (reverse SHAPES order)
         for (let i = SHAPES.length - 1; i >= 0; i--) {
           const s = SHAPES[i];
           const body = bodiesRef.current[s.id];
@@ -247,12 +232,10 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
         const ty = evt.nativeEvent.pageY - canvasOriginRef.current.y;
         const s = SHAPES.find(sh => sh.id === d.id)!;
         const {width, height} = canvasSzRef.current;
-        // Desired body centre — keep within canvas
         const hW = s.size.w / 2;
         const hH = s.size.h / 2;
         const cx = Math.max(hW, Math.min(tx - d.offX, width  - hW));
         const cy = Math.max(hH, Math.min(ty - d.offY, height - hH));
-        // Track velocity for fling
         const now = Date.now();
         const dt = now - d.t;
         if (dt > 0) {
@@ -262,7 +245,6 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
         d.bx = cx;
         d.by = cy;
         d.t = now;
-        // Teleport body and immediately sync visual
         const body = bodiesRef.current[d.id];
         if (body) {
           Matter.Body.setPosition(body, {x: cx, y: cy});
@@ -298,12 +280,10 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
     }),
   ).current;
 
-  // ── physics setup + render loop ────────────────────────────────────────────
   useEffect(() => {
     const {width, height} = canvasLayout;
     if (!width || !height) return;
 
-    // Tear down any previous engine
     if (engineRef.current) {
       Matter.Engine.clear(engineRef.current);
       cancelAnimationFrame(rafIdRef.current);
@@ -313,7 +293,6 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
     engineRef.current = engine;
     canvasSzRef.current = {width, height};
 
-    // Walls
     const walls = [
       Matter.Bodies.rectangle(width / 2,          -WALL_T / 2,          width + WALL_T * 2, WALL_T,          WALL_OPTS),
       Matter.Bodies.rectangle(width / 2,           height + WALL_T / 2, width + WALL_T * 2, WALL_T,          WALL_OPTS),
@@ -321,7 +300,6 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
       Matter.Bodies.rectangle(width + WALL_T / 2,  height / 2,           WALL_T,            height + WALL_T * 2, WALL_OPTS),
     ];
 
-    // Shape bodies
     const bodies: Record<string, Matter.Body> = {};
     SHAPES.forEach(s => {
       const cx = s.startPct.x * width  + s.size.w / 2;
@@ -333,15 +311,13 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
 
     Matter.Composite.add(engine.world, [...walls, ...Object.values(bodies)]);
 
-    // Capture refs for use inside loop closure
     const anims = shapeAnims.current;
     const frame = tf.current;
 
-    const STEP = 1000 / 60; // fixed 16.667 ms step — Matter.js requirement
+    const STEP = 1000 / 60;
     const loop = (ts: number) => {
       Matter.Engine.update(engine, STEP);
 
-      // Sync body positions → Animated values (60 fps, zero React re-renders)
       const pos: Record<string, {x: number; y: number}> = {};
       SHAPES.forEach(s => {
         const body = bodies[s.id];
@@ -352,7 +328,6 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
         pos[s.id] = {x: px, y: py};
       });
 
-      // Tight frame position — driven by Animated values, no re-render
       const info = getTightInfo(pos);
       if (info.isTight && info.box) {
         const bx = info.box;
@@ -365,7 +340,6 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
         frame.opacity.setValue(0);
       }
 
-      // Throttle React state updates to ~10 fps
       if (ts - lastScoreTRef.current > 100) {
         lastScoreTRef.current = ts;
         setScore(computeScore(pos));
@@ -398,13 +372,11 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
     };
   }, [canvasLayout]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── handlers ──────────────────────────────────────────────────────────────
   const handleCanvasLayout = useCallback((e: LayoutChangeEvent) => {
     const {width, height} = e.nativeEvent.layout;
     if (width > 0 && height > 0) {
       canvasSzRef.current = {width, height};
       setCanvasLayout({width, height});
-      // Measure absolute page position so PanResponder can convert pageX/Y → canvas coords
       canvasViewRef.current?.measure((_x, _y, _w, _h, pageX, pageY) => {
         canvasOriginRef.current = {x: pageX, y: pageY};
       });
@@ -414,14 +386,12 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
   const handleReset = useCallback(() => {
     const {width, height} = canvasSzRef.current;
     if (!width || !height) return;
-    // Cancel drag
     if (dragRef.current) {
       const body = bodiesRef.current[dragRef.current.id];
       if (body) Matter.Body.setStatic(body, false);
       dragRef.current = null;
       setDraggingId(null);
     }
-    // Reset every body
     SHAPES.forEach(s => {
       const body = bodiesRef.current[s.id];
       if (!body) return;
@@ -457,10 +427,8 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
     }).start(() => setShowHint(false));
   }, [hintAnim]);
 
-  // ── render ────────────────────────────────────────────────────────────────
   const frame = tf.current;
 
-  // Render non-dragged shapes first so dragged shape appears on top
   const renderOrder = [
     ...SHAPES.filter(s => s.id !== draggingId),
     ...SHAPES.filter(s => s.id === draggingId),
@@ -468,21 +436,19 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
 
   return (
     <View style={[styles.container, {paddingTop: insets.top}]}>
-      {/* Top bar */}
       <View style={styles.topBar}>
         <SoundButton style={styles.iconBtn} onPress={onBack}>
           <ChevronLeft size={20} color={C.ink80} strokeWidth={1.4} />
         </SoundButton>
         <View style={styles.chapterLabel}>
-          <Text style={styles.chapterEyebrow}>CHAPTER VII</Text>
-          <Text style={styles.chapterTitle}>WHITE SPACE</Text>
+          <Text style={styles.chapterEyebrow}>CHAPTER II</Text>
+          <Text style={styles.chapterTitle}>BALANCE & ALIGNMENT</Text>
         </View>
         <SoundButton style={styles.iconBtn} onPress={openHint}>
           <Text style={[styles.hintText, {fontFamily: F.serif}]}>?</Text>
         </SoundButton>
       </View>
 
-      {/* Score meter */}
       <View style={styles.scoreMeter}>
         <View style={styles.scoreRow}>
           <Text style={styles.scoreLabel}>SIMILARITY TO SOLUTION</Text>
@@ -495,13 +461,11 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
         </View>
       </View>
 
-      {/* Canvas — single PanResponder handles all shape drags */}
       <View
         ref={canvasViewRef}
         style={styles.canvas}
         onLayout={handleCanvasLayout}
         {...canvasPR.panHandlers}>
-        {/* Shapes rendered first (lower z-order) */}
         {canvasLayout.width > 0 && renderOrder.map(s => {
           const anim = shapeAnims.current[s.id];
           if (!anim) return null;
@@ -518,7 +482,6 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
           );
         })}
 
-        {/* Tight frame last — renders above shapes visually, but touch-transparent */}
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           <Animated.View
             style={[
@@ -539,9 +502,8 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
         </View>
       </View>
 
-      {/* Bottom controls */}
       <View style={[styles.bottomArea, {paddingBottom: insets.bottom + 16}]}>
-        <Text style={styles.hint}>Give each element room to breathe.</Text>
+        <Text style={styles.hint}>Distribute visual weight across the composition.</Text>
         <View style={styles.btnRow}>
           <SoundButton style={styles.ghostBtn} onPress={handleReset}>
             <RotateCcw size={14} color={C.ink80} strokeWidth={1.4} />
@@ -557,10 +519,8 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
         </View>
       </View>
 
-      {/* Hint overlay */}
       {showHint && (
         <>
-          {/* Backdrop */}
           <Animated.View
             pointerEvents="auto"
             style={[
@@ -576,7 +536,6 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
             <Pressable style={StyleSheet.absoluteFill} onPress={closeHint} />
           </Animated.View>
 
-          {/* Sheet */}
           <Animated.View
             style={[
               styles.hintSheet,
@@ -595,21 +554,18 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
                 }),
               },
             ]}>
-            {/* Drag pill */}
             <View style={styles.sheetPill} />
 
-            {/* Header */}
             <View style={styles.hintHeader}>
               <View>
                 <Text style={styles.hintEyebrow}>HINT</Text>
-                <Text style={styles.hintTitle}>White Space</Text>
+                <Text style={styles.hintTitle}>Balance & Alignment</Text>
               </View>
               <SoundButton style={styles.hintCloseBtn} onPress={closeHint}>
                 <CloseIcon />
               </SoundButton>
             </View>
 
-            {/* Mini illustration */}
             <View style={styles.hintIllustration}>
               <View style={styles.hintShapeCircle} />
               <View style={styles.hintShapeBar} />
@@ -620,17 +576,15 @@ export default function LevelScreen({onBack, onComplete, principleIndex}: Props)
               <View style={styles.hintShapeDot} />
             </View>
 
-            {/* Body text */}
             <Text style={styles.hintBody}>
-              Drag each shape until all five have room to breathe. No two pieces should crowd each other.
+              Arrange the shapes so that visual weight feels evenly distributed. No single side of the canvas should feel heavier than the other.
             </Text>
             <Text style={styles.hintBody2}>
               The score climbs to{' '}
               <Text style={styles.hintHighlight}>100%</Text>
-              {' '}once every pair of shapes is sufficiently far apart.
+              {' '}once the composition achieves visual equilibrium.
             </Text>
 
-            {/* CTA */}
             <SoundButton style={styles.hintGotItBtn} onPress={closeHint}>
               <Text style={styles.hintGotItText}>GOT IT</Text>
             </SoundButton>
@@ -832,7 +786,6 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
     color: C.tealDeep,
   },
-  // ── hint sheet ──────────────────────────────────────────────────────────────
   hintSheet: {
     position: 'absolute',
     bottom: 0,
