@@ -102,6 +102,60 @@ By moving shapes between halves and watching the score respond, the player learn
 
 ---
 
+## Chapter III — Contrast
+
+**File:** `aligner/src/screens/ContrastScreen.tsx`
+**Complete screen:** `aligner/src/screens/ContrastCompleteScreen.tsx`
+
+### Design principle
+Contrast is the intentional difference between elements that makes them distinguishable. It can be created through colour, size, shape, typography, or brightness. Without contrast, everything competes equally for attention and the hierarchy collapses.
+
+### Shapes
+| ID | Type | Size | Colour | Role |
+|---|---|---|---|---|
+| `bigCircle` | Circle | 68 × 68 | Teal light | Large |
+| `wideBar` | Bar | 88 × 22 | Sand | Large |
+| `bigTri` | Triangle | 62 × 54 | Sage | Large |
+| `tinyCirc` | Circle | 22 × 22 | Clay | Small |
+| `tinySquare` | Rounded square | 20 × 20 | Dusty blue | Small |
+| `tinyBar` | Bar | 38 × 12 | Teal deep | Small |
+
+There are two distinct size tiers: three large shapes (62–88 px) and three small shapes (20–38 px). The size gap is deliberate — the contrast should be immediately legible once a large and small shape are placed side-by-side.
+
+### Starting state
+All six shapes start scrambled together in the upper-centre of the canvas, mixed between large and small with no visible pairing. The composition looks uniform because proximity makes it hard to compare differently-sized elements.
+
+### Goal
+Bring each large shape close to a small shape. Contrast only reads when different-sized elements are placed near each other — the comparison is what creates the visual distinction. No specific pairing is required; any large+small pair counts.
+
+### Scoring — "CONTRAST SCORE"
+```
+SCORE_RANGE = 200
+
+For each large shape L:
+    d = minimum centre-to-centre distance from L to any small shape
+    contribution = max(0, 1 − d / SCORE_RANGE)
+
+score = round(avg(contributions for all larges) × 100)
+```
+Score is 100% when every large shape is touching or overlapping a small one (d ≈ 0), and 0% when every large is more than 200 px from all smalls.
+
+### Unlock condition (FINISH button)
+```
+PAIR_THRESHOLD = 100 px (centre-to-centre)
+
+isContrasted = all large shapes have at least one small shape within PAIR_THRESHOLD
+```
+When all three large shapes are within 100 px of any small shape, FINISH appears. At that threshold, each large+small pair is clearly in the same visual neighbourhood — the viewer can directly compare their sizes.
+
+### Feedback indicator — "LOW CONTRAST"
+While `!isContrasted`, a clay-coloured pill chip labelled **LOW CONTRAST** appears at the top centre of the canvas. It disappears the moment all three large shapes are paired. Unlike Emphasis (indicator on one shape) and Balance (indicator on the heavy side), the Contrast indicator is global — it reflects the state of the whole composition, not a single element.
+
+### What the player learns
+By physically dragging small shapes next to large ones, the player experiences why proximity creates contrast. A huge shape alone on one side of the canvas doesn't contrast with anything — but the instant a tiny shape appears beside it, the size difference snaps into focus. This mirrors how designers use contrast in real layouts: large headlines next to small body text, bold CTAs beside subtle supporting copy.
+
+---
+
 ## Chapter VII — White Space
 
 **File:** `aligner/src/screens/WhiteSpaceScreen.tsx`
@@ -152,15 +206,15 @@ Because all shapes are equal, the player cannot solve the level by isolating one
 
 ## Level comparison
 
-| | Emphasis (I) | Balance & Alignment (II) | White Space (VII) |
-|---|---|---|---|
-| Shape roles | 1 hero + 4 background | 5 shapes of varied size | 5 equal shapes |
-| Starting state | All clustered centre | All on the right half | All clustered centre |
-| Goal | Isolate one shape | Split weight across the centre axis | Spread all shapes apart |
-| Score metric | Hero's average distance from group | 1 − imbalance of left/right weight | Average of all 10 pair distances |
-| Unlock condition | Hero > 120 px from every other shape | imbalance < 12% | Every pair > 130 px apart |
-| Warning indicator | BLENDS IN (on hero) | HEAVY LEFT / HEAVY RIGHT (on heavy side) | TOO TIGHT (on cluster) |
-| Core lesson | One element dominates through isolation | Visual weight must be distributed evenly | Every element needs breathing room |
+| | Emphasis (I) | Balance & Alignment (II) | Contrast (III) | White Space (VII) |
+|---|---|---|---|---|
+| Shape roles | 1 hero + 4 background | 5 shapes of varied size | 3 large + 3 small | 5 equal shapes |
+| Starting state | All clustered centre | All on the right half | All scrambled centre | All clustered centre |
+| Goal | Isolate the hero | Split weight across centre axis | Pair each large with a small | Spread all shapes apart |
+| Score metric | Hero's avg distance from group | 1 − imbalance of left/right weight | Avg proximity of large to nearest small | Avg of all 10 pair distances |
+| Unlock condition | Hero > 120 px from every other shape | imbalance < 12% | Every large within 100 px of a small | Every pair > 130 px apart |
+| Warning indicator | BLENDS IN (on hero) | HEAVY LEFT / HEAVY RIGHT | LOW CONTRAST (top centre) | TOO TIGHT (on cluster) |
+| Core lesson | One element dominates through isolation | Weight must be distributed evenly | Difference reads only through proximity | Every element needs breathing room |
 
 ### Conceptual arc
-These three levels form a triangle of complementary ideas. **Emphasis** teaches that isolation = importance. **Balance & Alignment** teaches that mass must be distributed so no side dominates. **White Space** teaches that density itself is the enemy — the solution is not rearrangement but expansion. A player who has completed all three understands that composition is about deliberate control of space, weight, and attention simultaneously.
+These four levels form an evolving understanding of visual composition. **Emphasis** (I) teaches that isolation = importance. **Balance & Alignment** (II) teaches that mass must be distributed so neither side dominates. **Contrast** (III) teaches that difference requires proximity — you can't contrast two things that are far apart. **White Space** (VII) teaches that density itself is the enemy — every element needs open space to breathe. A player who has completed all four understands that composition is about deliberate control of space, weight, difference, and attention simultaneously.
