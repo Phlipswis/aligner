@@ -30,20 +30,27 @@ type ShapeConfig = {
   startPct: {x: number; y: number};
 };
 
+// One large hero shape + four small muted background shapes, all starting clustered.
+// Goal: isolate the hero away from the group to create emphasis.
+const HERO_ID = 'hero';
+
 const SHAPES: ShapeConfig[] = [
-  {id: 'circle', type: 'circle',       color: C.tealLight, size: {w: 60, h: 60}, startPct: {x: 0.35, y: 0.32}},
-  {id: 'triangle', type: 'triangle',   color: C.sage,      size: {w: 64, h: 56}, startPct: {x: 0.48, y: 0.27}},
-  {id: 'square', type: 'roundedSquare',color: C.dustyBlue, size: {w: 54, h: 54}, startPct: {x: 0.40, y: 0.43}},
-  {id: 'bar', type: 'bar',             color: C.sand,      size: {w: 96, h: 24}, startPct: {x: 0.26, y: 0.45}},
-  {id: 'dot', type: 'circle',          color: C.clay,      size: {w: 50, h: 50}, startPct: {x: 0.44, y: 0.37}},
+  {id: 'hero', type: 'circle',        color: C.clay,    size: {w: 76, h: 76}, startPct: {x: 0.35, y: 0.30}},
+  {id: 'sm1',  type: 'circle',        color: '#BCB4A3', size: {w: 32, h: 32}, startPct: {x: 0.48, y: 0.36}},
+  {id: 'sm2',  type: 'roundedSquare', color: '#BCB4A3', size: {w: 30, h: 30}, startPct: {x: 0.27, y: 0.42}},
+  {id: 'sm3',  type: 'bar',           color: '#BCB4A3', size: {w: 58, h: 16}, startPct: {x: 0.38, y: 0.47}},
+  {id: 'sm4',  type: 'triangle',      color: '#BCB4A3', size: {w: 36, h: 32}, startPct: {x: 0.46, y: 0.24}},
 ];
 
-const TIGHT_THRESHOLD = 130;
+// hero must be at least this far from every other shape to unlock FINISH
+const FOCUS_THRESHOLD = 120;
+// average distance at which score reaches 100%
+const SCORE_THRESHOLD = 180;
+const HERO_PADDING    = 16;
 const FINISH_BTN_TARGET = 108;
-const TIGHT_PADDING = 16;
-const WALL_T = 80;
+const WALL_T      = 80;
 const FLING_SCALE = 0.4;
-const MAX_SPEED = 30;
+const MAX_SPEED   = 30;
 
 const BODY_OPTS: Matter.IChamferableBodyDefinition = {
   restitution: 0.85,
@@ -58,60 +65,45 @@ const WALL_OPTS: Matter.IChamferableBodyDefinition = {
   label: 'wall',
 };
 
-function computeScore(pos: Record<string, {x: number; y: number}>): number {
-  let total = 0;
-  let count = 0;
-  for (let i = 0; i < SHAPES.length; i++) {
-    for (let j = i + 1; j < SHAPES.length; j++) {
-      const pi = pos[SHAPES[i].id];
-      const pj = pos[SHAPES[j].id];
-      if (!pi || !pj) continue;
-      const dx = (pi.x + SHAPES[i].size.w / 2) - (pj.x + SHAPES[j].size.w / 2);
-      const dy = (pi.y + SHAPES[i].size.h / 2) - (pj.y + SHAPES[j].size.h / 2);
-      total += Math.min(1, Math.sqrt(dx * dx + dy * dy) / TIGHT_THRESHOLD);
-      count++;
-    }
-  }
-  return count > 0 ? Math.round((total / count) * 100) : 0;
-}
+type EmphasisInfo = {
+  score: number;
+  isFocused: boolean;
+  heroLeft: number;
+  heroTop: number;
+};
 
-type TightBox = {left: number; top: number; right: number; bottom: number};
+function getEmphasisInfo(pos: Record<string, {x: number; y: number}>): EmphasisInfo {
+  const heroShape = SHAPES.find(s => s.id === HERO_ID)!;
+  const hero = pos[HERO_ID];
+  if (!hero) return {score: 0, isFocused: false, heroLeft: 0, heroTop: 0};
 
-function getTightInfo(pos: Record<string, {x: number; y: number}>): {
-  isTight: boolean;
-  box: TightBox | null;
-} {
-  const ids = new Set<string>();
-  for (let i = 0; i < SHAPES.length; i++) {
-    for (let j = i + 1; j < SHAPES.length; j++) {
-      const pi = pos[SHAPES[i].id];
-      const pj = pos[SHAPES[j].id];
-      if (!pi || !pj) continue;
-      const dx = (pi.x + SHAPES[i].size.w / 2) - (pj.x + SHAPES[j].size.w / 2);
-      const dy = (pi.y + SHAPES[i].size.h / 2) - (pj.y + SHAPES[j].size.h / 2);
-      if (Math.sqrt(dx * dx + dy * dy) < TIGHT_THRESHOLD) {
-        ids.add(SHAPES[i].id);
-        ids.add(SHAPES[j].id);
-      }
-    }
-  }
-  if (ids.size === 0) return {isTight: false, box: null};
-  let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
-  SHAPES.forEach(s => {
-    if (!ids.has(s.id)) return;
+  const heroCx = hero.x + heroShape.size.w / 2;
+  const heroCy = hero.y + heroShape.size.h / 2;
+
+  const others = SHAPES.filter(s => s.id !== HERO_ID);
+  let minDist = Infinity;
+  let totalDist = 0;
+
+  others.forEach(s => {
     const p = pos[s.id];
     if (!p) return;
-    l = Math.min(l, p.x);
-    t = Math.min(t, p.y);
-    r = Math.max(r, p.x + s.size.w);
-    b = Math.max(b, p.y + s.size.h);
+    const dx = heroCx - (p.x + s.size.w / 2);
+    const dy = heroCy - (p.y + s.size.h / 2);
+    const d = Math.sqrt(dx * dx + dy * dy);
+    totalDist += d;
+    minDist = Math.min(minDist, d);
   });
-  return {isTight: true, box: {left: l, top: t, right: r, bottom: b}};
+
+  const avgDist = others.length > 0 ? totalDist / others.length : 0;
+  const score = Math.round(Math.min(1, avgDist / SCORE_THRESHOLD) * 100);
+  const isFocused = minDist > FOCUS_THRESHOLD;
+
+  return {score, isFocused, heroLeft: hero.x, heroTop: hero.y};
 }
 
 function makeBody(s: ShapeConfig, cx: number, cy: number): Matter.Body {
-  let body: Matter.Body;
   const {w, h} = s.size;
+  let body: Matter.Body;
   if (s.type === 'circle') {
     body = Matter.Bodies.circle(cx, cy, w / 2, BODY_OPTS);
   } else if (s.type === 'triangle') {
@@ -123,9 +115,14 @@ function makeBody(s: ShapeConfig, cx: number, cy: number): Matter.Body {
   return body;
 }
 
-function ShapeView({type, color, size}: {type: ShapeType; color: string; size: {w: number; h: number}}) {
+function ShapeView({type, color, size, isHero}: {type: ShapeType; color: string; size: {w: number; h: number}; isHero?: boolean}) {
   if (type === 'circle') {
-    return <View style={{width: size.w, height: size.h, borderRadius: size.w / 2, backgroundColor: color}} />;
+    return (
+      <View style={[
+        {width: size.w, height: size.h, borderRadius: size.w / 2, backgroundColor: color},
+        isHero && {shadowColor: color, shadowOffset: {width: 0, height: 6}, shadowOpacity: 0.55, shadowRadius: 10, elevation: 8},
+      ]} />
+    );
   }
   if (type === 'triangle') {
     return (
@@ -137,16 +134,16 @@ function ShapeView({type, color, size}: {type: ShapeType; color: string; size: {
     );
   }
   if (type === 'roundedSquare') {
-    return <View style={{width: size.w, height: size.h, borderRadius: 12, backgroundColor: color, transform: [{rotate: '8deg'}]}} />;
+    return <View style={{width: size.w, height: size.h, borderRadius: 10, backgroundColor: color, transform: [{rotate: '8deg'}]}} />;
   }
   return <View style={{width: size.w, height: size.h, borderRadius: size.h / 2, backgroundColor: color}} />;
 }
 
-export default function EmphasisScreen({onBack, onComplete, principleIndex}: Props) {
+export default function EmphasisScreen({onBack, onComplete}: Props) {
   const insets = useSafeAreaInsets();
   const [canvasLayout, setCanvasLayout] = useState({width: 0, height: 0});
   const [score, setScore] = useState(0);
-  const [tight, setTight] = useState(true);
+  const [blending, setBlending] = useState(true);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(false);
   const hintAnim = useRef(new Animated.Value(0)).current;
@@ -158,11 +155,10 @@ export default function EmphasisScreen({onBack, onComplete, principleIndex}: Pro
     }
   });
 
+  // Animated frame around the hero — shows "BLENDS IN" warning when hero is not isolated
   const tf = useRef({
     left:    new Animated.Value(0),
     top:     new Animated.Value(0),
-    width:   new Animated.Value(0),
-    height:  new Animated.Value(0),
     opacity: new Animated.Value(0),
   });
 
@@ -180,17 +176,11 @@ export default function EmphasisScreen({onBack, onComplete, principleIndex}: Pro
   const canvasSzRef     = useRef({width: 0, height: 0});
   const canvasViewRef   = useRef<View>(null);
   const canvasOriginRef = useRef({x: 0, y: 0});
-  const lastTightRef    = useRef(true);
+  const lastBlendingRef = useRef(true);
   const lastScoreTRef   = useRef(0);
   const dragRef = useRef<{
-    id: string;
-    offX: number;
-    offY: number;
-    bx: number;
-    by: number;
-    vx: number;
-    vy: number;
-    t: number;
+    id: string; offX: number; offY: number;
+    bx: number; by: number; vx: number; vy: number; t: number;
   } | null>(null);
 
   const canvasPR = useRef(
@@ -201,8 +191,12 @@ export default function EmphasisScreen({onBack, onComplete, principleIndex}: Pro
       onPanResponderGrant: evt => {
         const tx = evt.nativeEvent.pageX - canvasOriginRef.current.x;
         const ty = evt.nativeEvent.pageY - canvasOriginRef.current.y;
-        for (let i = SHAPES.length - 1; i >= 0; i--) {
-          const s = SHAPES[i];
+        // Check hero first (it's on top visually)
+        const checkOrder = [
+          SHAPES.find(s => s.id === HERO_ID)!,
+          ...SHAPES.filter(s => s.id !== HERO_ID).reverse(),
+        ];
+        for (const s of checkOrder) {
           const body = bodiesRef.current[s.id];
           if (!body) continue;
           const sx = body.position.x - s.size.w / 2;
@@ -211,13 +205,9 @@ export default function EmphasisScreen({onBack, onComplete, principleIndex}: Pro
             Matter.Body.setStatic(body, true);
             dragRef.current = {
               id: s.id,
-              offX: tx - body.position.x,
-              offY: ty - body.position.y,
-              bx: body.position.x,
-              by: body.position.y,
-              vx: 0,
-              vy: 0,
-              t: Date.now(),
+              offX: tx - body.position.x, offY: ty - body.position.y,
+              bx: body.position.x, by: body.position.y,
+              vx: 0, vy: 0, t: Date.now(),
             };
             setDraggingId(s.id);
             break;
@@ -238,13 +228,8 @@ export default function EmphasisScreen({onBack, onComplete, principleIndex}: Pro
         const cy = Math.max(hH, Math.min(ty - d.offY, height - hH));
         const now = Date.now();
         const dt = now - d.t;
-        if (dt > 0) {
-          d.vx = (cx - d.bx) / dt;
-          d.vy = (cy - d.by) / dt;
-        }
-        d.bx = cx;
-        d.by = cy;
-        d.t = now;
+        if (dt > 0) { d.vx = (cx - d.bx) / dt; d.vy = (cy - d.by) / dt; }
+        d.bx = cx; d.by = cy; d.t = now;
         const body = bodiesRef.current[d.id];
         if (body) {
           Matter.Body.setPosition(body, {x: cx, y: cy});
@@ -294,8 +279,8 @@ export default function EmphasisScreen({onBack, onComplete, principleIndex}: Pro
     canvasSzRef.current = {width, height};
 
     const walls = [
-      Matter.Bodies.rectangle(width / 2,          -WALL_T / 2,          width + WALL_T * 2, WALL_T,          WALL_OPTS),
-      Matter.Bodies.rectangle(width / 2,           height + WALL_T / 2, width + WALL_T * 2, WALL_T,          WALL_OPTS),
+      Matter.Bodies.rectangle(width / 2,          -WALL_T / 2,          width + WALL_T * 2, WALL_T,              WALL_OPTS),
+      Matter.Bodies.rectangle(width / 2,           height + WALL_T / 2, width + WALL_T * 2, WALL_T,              WALL_OPTS),
       Matter.Bodies.rectangle(-WALL_T / 2,         height / 2,           WALL_T,            height + WALL_T * 2, WALL_OPTS),
       Matter.Bodies.rectangle(width + WALL_T / 2,  height / 2,           WALL_T,            height + WALL_T * 2, WALL_OPTS),
     ];
@@ -313,8 +298,8 @@ export default function EmphasisScreen({onBack, onComplete, principleIndex}: Pro
 
     const anims = shapeAnims.current;
     const frame = tf.current;
-
     const STEP = 1000 / 60;
+
     const loop = (ts: number) => {
       Matter.Engine.update(engine, STEP);
 
@@ -328,34 +313,30 @@ export default function EmphasisScreen({onBack, onComplete, principleIndex}: Pro
         pos[s.id] = {x: px, y: py};
       });
 
-      const info = getTightInfo(pos);
-      if (info.isTight && info.box) {
-        const bx = info.box;
-        frame.left.setValue(bx.left   - TIGHT_PADDING);
-        frame.top.setValue(bx.top     - TIGHT_PADDING);
-        frame.width.setValue(bx.right  - bx.left + TIGHT_PADDING * 2);
-        frame.height.setValue(bx.bottom - bx.top  + TIGHT_PADDING * 2);
-        frame.opacity.setValue(1);
-      } else {
-        frame.opacity.setValue(0);
-      }
+      const info = getEmphasisInfo(pos);
+
+      // Position the "BLENDS IN" indicator over the hero
+      frame.left.setValue(info.heroLeft - HERO_PADDING);
+      frame.top.setValue(info.heroTop  - HERO_PADDING);
+      frame.opacity.setValue(info.isFocused ? 0 : 1);
 
       if (ts - lastScoreTRef.current > 100) {
         lastScoreTRef.current = ts;
-        setScore(computeScore(pos));
+        setScore(info.score);
 
-        if (info.isTight !== lastTightRef.current) {
-          lastTightRef.current = info.isTight;
-          setTight(info.isTight);
+        const nowBlending = !info.isFocused;
+        if (nowBlending !== lastBlendingRef.current) {
+          lastBlendingRef.current = nowBlending;
+          setBlending(nowBlending);
           Animated.parallel([
             Animated.timing(finishW, {
-              toValue:  info.isTight ? 0 : FINISH_BTN_TARGET,
-              duration: info.isTight ? 150 : 220,
+              toValue:  nowBlending ? 0 : FINISH_BTN_TARGET,
+              duration: nowBlending ? 150 : 220,
               useNativeDriver: false,
             }),
             Animated.timing(finishOp, {
-              toValue:  info.isTight ? 0 : 1,
-              duration: info.isTight ? 150 : 220,
+              toValue:  nowBlending ? 0 : 1,
+              duration: nowBlending ? 150 : 220,
               useNativeDriver: false,
             }),
           ]).start();
@@ -405,34 +386,29 @@ export default function EmphasisScreen({onBack, onComplete, principleIndex}: Pro
     });
   }, []);
 
-  const handleFinish = useCallback(() => {
-    onComplete(score);
-  }, [score, onComplete]);
+  const handleFinish = useCallback(() => { onComplete(score); }, [score, onComplete]);
 
   const openHint = useCallback(() => {
     setShowHint(true);
-    Animated.spring(hintAnim, {
-      toValue: 1,
-      useNativeDriver: true,
-      tension: 60,
-      friction: 12,
-    }).start();
+    Animated.spring(hintAnim, {toValue: 1, useNativeDriver: true, tension: 60, friction: 12}).start();
   }, [hintAnim]);
 
   const closeHint = useCallback(() => {
-    Animated.timing(hintAnim, {
-      toValue: 0,
-      duration: 220,
-      useNativeDriver: true,
-    }).start(() => setShowHint(false));
+    Animated.timing(hintAnim, {toValue: 0, duration: 220, useNativeDriver: true})
+      .start(() => setShowHint(false));
   }, [hintAnim]);
 
   const frame = tf.current;
+  const heroShape = SHAPES.find(s => s.id === HERO_ID)!;
+  const frameSize = heroShape.size.w + HERO_PADDING * 2;
 
-  const renderOrder = [
-    ...SHAPES.filter(s => s.id !== draggingId),
-    ...SHAPES.filter(s => s.id === draggingId),
-  ];
+  // Render order: small shapes behind, hero above them, dragging shape on top
+  const renderOrder = (() => {
+    const smalls   = SHAPES.filter(s => s.id !== HERO_ID && s.id !== draggingId);
+    const hero     = !draggingId || draggingId !== HERO_ID ? SHAPES.find(s => s.id === HERO_ID)! : null;
+    const dragging = draggingId ? SHAPES.find(s => s.id === draggingId) : null;
+    return [...smalls, ...(hero ? [hero] : []), ...(dragging ? [dragging] : [])];
+  })();
 
   return (
     <View style={[styles.container, {paddingTop: insets.top}]}>
@@ -451,7 +427,7 @@ export default function EmphasisScreen({onBack, onComplete, principleIndex}: Pro
 
       <View style={styles.scoreMeter}>
         <View style={styles.scoreRow}>
-          <Text style={styles.scoreLabel}>SIMILARITY TO SOLUTION</Text>
+          <Text style={styles.scoreLabel}>FOCAL STRENGTH</Text>
           <Text style={styles.scoreValue}>
             {score}<Text style={styles.scorePct}>%</Text>
           </Text>
@@ -477,26 +453,28 @@ export default function EmphasisScreen({onBack, onComplete, principleIndex}: Pro
                 {transform: anim.getTranslateTransform()},
                 draggingId === s.id && styles.draggingShape,
               ]}>
-              <ShapeView type={s.type} color={s.color} size={s.size} />
+              <ShapeView type={s.type} color={s.color} size={s.size} isHero={s.id === HERO_ID} />
             </Animated.View>
           );
         })}
 
+        {/* "BLENDS IN" indicator — visible when hero is too close to others */}
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           <Animated.View
             style={[
-              styles.tooTightFrame,
+              styles.blendsInFrame,
               {
                 left:    frame.left,
                 top:     frame.top,
-                width:   frame.width,
-                height:  frame.height,
+                width:   frameSize,
+                height:  frameSize,
+                borderRadius: frameSize / 2,
                 opacity: frame.opacity,
               },
             ]}>
-            <View style={styles.tooTightChip}>
-              <View style={styles.tooTightDot} />
-              <Text style={styles.tooTightLabel}>TOO TIGHT</Text>
+            <View style={styles.blendsInChip}>
+              <View style={styles.blendsInDot} />
+              <Text style={styles.blendsInLabel}>BLENDS IN</Text>
             </View>
           </Animated.View>
         </View>
@@ -510,7 +488,7 @@ export default function EmphasisScreen({onBack, onComplete, principleIndex}: Pro
             <Text style={styles.ghostBtnText}>RESET</Text>
           </SoundButton>
           <Animated.View
-            pointerEvents={tight ? 'none' : 'auto'}
+            pointerEvents={blending ? 'none' : 'auto'}
             style={{marginLeft: finishMgn, width: finishW, overflow: 'hidden', opacity: finishOp}}>
             <SoundButton style={styles.finishBtn} onPress={handleFinish} sound="transition">
               <Text style={styles.finishBtnText}>FINISH</Text>
@@ -527,10 +505,7 @@ export default function EmphasisScreen({onBack, onComplete, principleIndex}: Pro
               StyleSheet.absoluteFill,
               {
                 backgroundColor: '#1A1814',
-                opacity: hintAnim.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [0, 0.52],
-                }),
+                opacity: hintAnim.interpolate({inputRange: [0, 1], outputRange: [0, 0.52]}),
               },
             ]}>
             <Pressable style={StyleSheet.absoluteFill} onPress={closeHint} />
@@ -542,15 +517,10 @@ export default function EmphasisScreen({onBack, onComplete, principleIndex}: Pro
               {paddingBottom: insets.bottom + 28},
               {
                 transform: [{
-                  translateY: hintAnim.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [420, 0],
-                  }),
+                  translateY: hintAnim.interpolate({inputRange: [0, 1], outputRange: [420, 0]}),
                 }],
                 opacity: hintAnim.interpolate({
-                  inputRange: [0, 0.25],
-                  outputRange: [0, 1],
-                  extrapolate: 'clamp',
+                  inputRange: [0, 0.25], outputRange: [0, 1], extrapolate: 'clamp',
                 }),
               },
             ]}>
@@ -566,23 +536,31 @@ export default function EmphasisScreen({onBack, onComplete, principleIndex}: Pro
               </SoundButton>
             </View>
 
+            {/* Illustration: large hero isolated left, four small shapes grouped right */}
             <View style={styles.hintIllustration}>
-              <View style={styles.hintShapeCircle} />
-              <View style={styles.hintShapeBar} />
-              <View style={styles.hintShapeSquare} />
-              <View style={styles.hintShapeTriangleWrap}>
-                <View style={styles.hintShapeTriangle} />
+              <View style={styles.hintHero} />
+              <View style={styles.hintDivider} />
+              <View style={styles.hintCluster}>
+                <View style={styles.hintSmRow}>
+                  <View style={styles.hintSmCircle} />
+                  <View style={styles.hintSmSquare} />
+                </View>
+                <View style={styles.hintSmRow}>
+                  <View style={styles.hintSmBar} />
+                  <View style={styles.hintSmTriangleWrap}>
+                    <View style={styles.hintSmTriangle} />
+                  </View>
+                </View>
               </View>
-              <View style={styles.hintShapeDot} />
             </View>
 
             <Text style={styles.hintBody}>
-              Drag shapes until one element clearly stands apart as the focal point. The dominant element should be distinct in position from the others.
+              Drag the large shape away from the cluster. Emphasis works through isolation — the focal point needs open space around it to command attention.
             </Text>
             <Text style={styles.hintBody2}>
               The score climbs to{' '}
               <Text style={styles.hintHighlight}>100%</Text>
-              {' '}once the shapes are sufficiently spread out.
+              {' '}once the large shape is clearly separated from the rest.
             </Text>
 
             <SoundButton style={styles.hintGotItBtn} onPress={closeHint}>
@@ -687,16 +665,26 @@ const styles = StyleSheet.create({
     backgroundColor: '#F0EAD8',
     overflow: 'hidden',
   },
-  tooTightFrame: {
+  draggable: {
+    position: 'absolute',
+  },
+  draggingShape: {
+    zIndex: 100,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 16},
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 16,
+  },
+  blendsInFrame: {
     position: 'absolute',
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: C.clay,
-    borderRadius: 16,
     backgroundColor: 'rgba(201, 138, 110, 0.07)',
     overflow: 'visible',
   },
-  tooTightChip: {
+  blendsInChip: {
     position: 'absolute',
     top: -14,
     right: -10,
@@ -713,28 +701,17 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 4,
   },
-  tooTightDot: {
+  blendsInDot: {
     width: 5,
     height: 5,
     borderRadius: 2.5,
     backgroundColor: '#fff',
   },
-  tooTightLabel: {
+  blendsInLabel: {
     fontSize: 9,
     letterSpacing: 1.5,
     color: '#fff',
     fontWeight: '500',
-  },
-  draggable: {
-    position: 'absolute',
-  },
-  draggingShape: {
-    zIndex: 100,
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 16},
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 16,
   },
   bottomArea: {
     paddingHorizontal: 26,
@@ -844,53 +821,72 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-around',
     marginBottom: 22,
-    paddingVertical: 16,
-    paddingHorizontal: 8,
+    paddingVertical: 20,
+    paddingHorizontal: 16,
     backgroundColor: '#EFE8D8',
     borderRadius: 20,
     borderWidth: 1,
     borderColor: C.borderLight,
   },
-  hintShapeCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: C.tealLight,
+  hintHero: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    backgroundColor: C.clay,
+    shadowColor: C.clay,
+    shadowOffset: {width: 0, height: 6},
+    shadowOpacity: 0.5,
+    shadowRadius: 10,
+    elevation: 6,
   },
-  hintShapeBar: {
-    width: 50,
-    height: 14,
-    borderRadius: 7,
-    backgroundColor: C.sand,
+  hintDivider: {
+    width: 1,
+    height: 40,
+    backgroundColor: 'rgba(67, 64, 58, 0.15)',
   },
-  hintShapeSquare: {
-    width: 30,
-    height: 30,
-    borderRadius: 7,
-    backgroundColor: C.dustyBlue,
+  hintCluster: {
+    gap: 8,
+    alignItems: 'center',
+  },
+  hintSmRow: {
+    flexDirection: 'row',
+    gap: 8,
+    alignItems: 'center',
+  },
+  hintSmCircle: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#BCB4A3',
+  },
+  hintSmSquare: {
+    width: 20,
+    height: 20,
+    borderRadius: 5,
+    backgroundColor: '#BCB4A3',
     transform: [{rotate: '8deg'}],
   },
-  hintShapeTriangleWrap: {
-    width: 36,
-    height: 32,
+  hintSmBar: {
+    width: 44,
+    height: 11,
+    borderRadius: 6,
+    backgroundColor: '#BCB4A3',
+  },
+  hintSmTriangleWrap: {
+    width: 22,
+    height: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  hintShapeTriangle: {
+  hintSmTriangle: {
     width: 0,
     height: 0,
-    borderLeftWidth: 18,
-    borderRightWidth: 18,
-    borderBottomWidth: 32,
+    borderLeftWidth: 11,
+    borderRightWidth: 11,
+    borderBottomWidth: 20,
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    borderBottomColor: C.sage,
-  },
-  hintShapeDot: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: C.clay,
+    borderBottomColor: '#BCB4A3',
   },
   hintBody: {
     fontSize: 14,

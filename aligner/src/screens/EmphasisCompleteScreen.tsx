@@ -6,6 +6,7 @@ import {
   ScrollView,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {Check} from 'lucide-react-native';
 import {C, F} from '../theme';
 import SoundButton from '../components/SoundButton';
 
@@ -127,7 +128,7 @@ export default function EmphasisCompleteScreen({
           <View style={styles.cardHeader}>
             <View style={styles.completeBadge}>
               <View style={styles.checkCircle}>
-                <CheckSmall />
+                <Check size={11} color="#F6F2E8" strokeWidth={2.5} />
               </View>
               <Text style={styles.completeLabel}>LEVEL COMPLETE</Text>
             </View>
@@ -169,36 +170,6 @@ export default function EmphasisCompleteScreen({
   );
 }
 
-function CheckSmall() {
-  return (
-    <View style={{width: 12, height: 12, alignItems: 'center', justifyContent: 'center'}}>
-      <View
-        style={{
-          position: 'absolute',
-          left: 1,
-          top: 7,
-          width: 4,
-          height: 1.5,
-          backgroundColor: '#F6F2E8',
-          transform: [{rotate: '45deg'}],
-          borderRadius: 1,
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 3,
-          top: 4,
-          width: 7,
-          height: 1.5,
-          backgroundColor: '#F6F2E8',
-          transform: [{rotate: '-45deg'}],
-          borderRadius: 1,
-        }}
-      />
-    </View>
-  );
-}
 
 const styles = StyleSheet.create({
   container: {
