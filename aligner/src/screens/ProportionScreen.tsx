@@ -30,20 +30,30 @@ type ShapeConfig = {
   startPct: {x: number; y: number};
 };
 
+// Five shapes at starkly different sizes — the visual importance of each
+// is immediately obvious. They start in the WRONG order (smallest at top,
+// largest at bottom). The player must drag them into correct hierarchy:
+// largest at top, smallest at bottom.
 const SHAPES: ShapeConfig[] = [
-  {id: 'circle', type: 'circle',       color: C.tealLight, size: {w: 60, h: 60}, startPct: {x: 0.35, y: 0.32}},
-  {id: 'triangle', type: 'triangle',   color: C.sage,      size: {w: 64, h: 56}, startPct: {x: 0.48, y: 0.27}},
-  {id: 'square', type: 'roundedSquare',color: C.dustyBlue, size: {w: 54, h: 54}, startPct: {x: 0.40, y: 0.43}},
-  {id: 'bar', type: 'bar',             color: C.sand,      size: {w: 96, h: 24}, startPct: {x: 0.26, y: 0.45}},
-  {id: 'dot', type: 'circle',          color: C.clay,      size: {w: 50, h: 50}, startPct: {x: 0.44, y: 0.37}},
+  {id: 'qui',  type: 'circle',        color: C.clay,      size: {w: 22, h: 22}, startPct: {x: 0.46, y: 0.10}},
+  {id: 'quat', type: 'bar',           color: C.dustyBlue, size: {w: 64, h: 16}, startPct: {x: 0.22, y: 0.24}},
+  {id: 'ter',  type: 'triangle',      color: C.sage,      size: {w: 50, h: 44}, startPct: {x: 0.50, y: 0.38}},
+  {id: 'sec',  type: 'roundedSquare', color: C.sand,      size: {w: 52, h: 52}, startPct: {x: 0.26, y: 0.54}},
+  {id: 'hero', type: 'circle',        color: C.tealLight, size: {w: 72, h: 72}, startPct: {x: 0.46, y: 0.68}},
 ];
 
-const TIGHT_THRESHOLD = 130;
+// Largest → smallest. A shape at rank i must be HIGHER on canvas (smaller y)
+// than every shape at rank j > i for that pair to be "in correct order".
+const RANK_ORDER = ['hero', 'sec', 'ter', 'quat', 'qui'];
+const TOTAL_PAIRS = 10; // C(5,2)
+
+// FINISH when ≥ 9 of the 10 pairwise orderings are correct.
+const FINISH_CORRECT_PAIRS = 9;
+
 const FINISH_BTN_TARGET = 108;
-const TIGHT_PADDING = 16;
-const WALL_T = 80;
-const FLING_SCALE = 0.4;
-const MAX_SPEED = 30;
+const WALL_T             = 80;
+const FLING_SCALE        = 0.4;
+const MAX_SPEED          = 30;
 
 const BODY_OPTS: Matter.IChamferableBodyDefinition = {
   restitution: 0.85,
@@ -58,60 +68,36 @@ const WALL_OPTS: Matter.IChamferableBodyDefinition = {
   label: 'wall',
 };
 
-function computeScore(pos: Record<string, {x: number; y: number}>): number {
-  let total = 0;
-  let count = 0;
-  for (let i = 0; i < SHAPES.length; i++) {
-    for (let j = i + 1; j < SHAPES.length; j++) {
-      const pi = pos[SHAPES[i].id];
-      const pj = pos[SHAPES[j].id];
+type ProportionInfo = {score: number; isOrdered: boolean};
+
+function getProportionInfo(
+  pos: Record<string, {x: number; y: number}>,
+): ProportionInfo {
+  let correct = 0;
+
+  for (let i = 0; i < RANK_ORDER.length; i++) {
+    for (let j = i + 1; j < RANK_ORDER.length; j++) {
+      // rank i shape is LARGER → should be ABOVE rank j shape (smaller y)
+      const si = SHAPES.find(s => s.id === RANK_ORDER[i])!;
+      const sj = SHAPES.find(s => s.id === RANK_ORDER[j])!;
+      const pi = pos[RANK_ORDER[i]];
+      const pj = pos[RANK_ORDER[j]];
       if (!pi || !pj) continue;
-      const dx = (pi.x + SHAPES[i].size.w / 2) - (pj.x + SHAPES[j].size.w / 2);
-      const dy = (pi.y + SHAPES[i].size.h / 2) - (pj.y + SHAPES[j].size.h / 2);
-      total += Math.min(1, Math.sqrt(dx * dx + dy * dy) / TIGHT_THRESHOLD);
-      count++;
+      const yi = pi.y + si.size.h / 2;
+      const yj = pj.y + sj.size.h / 2;
+      if (yi < yj) correct++;
     }
   }
-  return count > 0 ? Math.round((total / count) * 100) : 0;
-}
 
-type TightBox = {left: number; top: number; right: number; bottom: number};
-
-function getTightInfo(pos: Record<string, {x: number; y: number}>): {
-  isTight: boolean;
-  box: TightBox | null;
-} {
-  const ids = new Set<string>();
-  for (let i = 0; i < SHAPES.length; i++) {
-    for (let j = i + 1; j < SHAPES.length; j++) {
-      const pi = pos[SHAPES[i].id];
-      const pj = pos[SHAPES[j].id];
-      if (!pi || !pj) continue;
-      const dx = (pi.x + SHAPES[i].size.w / 2) - (pj.x + SHAPES[j].size.w / 2);
-      const dy = (pi.y + SHAPES[i].size.h / 2) - (pj.y + SHAPES[j].size.h / 2);
-      if (Math.sqrt(dx * dx + dy * dy) < TIGHT_THRESHOLD) {
-        ids.add(SHAPES[i].id);
-        ids.add(SHAPES[j].id);
-      }
-    }
-  }
-  if (ids.size === 0) return {isTight: false, box: null};
-  let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
-  SHAPES.forEach(s => {
-    if (!ids.has(s.id)) return;
-    const p = pos[s.id];
-    if (!p) return;
-    l = Math.min(l, p.x);
-    t = Math.min(t, p.y);
-    r = Math.max(r, p.x + s.size.w);
-    b = Math.max(b, p.y + s.size.h);
-  });
-  return {isTight: true, box: {left: l, top: t, right: r, bottom: b}};
+  return {
+    score: Math.round((correct / TOTAL_PAIRS) * 100),
+    isOrdered: correct >= FINISH_CORRECT_PAIRS,
+  };
 }
 
 function makeBody(s: ShapeConfig, cx: number, cy: number): Matter.Body {
-  let body: Matter.Body;
   const {w, h} = s.size;
+  let body: Matter.Body;
   if (s.type === 'circle') {
     body = Matter.Bodies.circle(cx, cy, w / 2, BODY_OPTS);
   } else if (s.type === 'triangle') {
@@ -123,30 +109,73 @@ function makeBody(s: ShapeConfig, cx: number, cy: number): Matter.Body {
   return body;
 }
 
-function ShapeView({type, color, size}: {type: ShapeType; color: string; size: {w: number; h: number}}) {
+function ShapeView({
+  type,
+  color,
+  size,
+}: {
+  type: ShapeType;
+  color: string;
+  size: {w: number; h: number};
+}) {
   if (type === 'circle') {
-    return <View style={{width: size.w, height: size.h, borderRadius: size.w / 2, backgroundColor: color}} />;
+    return (
+      <View
+        style={{
+          width: size.w,
+          height: size.h,
+          borderRadius: size.w / 2,
+          backgroundColor: color,
+        }}
+      />
+    );
   }
   if (type === 'triangle') {
     return (
-      <View style={{
-        width: 0, height: 0,
-        borderLeftWidth: size.w / 2, borderRightWidth: size.w / 2, borderBottomWidth: size.h,
-        borderLeftColor: 'transparent', borderRightColor: 'transparent', borderBottomColor: color,
-      }} />
+      <View
+        style={{
+          width: 0,
+          height: 0,
+          borderLeftWidth: size.w / 2,
+          borderRightWidth: size.w / 2,
+          borderBottomWidth: size.h,
+          borderLeftColor: 'transparent',
+          borderRightColor: 'transparent',
+          borderBottomColor: color,
+        }}
+      />
     );
   }
   if (type === 'roundedSquare') {
-    return <View style={{width: size.w, height: size.h, borderRadius: 12, backgroundColor: color, transform: [{rotate: '8deg'}]}} />;
+    return (
+      <View
+        style={{
+          width: size.w,
+          height: size.h,
+          borderRadius: 12,
+          backgroundColor: color,
+        }}
+      />
+    );
   }
-  return <View style={{width: size.w, height: size.h, borderRadius: size.h / 2, backgroundColor: color}} />;
+  // bar
+  return (
+    <View
+      style={{
+        width: size.w,
+        height: size.h,
+        borderRadius: size.h / 2,
+        backgroundColor: color,
+      }}
+    />
+  );
 }
 
-export default function ProportionScreen({onBack, onComplete, principleIndex}: Props) {
+export default function ProportionScreen({onBack, onComplete}: Props) {
   const insets = useSafeAreaInsets();
   const [canvasLayout, setCanvasLayout] = useState({width: 0, height: 0});
   const [score, setScore] = useState(0);
-  const [tight, setTight] = useState(true);
+  const [isOrdered, setIsOrdered] = useState(false);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(false);
   const hintAnim = useRef(new Animated.Value(0)).current;
@@ -158,14 +187,6 @@ export default function ProportionScreen({onBack, onComplete, principleIndex}: P
     }
   });
 
-  const tf = useRef({
-    left:    new Animated.Value(0),
-    top:     new Animated.Value(0),
-    width:   new Animated.Value(0),
-    height:  new Animated.Value(0),
-    opacity: new Animated.Value(0),
-  });
-
   const finishW   = useRef(new Animated.Value(0)).current;
   const finishOp  = useRef(new Animated.Value(0)).current;
   const finishMgn = finishW.interpolate({
@@ -174,23 +195,17 @@ export default function ProportionScreen({onBack, onComplete, principleIndex}: P
     extrapolate: 'clamp',
   });
 
-  const engineRef       = useRef<Matter.Engine | null>(null);
-  const bodiesRef       = useRef<Record<string, Matter.Body>>({});
-  const rafIdRef        = useRef(0);
-  const canvasSzRef     = useRef({width: 0, height: 0});
-  const canvasViewRef   = useRef<View>(null);
-  const canvasOriginRef = useRef({x: 0, y: 0});
-  const lastTightRef    = useRef(true);
-  const lastScoreTRef   = useRef(0);
+  const engineRef        = useRef<Matter.Engine | null>(null);
+  const bodiesRef        = useRef<Record<string, Matter.Body>>({});
+  const rafIdRef         = useRef(0);
+  const canvasSzRef      = useRef({width: 0, height: 0});
+  const canvasViewRef    = useRef<View>(null);
+  const canvasOriginRef  = useRef({x: 0, y: 0});
+  const lastOrderedRef   = useRef(false);
+  const lastScoreTRef    = useRef(0);
   const dragRef = useRef<{
-    id: string;
-    offX: number;
-    offY: number;
-    bx: number;
-    by: number;
-    vx: number;
-    vy: number;
-    t: number;
+    id: string; offX: number; offY: number;
+    bx: number; by: number; vx: number; vy: number; t: number;
   } | null>(null);
 
   const canvasPR = useRef(
@@ -215,8 +230,7 @@ export default function ProportionScreen({onBack, onComplete, principleIndex}: P
               offY: ty - body.position.y,
               bx: body.position.x,
               by: body.position.y,
-              vx: 0,
-              vy: 0,
+              vx: 0, vy: 0,
               t: Date.now(),
             };
             setDraggingId(s.id);
@@ -237,14 +251,9 @@ export default function ProportionScreen({onBack, onComplete, principleIndex}: P
         const cx = Math.max(hW, Math.min(tx - d.offX, width  - hW));
         const cy = Math.max(hH, Math.min(ty - d.offY, height - hH));
         const now = Date.now();
-        const dt = now - d.t;
-        if (dt > 0) {
-          d.vx = (cx - d.bx) / dt;
-          d.vy = (cy - d.by) / dt;
-        }
-        d.bx = cx;
-        d.by = cy;
-        d.t = now;
+        const dt  = now - d.t;
+        if (dt > 0) { d.vx = (cx - d.bx) / dt; d.vy = (cy - d.by) / dt; }
+        d.bx = cx; d.by = cy; d.t = now;
         const body = bodiesRef.current[d.id];
         if (body) {
           Matter.Body.setPosition(body, {x: cx, y: cy});
@@ -294,10 +303,10 @@ export default function ProportionScreen({onBack, onComplete, principleIndex}: P
     canvasSzRef.current = {width, height};
 
     const walls = [
-      Matter.Bodies.rectangle(width / 2,          -WALL_T / 2,          width + WALL_T * 2, WALL_T,          WALL_OPTS),
-      Matter.Bodies.rectangle(width / 2,           height + WALL_T / 2, width + WALL_T * 2, WALL_T,          WALL_OPTS),
-      Matter.Bodies.rectangle(-WALL_T / 2,         height / 2,           WALL_T,            height + WALL_T * 2, WALL_OPTS),
-      Matter.Bodies.rectangle(width + WALL_T / 2,  height / 2,           WALL_T,            height + WALL_T * 2, WALL_OPTS),
+      Matter.Bodies.rectangle(width / 2,           -WALL_T / 2,          width + WALL_T * 2, WALL_T,              WALL_OPTS),
+      Matter.Bodies.rectangle(width / 2,            height + WALL_T / 2, width + WALL_T * 2, WALL_T,              WALL_OPTS),
+      Matter.Bodies.rectangle(-WALL_T / 2,          height / 2,           WALL_T,            height + WALL_T * 2, WALL_OPTS),
+      Matter.Bodies.rectangle(width + WALL_T / 2,   height / 2,           WALL_T,            height + WALL_T * 2, WALL_OPTS),
     ];
 
     const bodies: Record<string, Matter.Body> = {};
@@ -312,9 +321,8 @@ export default function ProportionScreen({onBack, onComplete, principleIndex}: P
     Matter.Composite.add(engine.world, [...walls, ...Object.values(bodies)]);
 
     const anims = shapeAnims.current;
-    const frame = tf.current;
+    const STEP  = 1000 / 60;
 
-    const STEP = 1000 / 60;
     const loop = (ts: number) => {
       Matter.Engine.update(engine, STEP);
 
@@ -328,34 +336,23 @@ export default function ProportionScreen({onBack, onComplete, principleIndex}: P
         pos[s.id] = {x: px, y: py};
       });
 
-      const info = getTightInfo(pos);
-      if (info.isTight && info.box) {
-        const bx = info.box;
-        frame.left.setValue(bx.left   - TIGHT_PADDING);
-        frame.top.setValue(bx.top     - TIGHT_PADDING);
-        frame.width.setValue(bx.right  - bx.left + TIGHT_PADDING * 2);
-        frame.height.setValue(bx.bottom - bx.top  + TIGHT_PADDING * 2);
-        frame.opacity.setValue(1);
-      } else {
-        frame.opacity.setValue(0);
-      }
-
       if (ts - lastScoreTRef.current > 100) {
         lastScoreTRef.current = ts;
-        setScore(computeScore(pos));
+        const info = getProportionInfo(pos);
+        setScore(info.score);
 
-        if (info.isTight !== lastTightRef.current) {
-          lastTightRef.current = info.isTight;
-          setTight(info.isTight);
+        if (info.isOrdered !== lastOrderedRef.current) {
+          lastOrderedRef.current = info.isOrdered;
+          setIsOrdered(info.isOrdered);
           Animated.parallel([
             Animated.timing(finishW, {
-              toValue:  info.isTight ? 0 : FINISH_BTN_TARGET,
-              duration: info.isTight ? 150 : 220,
+              toValue:  info.isOrdered ? FINISH_BTN_TARGET : 0,
+              duration: info.isOrdered ? 220 : 150,
               useNativeDriver: false,
             }),
             Animated.timing(finishOp, {
-              toValue:  info.isTight ? 0 : 1,
-              duration: info.isTight ? 150 : 220,
+              toValue:  info.isOrdered ? 1 : 0,
+              duration: info.isOrdered ? 220 : 150,
               useNativeDriver: false,
             }),
           ]).start();
@@ -405,29 +402,17 @@ export default function ProportionScreen({onBack, onComplete, principleIndex}: P
     });
   }, []);
 
-  const handleFinish = useCallback(() => {
-    onComplete(score);
-  }, [score, onComplete]);
+  const handleFinish = useCallback(() => { onComplete(score); }, [score, onComplete]);
 
   const openHint = useCallback(() => {
     setShowHint(true);
-    Animated.spring(hintAnim, {
-      toValue: 1,
-      useNativeDriver: true,
-      tension: 60,
-      friction: 12,
-    }).start();
+    Animated.spring(hintAnim, {toValue: 1, useNativeDriver: true, tension: 60, friction: 12}).start();
   }, [hintAnim]);
 
   const closeHint = useCallback(() => {
-    Animated.timing(hintAnim, {
-      toValue: 0,
-      duration: 220,
-      useNativeDriver: true,
-    }).start(() => setShowHint(false));
+    Animated.timing(hintAnim, {toValue: 0, duration: 220, useNativeDriver: true})
+      .start(() => setShowHint(false));
   }, [hintAnim]);
-
-  const frame = tf.current;
 
   const renderOrder = [
     ...SHAPES.filter(s => s.id !== draggingId),
@@ -451,7 +436,7 @@ export default function ProportionScreen({onBack, onComplete, principleIndex}: P
 
       <View style={styles.scoreMeter}>
         <View style={styles.scoreRow}>
-          <Text style={styles.scoreLabel}>SIMILARITY TO SOLUTION</Text>
+          <Text style={styles.scoreLabel}>HIERARCHY SCORE</Text>
           <Text style={styles.scoreValue}>
             {score}<Text style={styles.scorePct}>%</Text>
           </Text>
@@ -466,6 +451,7 @@ export default function ProportionScreen({onBack, onComplete, principleIndex}: P
         style={styles.canvas}
         onLayout={handleCanvasLayout}
         {...canvasPR.panHandlers}>
+
         {canvasLayout.width > 0 && renderOrder.map(s => {
           const anim = shapeAnims.current[s.id];
           if (!anim) return null;
@@ -482,37 +468,30 @@ export default function ProportionScreen({onBack, onComplete, principleIndex}: P
           );
         })}
 
+        {/* NO HIERARCHY chip — visible while shapes are not in size order */}
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-          <Animated.View
-            style={[
-              styles.tooTightFrame,
-              {
-                left:    frame.left,
-                top:     frame.top,
-                width:   frame.width,
-                height:  frame.height,
-                opacity: frame.opacity,
-              },
-            ]}>
-            <View style={styles.tooTightChip}>
-              <View style={styles.tooTightDot} />
-              <Text style={styles.tooTightLabel}>TOO TIGHT</Text>
+          {!isOrdered && (
+            <View style={styles.noHierarchyOuter}>
+              <View style={styles.noHierarchyChip}>
+                <View style={styles.chipDot} />
+                <Text style={styles.chipLabel}>NO HIERARCHY</Text>
+              </View>
             </View>
-          </Animated.View>
+          )}
         </View>
       </View>
 
       <View style={[styles.bottomArea, {paddingBottom: insets.bottom + 16}]}>
-        <Text style={styles.hint}>Scale elements to reflect their importance.</Text>
+        <Text style={styles.hint}>Place the largest shape at the top, smallest at the bottom.</Text>
         <View style={styles.btnRow}>
           <SoundButton style={styles.ghostBtn} onPress={handleReset}>
             <RotateCcw size={14} color={C.ink80} strokeWidth={1.4} />
             <Text style={styles.ghostBtnText}>RESET</Text>
           </SoundButton>
           <Animated.View
-            pointerEvents={tight ? 'none' : 'auto'}
+            pointerEvents={isOrdered ? 'auto' : 'none'}
             style={{marginLeft: finishMgn, width: finishW, overflow: 'hidden', opacity: finishOp}}>
-            <SoundButton style={styles.finishBtn} onPress={handleFinish} sound="transition">
+            <SoundButton style={styles.finishBtn} onPress={handleFinish}>
               <Text style={styles.finishBtnText}>FINISH</Text>
             </SoundButton>
           </Animated.View>
@@ -527,10 +506,7 @@ export default function ProportionScreen({onBack, onComplete, principleIndex}: P
               StyleSheet.absoluteFill,
               {
                 backgroundColor: '#1A1814',
-                opacity: hintAnim.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [0, 0.52],
-                }),
+                opacity: hintAnim.interpolate({inputRange: [0, 1], outputRange: [0, 0.52]}),
               },
             ]}>
             <Pressable style={StyleSheet.absoluteFill} onPress={closeHint} />
@@ -543,14 +519,11 @@ export default function ProportionScreen({onBack, onComplete, principleIndex}: P
               {
                 transform: [{
                   translateY: hintAnim.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [420, 0],
+                    inputRange: [0, 1], outputRange: [420, 0],
                   }),
                 }],
                 opacity: hintAnim.interpolate({
-                  inputRange: [0, 0.25],
-                  outputRange: [0, 1],
-                  extrapolate: 'clamp',
+                  inputRange: [0, 0.25], outputRange: [0, 1], extrapolate: 'clamp',
                 }),
               },
             ]}>
@@ -566,23 +539,36 @@ export default function ProportionScreen({onBack, onComplete, principleIndex}: P
               </SoundButton>
             </View>
 
+            {/* Illustration: vertical size hierarchy, large → small top → bottom */}
             <View style={styles.hintIllustration}>
-              <View style={styles.hintShapeCircle} />
-              <View style={styles.hintShapeBar} />
-              <View style={styles.hintShapeSquare} />
-              <View style={styles.hintShapeTriangleWrap}>
-                <View style={styles.hintShapeTriangle} />
+              <View style={styles.hintColumn}>
+                {/* hero — large circle */}
+                <View style={styles.hintHero} />
+                {/* sec — medium square */}
+                <View style={styles.hintSec} />
+                {/* ter — triangle */}
+                <View style={styles.hintTerWrap}>
+                  <View style={styles.hintTer} />
+                </View>
+                {/* quat — bar */}
+                <View style={styles.hintQuat} />
+                {/* qui — tiny dot */}
+                <View style={styles.hintQui} />
               </View>
-              <View style={styles.hintShapeDot} />
+              <View style={styles.hintLabels}>
+                <Text style={styles.hintRankLabel}>Most important</Text>
+                <View style={styles.hintLabelSpacer} />
+                <Text style={styles.hintRankLabel}>Least important</Text>
+              </View>
             </View>
 
             <Text style={styles.hintBody}>
-              Arrange shapes so their relative sizes and spacing feel harmonious. Proportion governs how elements relate to one another in a composition.
+              Larger shapes carry more visual weight — the viewer looks at them first. Drag the biggest shape to the top and arrange each one below in descending size.
             </Text>
             <Text style={styles.hintBody2}>
-              The score climbs to{' '}
+              The score reaches{' '}
               <Text style={styles.hintHighlight}>100%</Text>
-              {' '}once the proportional relationships feel balanced.
+              {' '}when every shape is above all smaller shapes in the canvas.
             </Text>
 
             <SoundButton style={styles.hintGotItBtn} onPress={closeHint}>
@@ -687,44 +673,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#F0EAD8',
     overflow: 'hidden',
   },
-  tooTightFrame: {
-    position: 'absolute',
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: C.clay,
-    borderRadius: 16,
-    backgroundColor: 'rgba(201, 138, 110, 0.07)',
-    overflow: 'visible',
-  },
-  tooTightChip: {
-    position: 'absolute',
-    top: -14,
-    right: -10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingVertical: 5,
-    paddingHorizontal: 11,
-    borderRadius: 999,
-    backgroundColor: C.clay,
-    shadowColor: C.clay,
-    shadowOffset: {width: 0, height: 5},
-    shadowOpacity: 0.7,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  tooTightDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
-    backgroundColor: '#fff',
-  },
-  tooTightLabel: {
-    fontSize: 9,
-    letterSpacing: 1.5,
-    color: '#fff',
-    fontWeight: '500',
-  },
   draggable: {
     position: 'absolute',
   },
@@ -735,6 +683,39 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 12,
     elevation: 16,
+  },
+  noHierarchyOuter: {
+    position: 'absolute',
+    top: 16,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+  },
+  noHierarchyChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 5,
+    paddingHorizontal: 11,
+    borderRadius: 999,
+    backgroundColor: C.clay,
+    shadowColor: C.clay,
+    shadowOffset: {width: 0, height: 5},
+    shadowOpacity: 0.7,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  chipDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+    backgroundColor: '#fff',
+  },
+  chipLabel: {
+    fontSize: 9,
+    letterSpacing: 1.5,
+    color: '#fff',
+    fontWeight: '500',
   },
   bottomArea: {
     paddingHorizontal: 26,
@@ -842,41 +823,52 @@ const styles = StyleSheet.create({
   hintIllustration: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around',
     marginBottom: 22,
-    paddingVertical: 16,
-    paddingHorizontal: 8,
+    paddingVertical: 18,
+    paddingHorizontal: 20,
     backgroundColor: '#EFE8D8',
     borderRadius: 20,
     borderWidth: 1,
     borderColor: C.borderLight,
+    gap: 20,
   },
-  hintShapeCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+  hintColumn: {
+    alignItems: 'center',
+    gap: 10,
+  },
+  hintLabels: {
+    flex: 1,
+    justifyContent: 'space-between',
+    height: 160,
+  },
+  hintRankLabel: {
+    fontSize: 9,
+    letterSpacing: 1.5,
+    color: C.inkMuted,
+  },
+  hintLabelSpacer: {
+    flex: 1,
+  },
+  // Hint shapes — decreasing size top to bottom
+  hintHero: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     backgroundColor: C.tealLight,
   },
-  hintShapeBar: {
-    width: 50,
-    height: 14,
-    borderRadius: 7,
+  hintSec: {
+    width: 38,
+    height: 38,
+    borderRadius: 9,
     backgroundColor: C.sand,
   },
-  hintShapeSquare: {
-    width: 30,
-    height: 30,
-    borderRadius: 7,
-    backgroundColor: C.dustyBlue,
-    transform: [{rotate: '8deg'}],
-  },
-  hintShapeTriangleWrap: {
+  hintTerWrap: {
     width: 36,
     height: 32,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  hintShapeTriangle: {
+  hintTer: {
     width: 0,
     height: 0,
     borderLeftWidth: 18,
@@ -886,10 +878,16 @@ const styles = StyleSheet.create({
     borderRightColor: 'transparent',
     borderBottomColor: C.sage,
   },
-  hintShapeDot: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+  hintQuat: {
+    width: 46,
+    height: 11,
+    borderRadius: 5,
+    backgroundColor: C.dustyBlue,
+  },
+  hintQui: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
     backgroundColor: C.clay,
   },
   hintBody: {

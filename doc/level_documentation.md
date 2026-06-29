@@ -117,7 +117,7 @@ Contrast is the intentional difference between elements that makes them distingu
 | `wideBar` | Bar | 88 × 22 | Sand | Large |
 | `bigTri` | Triangle | 62 × 54 | Sage | Large |
 | `tinyCirc` | Circle | 22 × 22 | Clay | Small |
-| `tinySquare` | Rounded square | 20 × 20 | Dusty blue | Small |
+| `tinyTri` | Triangle | 22 × 20 | Dusty blue | Small |
 | `tinyBar` | Bar | 38 × 12 | Teal deep | Small |
 
 There are two distinct size tiers: three large shapes (62–88 px) and three small shapes (20–38 px). The size gap is deliberate — the contrast should be immediately legible once a large and small shape are placed side-by-side.
@@ -213,6 +213,60 @@ Scattered, the six shapes look random — the viewer has no way to know whether 
 
 ---
 
+## Chapter V — Proportion
+
+**File:** `aligner/src/screens/ProportionScreen.tsx`
+**Complete screen:** `aligner/src/screens/ProportionCompleteScreen.tsx`
+
+### Design principle
+Proportion describes the relationship between the sizes of design elements. It determines visual importance — larger elements naturally attract more attention than smaller ones. A proportionally considered layout creates a clear hierarchy so the viewer knows, without thinking, which element matters most, which is secondary, and so on down to the smallest detail.
+
+### Shapes
+| ID | Type | Size | Colour | Hierarchy rank |
+|---|---|---|---|---|
+| `hero` | Circle | 72 × 72 | Teal light (`C.tealLight`) | 1 — primary (most important) |
+| `sec` | Rounded square | 52 × 52 | Sand (`C.sand`) | 2 — secondary |
+| `ter` | Triangle | 50 × 44 | Sage (`C.sage`) | 3 — tertiary |
+| `quat` | Bar | 64 × 16 | Dusty blue (`C.dustyBlue`) | 4 — supporting |
+| `qui` | Circle | 22 × 22 | Clay (`C.clay`) | 5 — detail (least important) |
+
+The size gaps are intentional and large: 5 184 → 2 704 → 2 200 → 1 024 → 484 px² in bounding-box area. The visual importance of each shape is immediately legible even before the player interacts with the level.
+
+### Starting state
+All five shapes start in the **wrong** vertical order: the smallest shape (`qui`) is near the top, and the largest shape (`hero`) is near the bottom. Every pairwise ordering is inverted — the score starts at 0%. The player immediately sees that something is wrong.
+
+### Goal
+Drag shapes into a vertical hierarchy: largest at the top, smallest at the bottom. The player is free to place shapes anywhere on the canvas horizontally; only vertical position relative to each other matters.
+
+### Scoring — "HIERARCHY SCORE"
+```
+SHAPE_BY_RANK = ['hero', 'sec', 'ter', 'quat', 'qui']  (largest → smallest)
+TOTAL_PAIRS   = C(5, 2) = 10
+
+For each pair (rank i, rank j) where i < j:
+    yi = centreY of the LARGER shape (rank i)
+    yj = centreY of the SMALLER shape (rank j)
+    correct = yi < yj   (larger shape is HIGHER on canvas)
+
+score = round((correct count / 10) × 100)
+```
+
+Score is 0% when every shape is placed in reverse size order, and 100% when every larger shape sits above every smaller shape in the composition.
+
+### Unlock condition (FINISH button)
+```
+FINISH_CORRECT_PAIRS = 9 of 10 pairs in correct order
+```
+The FINISH button appears when at least 9 of the 10 pairwise orderings are correct. This threshold allows one adjacent pair (e.g., `sec` and `ter`) to be at roughly the same height without blocking completion — a design that is 90% correct is a well-proportioned layout.
+
+### Feedback indicator — "NO HIERARCHY"
+While fewer than 9 pairs are in correct order, a clay-coloured pill chip labelled **NO HIERARCHY** appears at the top centre of the canvas. It disappears the moment the arrangement reaches the FINISH threshold. Like the Contrast and Repetition indicators, this chip is global — it reflects the state of the whole composition.
+
+### What the player learns
+By physically dragging the largest shape to the top and the smallest to the bottom, the player experiences why size communicates importance. The canvas becomes a page: the hero circle reads as a headline, the rounded square as a subheading, the triangle as a section, the bar as body text, and the tiny dot as a footnote. The hierarchy is built not through colour or isolation, but through size alone.
+
+---
+
 ## Chapter VII — White Space
 
 **File:** `aligner/src/screens/WhiteSpaceScreen.tsx`
@@ -263,15 +317,15 @@ Because all shapes are equal, the player cannot solve the level by isolating one
 
 ## Level comparison
 
-| | Emphasis (I) | Balance & Alignment (II) | Contrast (III) | Repetition (IV) | White Space (VII) |
-|---|---|---|---|---|---|
-| Shape roles | 1 hero + 4 background | 5 shapes of varied size | 3 large + 3 small | 2 families of 3 identical | 5 equal shapes |
-| Starting state | All clustered centre | All on the right half | All scrambled centre | Two families interleaved | All clustered centre |
-| Goal | Isolate the hero | Split weight across centre axis | Pair each large with a small | Cluster each family together | Spread all shapes apart |
-| Score metric | Hero's avg distance from group | 1 − imbalance of left/right weight | Avg proximity of large to nearest small | Avg within-family distance vs ideal | Avg of all 10 pair distances |
-| Unlock condition | Hero > 120 px from every other shape | imbalance < 12% | Every large within 100 px of a small | Max within-family dist < 90 px | Every pair > 130 px apart |
-| Warning indicator | BLENDS IN (on hero) | HEAVY LEFT / HEAVY RIGHT | LOW CONTRAST (top centre) | NO PATTERN (top centre) | TOO TIGHT (on cluster) |
-| Core lesson | One element dominates through isolation | Weight must be distributed evenly | Difference reads only through proximity | Same element grouped = recognisable pattern | Every element needs breathing room |
+| | Emphasis (I) | Balance & Alignment (II) | Contrast (III) | Repetition (IV) | Proportion (V) | White Space (VII) |
+|---|---|---|---|---|---|---|
+| Shape roles | 1 hero + 4 background | 5 shapes of varied size | 3 large + 3 small | 2 families of 3 identical | 5 shapes at clearly different sizes | 5 equal shapes |
+| Starting state | All clustered centre | All on the right half | All scrambled centre | Two families interleaved | Size order completely reversed (smallest at top) | All clustered centre |
+| Goal | Isolate the hero | Split weight across centre axis | Pair each large with a small | Cluster each family together | Arrange all shapes largest-at-top to smallest-at-bottom | Spread all shapes apart |
+| Score metric | Hero's avg distance from group | 1 − imbalance of left/right weight | Avg proximity of large to nearest small | Avg within-family distance vs ideal | Fraction of pairwise size-orderings that are correct vertically | Avg of all 10 pair distances |
+| Unlock condition | Hero > 120 px from every other shape | imbalance < 12% | Every large within 100 px of a small | Max within-family dist < 90 px | ≥ 9 of 10 pairwise orderings correct | Every pair > 130 px apart |
+| Warning indicator | BLENDS IN (on hero) | HEAVY LEFT / HEAVY RIGHT | LOW CONTRAST (top centre) | NO PATTERN (top centre) | NO HIERARCHY (top centre) | TOO TIGHT (on cluster) |
+| Core lesson | One element dominates through isolation | Weight must be distributed evenly | Difference reads only through proximity | Same element grouped = recognisable pattern | Size communicates importance — bigger = higher in hierarchy | Every element needs breathing room |
 
 ### Conceptual arc
-These five levels form an evolving understanding of visual composition. **Emphasis** (I) teaches that isolation creates importance. **Balance & Alignment** (II) teaches that visual weight must be distributed evenly. **Contrast** (III) teaches that difference requires proximity to read. **Repetition** (IV) teaches that sameness, when intentional and grouped, becomes a system. **White Space** (VII) teaches that every element needs open space to breathe. Together they cover the fundamental tensions a designer navigates: what stands out, what feels stable, what differs, what repeats, and what breathes.
+These six levels form an evolving understanding of visual composition. **Emphasis** (I) teaches that isolation creates importance. **Balance & Alignment** (II) teaches that visual weight must be distributed evenly. **Contrast** (III) teaches that difference requires proximity to read. **Repetition** (IV) teaches that sameness, when intentional and grouped, becomes a system. **Proportion** (V) teaches that size alone can establish a visual hierarchy — the largest element is the most important. **White Space** (VII) teaches that every element needs open space to breathe. Together they cover the fundamental tensions a designer navigates: what stands out, what feels stable, what differs, what repeats, what dominates by size, and what breathes.
