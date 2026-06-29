@@ -156,6 +156,63 @@ By physically dragging small shapes next to large ones, the player experiences w
 
 ---
 
+## Chapter IV — Repetition
+
+**File:** `aligner/src/screens/RepetitionScreen.tsx`
+**Complete screen:** `aligner/src/screens/RepetitionCompleteScreen.tsx`
+
+### Design principle
+Repetition creates consistency by reusing the same visual element throughout a composition. Colours, shapes, sizes, spacing — when any of these repeat, users quickly recognise the pattern as intentional. That recognition builds familiarity, reinforces brand identity, and makes a design feel unified rather than accidental.
+
+### Shapes
+| ID | Type | Size | Colour | Family |
+|---|---|---|---|---|
+| `a1` | Circle | 44 × 44 | Teal light | A |
+| `a2` | Circle | 44 × 44 | Teal light | A |
+| `a3` | Circle | 44 × 44 | Teal light | A |
+| `b1` | Rounded square | 40 × 40 | Clay | B |
+| `b2` | Rounded square | 40 × 40 | Clay | B |
+| `b3` | Rounded square | 40 × 40 | Clay | B |
+
+All shapes within a family are visually identical — same type, same colour, same size. This mirrors the design-world reality where repeated elements (buttons, headings, icons) are defined by a shared style, not unique appearances.
+
+### Starting state
+All six shapes are scattered across the canvas with the two families interleaved. The canvas looks random and has no visible pattern — exactly the starting state for any undesigned layout.
+
+### Goal
+Cluster each family together. When the teal circles form a tight group and the clay squares form a separate tight group, the repetition becomes immediately legible: the viewer sees "these three are the same element repeating."
+
+### Scoring — "PATTERN SCORE"
+```
+IDEAL_AVG_DIST = 50 px   (shapes touching/very close)
+SCORE_FALLOFF  = 150 px  (distance from ideal at which score → 0)
+
+For each family G:
+    avgDist    = average centre-to-centre distance across all pairings within G
+    groupScore = max(0, 1 − |avgDist − IDEAL_AVG_DIST| / SCORE_FALLOFF)
+
+score = round(avg(groupScoreA, groupScoreB) × 100)
+```
+
+The score peaks when same-family shapes are just touching (~44 px centre-to-centre for 44 px circles) and decreases both when they are too far apart (scattered) and when they are perfectly overlapping (stacked).
+
+### Unlock condition (FINISH button)
+```
+CLUSTER_THRESHOLD = 90 px
+
+isGrouped = maxPairwiseDist(familyA) < CLUSTER_THRESHOLD
+         && maxPairwiseDist(familyB) < CLUSTER_THRESHOLD
+```
+FINISH appears when every shape is within 90 px of every other shape in its family — a visibly tight cluster for both families.
+
+### Feedback indicator — "NO PATTERN"
+While `!isGrouped`, a clay pill chip labelled **NO PATTERN** appears at the top centre of the canvas. It disappears the moment both families are clustered. The indicator is global (not attached to individual shapes) because the problem is the composition as a whole, not any single element.
+
+### What the player learns
+Scattered, the six shapes look random — the viewer has no way to know whether their similarities are intentional. Clustered, the repeated element snaps into focus: three teal circles, three clay squares. The player experiences why designers use the same button style throughout an interface: repetition is the mechanism that turns individual elements into a recognisable system.
+
+---
+
 ## Chapter VII — White Space
 
 **File:** `aligner/src/screens/WhiteSpaceScreen.tsx`
@@ -206,15 +263,15 @@ Because all shapes are equal, the player cannot solve the level by isolating one
 
 ## Level comparison
 
-| | Emphasis (I) | Balance & Alignment (II) | Contrast (III) | White Space (VII) |
-|---|---|---|---|---|
-| Shape roles | 1 hero + 4 background | 5 shapes of varied size | 3 large + 3 small | 5 equal shapes |
-| Starting state | All clustered centre | All on the right half | All scrambled centre | All clustered centre |
-| Goal | Isolate the hero | Split weight across centre axis | Pair each large with a small | Spread all shapes apart |
-| Score metric | Hero's avg distance from group | 1 − imbalance of left/right weight | Avg proximity of large to nearest small | Avg of all 10 pair distances |
-| Unlock condition | Hero > 120 px from every other shape | imbalance < 12% | Every large within 100 px of a small | Every pair > 130 px apart |
-| Warning indicator | BLENDS IN (on hero) | HEAVY LEFT / HEAVY RIGHT | LOW CONTRAST (top centre) | TOO TIGHT (on cluster) |
-| Core lesson | One element dominates through isolation | Weight must be distributed evenly | Difference reads only through proximity | Every element needs breathing room |
+| | Emphasis (I) | Balance & Alignment (II) | Contrast (III) | Repetition (IV) | White Space (VII) |
+|---|---|---|---|---|---|
+| Shape roles | 1 hero + 4 background | 5 shapes of varied size | 3 large + 3 small | 2 families of 3 identical | 5 equal shapes |
+| Starting state | All clustered centre | All on the right half | All scrambled centre | Two families interleaved | All clustered centre |
+| Goal | Isolate the hero | Split weight across centre axis | Pair each large with a small | Cluster each family together | Spread all shapes apart |
+| Score metric | Hero's avg distance from group | 1 − imbalance of left/right weight | Avg proximity of large to nearest small | Avg within-family distance vs ideal | Avg of all 10 pair distances |
+| Unlock condition | Hero > 120 px from every other shape | imbalance < 12% | Every large within 100 px of a small | Max within-family dist < 90 px | Every pair > 130 px apart |
+| Warning indicator | BLENDS IN (on hero) | HEAVY LEFT / HEAVY RIGHT | LOW CONTRAST (top centre) | NO PATTERN (top centre) | TOO TIGHT (on cluster) |
+| Core lesson | One element dominates through isolation | Weight must be distributed evenly | Difference reads only through proximity | Same element grouped = recognisable pattern | Every element needs breathing room |
 
 ### Conceptual arc
-These four levels form an evolving understanding of visual composition. **Emphasis** (I) teaches that isolation = importance. **Balance & Alignment** (II) teaches that mass must be distributed so neither side dominates. **Contrast** (III) teaches that difference requires proximity — you can't contrast two things that are far apart. **White Space** (VII) teaches that density itself is the enemy — every element needs open space to breathe. A player who has completed all four understands that composition is about deliberate control of space, weight, difference, and attention simultaneously.
+These five levels form an evolving understanding of visual composition. **Emphasis** (I) teaches that isolation creates importance. **Balance & Alignment** (II) teaches that visual weight must be distributed evenly. **Contrast** (III) teaches that difference requires proximity to read. **Repetition** (IV) teaches that sameness, when intentional and grouped, becomes a system. **White Space** (VII) teaches that every element needs open space to breathe. Together they cover the fundamental tensions a designer navigates: what stands out, what feels stable, what differs, what repeats, and what breathes.

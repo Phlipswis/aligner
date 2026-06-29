@@ -30,20 +30,33 @@ type ShapeConfig = {
   startPct: {x: number; y: number};
 };
 
+// Two families of identical shapes, scrambled together.
+// The player clusters each family — when the same element repeats
+// in a group, the viewer immediately recognises the pattern as intentional.
 const SHAPES: ShapeConfig[] = [
-  {id: 'circle', type: 'circle',       color: C.tealLight, size: {w: 60, h: 60}, startPct: {x: 0.35, y: 0.32}},
-  {id: 'triangle', type: 'triangle',   color: C.sage,      size: {w: 64, h: 56}, startPct: {x: 0.48, y: 0.27}},
-  {id: 'square', type: 'roundedSquare',color: C.dustyBlue, size: {w: 54, h: 54}, startPct: {x: 0.40, y: 0.43}},
-  {id: 'bar', type: 'bar',             color: C.sand,      size: {w: 96, h: 24}, startPct: {x: 0.26, y: 0.45}},
-  {id: 'dot', type: 'circle',          color: C.clay,      size: {w: 50, h: 50}, startPct: {x: 0.44, y: 0.37}},
+  // Family A — teal circles
+  {id: 'a1', type: 'circle',        color: C.tealLight, size: {w: 44, h: 44}, startPct: {x: 0.18, y: 0.28}},
+  {id: 'a2', type: 'circle',        color: C.tealLight, size: {w: 44, h: 44}, startPct: {x: 0.55, y: 0.20}},
+  {id: 'a3', type: 'circle',        color: C.tealLight, size: {w: 44, h: 44}, startPct: {x: 0.40, y: 0.60}},
+  // Family B — clay rounded squares
+  {id: 'b1', type: 'roundedSquare', color: C.clay,      size: {w: 40, h: 40}, startPct: {x: 0.32, y: 0.44}},
+  {id: 'b2', type: 'roundedSquare', color: C.clay,      size: {w: 40, h: 40}, startPct: {x: 0.62, y: 0.42}},
+  {id: 'b3', type: 'roundedSquare', color: C.clay,      size: {w: 40, h: 40}, startPct: {x: 0.22, y: 0.64}},
 ];
 
-const TIGHT_THRESHOLD = 130;
+const GROUP_A = ['a1', 'a2', 'a3'];
+const GROUP_B = ['b1', 'b2', 'b3'];
+
+// Score peaks when same-family shapes touch (~44 px centre-to-centre for circles).
+const IDEAL_AVG_DIST   = 50;
+const SCORE_FALLOFF    = 150; // distance beyond IDEAL at which score → 0
+// All pairwise distances within a family must be below this to unlock FINISH.
+const CLUSTER_THRESHOLD = 90;
+
 const FINISH_BTN_TARGET = 108;
-const TIGHT_PADDING = 16;
-const WALL_T = 80;
-const FLING_SCALE = 0.4;
-const MAX_SPEED = 30;
+const WALL_T             = 80;
+const FLING_SCALE        = 0.4;
+const MAX_SPEED          = 30;
 
 const BODY_OPTS: Matter.IChamferableBodyDefinition = {
   restitution: 0.85,
@@ -58,60 +71,51 @@ const WALL_OPTS: Matter.IChamferableBodyDefinition = {
   label: 'wall',
 };
 
-function computeScore(pos: Record<string, {x: number; y: number}>): number {
+type RepetitionInfo = {score: number; isGrouped: boolean};
+
+function groupMetrics(
+  ids: string[],
+  pos: Record<string, {x: number; y: number}>,
+): {avgDist: number; maxDist: number} {
   let total = 0;
+  let maxDist = 0;
   let count = 0;
-  for (let i = 0; i < SHAPES.length; i++) {
-    for (let j = i + 1; j < SHAPES.length; j++) {
-      const pi = pos[SHAPES[i].id];
-      const pj = pos[SHAPES[j].id];
+  for (let i = 0; i < ids.length; i++) {
+    for (let j = i + 1; j < ids.length; j++) {
+      const si = SHAPES.find(s => s.id === ids[i])!;
+      const sj = SHAPES.find(s => s.id === ids[j])!;
+      const pi = pos[ids[i]];
+      const pj = pos[ids[j]];
       if (!pi || !pj) continue;
-      const dx = (pi.x + SHAPES[i].size.w / 2) - (pj.x + SHAPES[j].size.w / 2);
-      const dy = (pi.y + SHAPES[i].size.h / 2) - (pj.y + SHAPES[j].size.h / 2);
-      total += Math.min(1, Math.sqrt(dx * dx + dy * dy) / TIGHT_THRESHOLD);
+      const dx = (pi.x + si.size.w / 2) - (pj.x + sj.size.w / 2);
+      const dy = (pi.y + si.size.h / 2) - (pj.y + sj.size.h / 2);
+      const d = Math.sqrt(dx * dx + dy * dy);
+      total += d;
+      if (d > maxDist) maxDist = d;
       count++;
     }
   }
-  return count > 0 ? Math.round((total / count) * 100) : 0;
+  return count > 0 ? {avgDist: total / count, maxDist} : {avgDist: 0, maxDist: 0};
 }
 
-type TightBox = {left: number; top: number; right: number; bottom: number};
+function getRepetitionInfo(pos: Record<string, {x: number; y: number}>): RepetitionInfo {
+  const mA = groupMetrics(GROUP_A, pos);
+  const mB = groupMetrics(GROUP_B, pos);
 
-function getTightInfo(pos: Record<string, {x: number; y: number}>): {
-  isTight: boolean;
-  box: TightBox | null;
-} {
-  const ids = new Set<string>();
-  for (let i = 0; i < SHAPES.length; i++) {
-    for (let j = i + 1; j < SHAPES.length; j++) {
-      const pi = pos[SHAPES[i].id];
-      const pj = pos[SHAPES[j].id];
-      if (!pi || !pj) continue;
-      const dx = (pi.x + SHAPES[i].size.w / 2) - (pj.x + SHAPES[j].size.w / 2);
-      const dy = (pi.y + SHAPES[i].size.h / 2) - (pj.y + SHAPES[j].size.h / 2);
-      if (Math.sqrt(dx * dx + dy * dy) < TIGHT_THRESHOLD) {
-        ids.add(SHAPES[i].id);
-        ids.add(SHAPES[j].id);
-      }
-    }
-  }
-  if (ids.size === 0) return {isTight: false, box: null};
-  let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
-  SHAPES.forEach(s => {
-    if (!ids.has(s.id)) return;
-    const p = pos[s.id];
-    if (!p) return;
-    l = Math.min(l, p.x);
-    t = Math.min(t, p.y);
-    r = Math.max(r, p.x + s.size.w);
-    b = Math.max(b, p.y + s.size.h);
-  });
-  return {isTight: true, box: {left: l, top: t, right: r, bottom: b}};
+  const scoreA = Math.max(0, 1 - Math.abs(mA.avgDist - IDEAL_AVG_DIST) / SCORE_FALLOFF);
+  const scoreB = Math.max(0, 1 - Math.abs(mB.avgDist - IDEAL_AVG_DIST) / SCORE_FALLOFF);
+  const score = Math.round(((scoreA + scoreB) / 2) * 100);
+
+  const isGrouped =
+    mA.maxDist < CLUSTER_THRESHOLD &&
+    mB.maxDist < CLUSTER_THRESHOLD;
+
+  return {score, isGrouped};
 }
 
 function makeBody(s: ShapeConfig, cx: number, cy: number): Matter.Body {
-  let body: Matter.Body;
   const {w, h} = s.size;
+  let body: Matter.Body;
   if (s.type === 'circle') {
     body = Matter.Bodies.circle(cx, cy, w / 2, BODY_OPTS);
   } else if (s.type === 'triangle') {
@@ -123,30 +127,72 @@ function makeBody(s: ShapeConfig, cx: number, cy: number): Matter.Body {
   return body;
 }
 
-function ShapeView({type, color, size}: {type: ShapeType; color: string; size: {w: number; h: number}}) {
+function ShapeView({
+  type,
+  color,
+  size,
+}: {
+  type: ShapeType;
+  color: string;
+  size: {w: number; h: number};
+}) {
   if (type === 'circle') {
-    return <View style={{width: size.w, height: size.h, borderRadius: size.w / 2, backgroundColor: color}} />;
+    return (
+      <View
+        style={{
+          width: size.w,
+          height: size.h,
+          borderRadius: size.w / 2,
+          backgroundColor: color,
+        }}
+      />
+    );
   }
   if (type === 'triangle') {
     return (
-      <View style={{
-        width: 0, height: 0,
-        borderLeftWidth: size.w / 2, borderRightWidth: size.w / 2, borderBottomWidth: size.h,
-        borderLeftColor: 'transparent', borderRightColor: 'transparent', borderBottomColor: color,
-      }} />
+      <View
+        style={{
+          width: 0,
+          height: 0,
+          borderLeftWidth: size.w / 2,
+          borderRightWidth: size.w / 2,
+          borderBottomWidth: size.h,
+          borderLeftColor: 'transparent',
+          borderRightColor: 'transparent',
+          borderBottomColor: color,
+        }}
+      />
     );
   }
   if (type === 'roundedSquare') {
-    return <View style={{width: size.w, height: size.h, borderRadius: 12, backgroundColor: color, transform: [{rotate: '8deg'}]}} />;
+    return (
+      <View
+        style={{
+          width: size.w,
+          height: size.h,
+          borderRadius: 10,
+          backgroundColor: color,
+        }}
+      />
+    );
   }
-  return <View style={{width: size.w, height: size.h, borderRadius: size.h / 2, backgroundColor: color}} />;
+  return (
+    <View
+      style={{
+        width: size.w,
+        height: size.h,
+        borderRadius: size.h / 2,
+        backgroundColor: color,
+      }}
+    />
+  );
 }
 
-export default function RepetitionScreen({onBack, onComplete, principleIndex}: Props) {
+export default function RepetitionScreen({onBack, onComplete}: Props) {
   const insets = useSafeAreaInsets();
   const [canvasLayout, setCanvasLayout] = useState({width: 0, height: 0});
   const [score, setScore] = useState(0);
-  const [tight, setTight] = useState(true);
+  const [isGrouped, setIsGrouped] = useState(false);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(false);
   const hintAnim = useRef(new Animated.Value(0)).current;
@@ -158,14 +204,6 @@ export default function RepetitionScreen({onBack, onComplete, principleIndex}: P
     }
   });
 
-  const tf = useRef({
-    left:    new Animated.Value(0),
-    top:     new Animated.Value(0),
-    width:   new Animated.Value(0),
-    height:  new Animated.Value(0),
-    opacity: new Animated.Value(0),
-  });
-
   const finishW   = useRef(new Animated.Value(0)).current;
   const finishOp  = useRef(new Animated.Value(0)).current;
   const finishMgn = finishW.interpolate({
@@ -174,23 +212,17 @@ export default function RepetitionScreen({onBack, onComplete, principleIndex}: P
     extrapolate: 'clamp',
   });
 
-  const engineRef       = useRef<Matter.Engine | null>(null);
-  const bodiesRef       = useRef<Record<string, Matter.Body>>({});
-  const rafIdRef        = useRef(0);
-  const canvasSzRef     = useRef({width: 0, height: 0});
-  const canvasViewRef   = useRef<View>(null);
-  const canvasOriginRef = useRef({x: 0, y: 0});
-  const lastTightRef    = useRef(true);
-  const lastScoreTRef   = useRef(0);
+  const engineRef        = useRef<Matter.Engine | null>(null);
+  const bodiesRef        = useRef<Record<string, Matter.Body>>({});
+  const rafIdRef         = useRef(0);
+  const canvasSzRef      = useRef({width: 0, height: 0});
+  const canvasViewRef    = useRef<View>(null);
+  const canvasOriginRef  = useRef({x: 0, y: 0});
+  const lastGroupedRef   = useRef(false);
+  const lastScoreTRef    = useRef(0);
   const dragRef = useRef<{
-    id: string;
-    offX: number;
-    offY: number;
-    bx: number;
-    by: number;
-    vx: number;
-    vy: number;
-    t: number;
+    id: string; offX: number; offY: number;
+    bx: number; by: number; vx: number; vy: number; t: number;
   } | null>(null);
 
   const canvasPR = useRef(
@@ -215,8 +247,7 @@ export default function RepetitionScreen({onBack, onComplete, principleIndex}: P
               offY: ty - body.position.y,
               bx: body.position.x,
               by: body.position.y,
-              vx: 0,
-              vy: 0,
+              vx: 0, vy: 0,
               t: Date.now(),
             };
             setDraggingId(s.id);
@@ -238,13 +269,8 @@ export default function RepetitionScreen({onBack, onComplete, principleIndex}: P
         const cy = Math.max(hH, Math.min(ty - d.offY, height - hH));
         const now = Date.now();
         const dt = now - d.t;
-        if (dt > 0) {
-          d.vx = (cx - d.bx) / dt;
-          d.vy = (cy - d.by) / dt;
-        }
-        d.bx = cx;
-        d.by = cy;
-        d.t = now;
+        if (dt > 0) { d.vx = (cx - d.bx) / dt; d.vy = (cy - d.by) / dt; }
+        d.bx = cx; d.by = cy; d.t = now;
         const body = bodiesRef.current[d.id];
         if (body) {
           Matter.Body.setPosition(body, {x: cx, y: cy});
@@ -294,10 +320,10 @@ export default function RepetitionScreen({onBack, onComplete, principleIndex}: P
     canvasSzRef.current = {width, height};
 
     const walls = [
-      Matter.Bodies.rectangle(width / 2,          -WALL_T / 2,          width + WALL_T * 2, WALL_T,          WALL_OPTS),
-      Matter.Bodies.rectangle(width / 2,           height + WALL_T / 2, width + WALL_T * 2, WALL_T,          WALL_OPTS),
-      Matter.Bodies.rectangle(-WALL_T / 2,         height / 2,           WALL_T,            height + WALL_T * 2, WALL_OPTS),
-      Matter.Bodies.rectangle(width + WALL_T / 2,  height / 2,           WALL_T,            height + WALL_T * 2, WALL_OPTS),
+      Matter.Bodies.rectangle(width / 2,           -WALL_T / 2,          width + WALL_T * 2, WALL_T,              WALL_OPTS),
+      Matter.Bodies.rectangle(width / 2,            height + WALL_T / 2, width + WALL_T * 2, WALL_T,              WALL_OPTS),
+      Matter.Bodies.rectangle(-WALL_T / 2,          height / 2,           WALL_T,            height + WALL_T * 2, WALL_OPTS),
+      Matter.Bodies.rectangle(width + WALL_T / 2,   height / 2,           WALL_T,            height + WALL_T * 2, WALL_OPTS),
     ];
 
     const bodies: Record<string, Matter.Body> = {};
@@ -312,9 +338,8 @@ export default function RepetitionScreen({onBack, onComplete, principleIndex}: P
     Matter.Composite.add(engine.world, [...walls, ...Object.values(bodies)]);
 
     const anims = shapeAnims.current;
-    const frame = tf.current;
+    const STEP  = 1000 / 60;
 
-    const STEP = 1000 / 60;
     const loop = (ts: number) => {
       Matter.Engine.update(engine, STEP);
 
@@ -328,34 +353,23 @@ export default function RepetitionScreen({onBack, onComplete, principleIndex}: P
         pos[s.id] = {x: px, y: py};
       });
 
-      const info = getTightInfo(pos);
-      if (info.isTight && info.box) {
-        const bx = info.box;
-        frame.left.setValue(bx.left   - TIGHT_PADDING);
-        frame.top.setValue(bx.top     - TIGHT_PADDING);
-        frame.width.setValue(bx.right  - bx.left + TIGHT_PADDING * 2);
-        frame.height.setValue(bx.bottom - bx.top  + TIGHT_PADDING * 2);
-        frame.opacity.setValue(1);
-      } else {
-        frame.opacity.setValue(0);
-      }
-
       if (ts - lastScoreTRef.current > 100) {
         lastScoreTRef.current = ts;
-        setScore(computeScore(pos));
+        const info = getRepetitionInfo(pos);
+        setScore(info.score);
 
-        if (info.isTight !== lastTightRef.current) {
-          lastTightRef.current = info.isTight;
-          setTight(info.isTight);
+        if (info.isGrouped !== lastGroupedRef.current) {
+          lastGroupedRef.current = info.isGrouped;
+          setIsGrouped(info.isGrouped);
           Animated.parallel([
             Animated.timing(finishW, {
-              toValue:  info.isTight ? 0 : FINISH_BTN_TARGET,
-              duration: info.isTight ? 150 : 220,
+              toValue:  info.isGrouped ? FINISH_BTN_TARGET : 0,
+              duration: info.isGrouped ? 220 : 150,
               useNativeDriver: false,
             }),
             Animated.timing(finishOp, {
-              toValue:  info.isTight ? 0 : 1,
-              duration: info.isTight ? 150 : 220,
+              toValue:  info.isGrouped ? 1 : 0,
+              duration: info.isGrouped ? 220 : 150,
               useNativeDriver: false,
             }),
           ]).start();
@@ -405,29 +419,17 @@ export default function RepetitionScreen({onBack, onComplete, principleIndex}: P
     });
   }, []);
 
-  const handleFinish = useCallback(() => {
-    onComplete(score);
-  }, [score, onComplete]);
+  const handleFinish = useCallback(() => { onComplete(score); }, [score, onComplete]);
 
   const openHint = useCallback(() => {
     setShowHint(true);
-    Animated.spring(hintAnim, {
-      toValue: 1,
-      useNativeDriver: true,
-      tension: 60,
-      friction: 12,
-    }).start();
+    Animated.spring(hintAnim, {toValue: 1, useNativeDriver: true, tension: 60, friction: 12}).start();
   }, [hintAnim]);
 
   const closeHint = useCallback(() => {
-    Animated.timing(hintAnim, {
-      toValue: 0,
-      duration: 220,
-      useNativeDriver: true,
-    }).start(() => setShowHint(false));
+    Animated.timing(hintAnim, {toValue: 0, duration: 220, useNativeDriver: true})
+      .start(() => setShowHint(false));
   }, [hintAnim]);
-
-  const frame = tf.current;
 
   const renderOrder = [
     ...SHAPES.filter(s => s.id !== draggingId),
@@ -445,13 +447,13 @@ export default function RepetitionScreen({onBack, onComplete, principleIndex}: P
           <Text style={styles.chapterTitle}>REPETITION</Text>
         </View>
         <SoundButton style={styles.iconBtn} onPress={openHint}>
-          <Text style={[styles.hintText, {fontFamily: F.serif}]}>?</Text>
+          <Text style={[styles.hintQuestionMark, {fontFamily: F.serif}]}>?</Text>
         </SoundButton>
       </View>
 
       <View style={styles.scoreMeter}>
         <View style={styles.scoreRow}>
-          <Text style={styles.scoreLabel}>SIMILARITY TO SOLUTION</Text>
+          <Text style={styles.scoreLabel}>PATTERN SCORE</Text>
           <Text style={styles.scoreValue}>
             {score}<Text style={styles.scorePct}>%</Text>
           </Text>
@@ -466,6 +468,7 @@ export default function RepetitionScreen({onBack, onComplete, principleIndex}: P
         style={styles.canvas}
         onLayout={handleCanvasLayout}
         {...canvasPR.panHandlers}>
+
         {canvasLayout.width > 0 && renderOrder.map(s => {
           const anim = shapeAnims.current[s.id];
           if (!anim) return null;
@@ -482,37 +485,30 @@ export default function RepetitionScreen({onBack, onComplete, principleIndex}: P
           );
         })}
 
+        {/* NO PATTERN chip — disappears once both families are clustered */}
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-          <Animated.View
-            style={[
-              styles.tooTightFrame,
-              {
-                left:    frame.left,
-                top:     frame.top,
-                width:   frame.width,
-                height:  frame.height,
-                opacity: frame.opacity,
-              },
-            ]}>
-            <View style={styles.tooTightChip}>
-              <View style={styles.tooTightDot} />
-              <Text style={styles.tooTightLabel}>TOO TIGHT</Text>
+          {!isGrouped && (
+            <View style={styles.noPatternOuter}>
+              <View style={styles.noPatternChip}>
+                <View style={styles.chipDot} />
+                <Text style={styles.chipLabel}>NO PATTERN</Text>
+              </View>
             </View>
-          </Animated.View>
+          )}
         </View>
       </View>
 
       <View style={[styles.bottomArea, {paddingBottom: insets.bottom + 16}]}>
-        <Text style={styles.hint}>Repeat elements to create unity and rhythm.</Text>
+        <Text style={styles.hint}>Group each type of shape together.</Text>
         <View style={styles.btnRow}>
           <SoundButton style={styles.ghostBtn} onPress={handleReset}>
             <RotateCcw size={14} color={C.ink80} strokeWidth={1.4} />
             <Text style={styles.ghostBtnText}>RESET</Text>
           </SoundButton>
           <Animated.View
-            pointerEvents={tight ? 'none' : 'auto'}
+            pointerEvents={isGrouped ? 'auto' : 'none'}
             style={{marginLeft: finishMgn, width: finishW, overflow: 'hidden', opacity: finishOp}}>
-            <SoundButton style={styles.finishBtn} onPress={handleFinish} sound="transition">
+            <SoundButton style={styles.finishBtn} onPress={handleFinish}>
               <Text style={styles.finishBtnText}>FINISH</Text>
             </SoundButton>
           </Animated.View>
@@ -527,10 +523,7 @@ export default function RepetitionScreen({onBack, onComplete, principleIndex}: P
               StyleSheet.absoluteFill,
               {
                 backgroundColor: '#1A1814',
-                opacity: hintAnim.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [0, 0.52],
-                }),
+                opacity: hintAnim.interpolate({inputRange: [0, 1], outputRange: [0, 0.52]}),
               },
             ]}>
             <Pressable style={StyleSheet.absoluteFill} onPress={closeHint} />
@@ -543,14 +536,11 @@ export default function RepetitionScreen({onBack, onComplete, principleIndex}: P
               {
                 transform: [{
                   translateY: hintAnim.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [420, 0],
+                    inputRange: [0, 1], outputRange: [420, 0],
                   }),
                 }],
                 opacity: hintAnim.interpolate({
-                  inputRange: [0, 0.25],
-                  outputRange: [0, 1],
-                  extrapolate: 'clamp',
+                  inputRange: [0, 0.25], outputRange: [0, 1], extrapolate: 'clamp',
                 }),
               },
             ]}>
@@ -566,23 +556,52 @@ export default function RepetitionScreen({onBack, onComplete, principleIndex}: P
               </SoundButton>
             </View>
 
+            {/* Illustration: scattered (left) → grouped (right) */}
             <View style={styles.hintIllustration}>
-              <View style={styles.hintShapeCircle} />
-              <View style={styles.hintShapeBar} />
-              <View style={styles.hintShapeSquare} />
-              <View style={styles.hintShapeTriangleWrap}>
-                <View style={styles.hintShapeTriangle} />
+              {/* Before: shapes scattered */}
+              <View style={styles.hintHalf}>
+                <Text style={styles.hintHalfLabel}>SCATTERED</Text>
+                <View style={styles.hintScatterCanvas}>
+                  <View style={[styles.hintCircle, {position: 'absolute', left: 4,  top: 8}]}  />
+                  <View style={[styles.hintSquare, {position: 'absolute', left: 36, top: 4}]}  />
+                  <View style={[styles.hintCircle, {position: 'absolute', left: 18, top: 36}]} />
+                  <View style={[styles.hintSquare, {position: 'absolute', left: 50, top: 30}]} />
+                  <View style={[styles.hintCircle, {position: 'absolute', left: 44, top: 60}]} />
+                  <View style={[styles.hintSquare, {position: 'absolute', left: 8,  top: 58}]} />
+                </View>
               </View>
-              <View style={styles.hintShapeDot} />
+
+              <View style={styles.hintArrowCol}>
+                <Text style={styles.hintArrow}>→</Text>
+              </View>
+
+              {/* After: shapes grouped by family */}
+              <View style={styles.hintHalf}>
+                <Text style={styles.hintHalfLabel}>GROUPED</Text>
+                <View style={styles.hintGroupCanvas}>
+                  {/* Circle cluster */}
+                  <View style={styles.hintCircleCluster}>
+                    <View style={styles.hintCircle} />
+                    <View style={styles.hintCircle} />
+                    <View style={styles.hintCircle} />
+                  </View>
+                  {/* Square cluster */}
+                  <View style={styles.hintSquareCluster}>
+                    <View style={styles.hintSquare} />
+                    <View style={styles.hintSquare} />
+                    <View style={styles.hintSquare} />
+                  </View>
+                </View>
+              </View>
             </View>
 
             <Text style={styles.hintBody}>
-              Position shapes to create a sense of pattern and visual rhythm. Consistent spacing and grouping unify the composition.
+              Drag the teal circles together and the clay squares together. When the same element repeats in a cluster, the viewer recognises it as intentional — that recognition is what repetition creates.
             </Text>
             <Text style={styles.hintBody2}>
-              The score climbs to{' '}
+              The score reaches{' '}
               <Text style={styles.hintHighlight}>100%</Text>
-              {' '}once the repeated pattern reaches full consistency.
+              {' '}when both families are tightly grouped.
             </Text>
 
             <SoundButton style={styles.hintGotItBtn} onPress={closeHint}>
@@ -644,7 +663,7 @@ const styles = StyleSheet.create({
     color: C.ink,
     marginTop: 3,
   },
-  hintText: {
+  hintQuestionMark: {
     fontSize: 16,
     color: C.ink,
   },
@@ -687,44 +706,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#F0EAD8',
     overflow: 'hidden',
   },
-  tooTightFrame: {
-    position: 'absolute',
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: C.clay,
-    borderRadius: 16,
-    backgroundColor: 'rgba(201, 138, 110, 0.07)',
-    overflow: 'visible',
-  },
-  tooTightChip: {
-    position: 'absolute',
-    top: -14,
-    right: -10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingVertical: 5,
-    paddingHorizontal: 11,
-    borderRadius: 999,
-    backgroundColor: C.clay,
-    shadowColor: C.clay,
-    shadowOffset: {width: 0, height: 5},
-    shadowOpacity: 0.7,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  tooTightDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
-    backgroundColor: '#fff',
-  },
-  tooTightLabel: {
-    fontSize: 9,
-    letterSpacing: 1.5,
-    color: '#fff',
-    fontWeight: '500',
-  },
   draggable: {
     position: 'absolute',
   },
@@ -735,6 +716,39 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 12,
     elevation: 16,
+  },
+  noPatternOuter: {
+    position: 'absolute',
+    top: 16,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+  },
+  noPatternChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 5,
+    paddingHorizontal: 11,
+    borderRadius: 999,
+    backgroundColor: C.clay,
+    shadowColor: C.clay,
+    shadowOffset: {width: 0, height: 5},
+    shadowOpacity: 0.7,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  chipDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+    backgroundColor: '#fff',
+  },
+  chipLabel: {
+    fontSize: 9,
+    letterSpacing: 1.5,
+    color: '#fff',
+    fontWeight: '500',
   },
   bottomArea: {
     paddingHorizontal: 26,
@@ -842,55 +856,65 @@ const styles = StyleSheet.create({
   hintIllustration: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around',
     marginBottom: 22,
     paddingVertical: 16,
-    paddingHorizontal: 8,
+    paddingHorizontal: 12,
     backgroundColor: '#EFE8D8',
     borderRadius: 20,
     borderWidth: 1,
     borderColor: C.borderLight,
+    gap: 8,
   },
-  hintShapeCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+  hintHalf: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 8,
+  },
+  hintHalfLabel: {
+    fontSize: 8,
+    letterSpacing: 2,
+    color: C.inkMuted,
+  },
+  hintScatterCanvas: {
+    width: 78,
+    height: 88,
+    position: 'relative',
+  },
+  hintGroupCanvas: {
+    width: 78,
+    height: 88,
+    justifyContent: 'space-around',
+    alignItems: 'center',
+  },
+  hintCircleCluster: {
+    flexDirection: 'row',
+    gap: 4,
+    alignItems: 'center',
+  },
+  hintSquareCluster: {
+    flexDirection: 'row',
+    gap: 4,
+    alignItems: 'center',
+  },
+  hintCircle: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
     backgroundColor: C.tealLight,
   },
-  hintShapeBar: {
-    width: 50,
-    height: 14,
-    borderRadius: 7,
-    backgroundColor: C.sand,
-  },
-  hintShapeSquare: {
-    width: 30,
-    height: 30,
-    borderRadius: 7,
-    backgroundColor: C.dustyBlue,
-    transform: [{rotate: '8deg'}],
-  },
-  hintShapeTriangleWrap: {
-    width: 36,
-    height: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  hintShapeTriangle: {
-    width: 0,
-    height: 0,
-    borderLeftWidth: 18,
-    borderRightWidth: 18,
-    borderBottomWidth: 32,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderBottomColor: C.sage,
-  },
-  hintShapeDot: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+  hintSquare: {
+    width: 18,
+    height: 18,
+    borderRadius: 5,
     backgroundColor: C.clay,
+  },
+  hintArrowCol: {
+    width: 24,
+    alignItems: 'center',
+  },
+  hintArrow: {
+    fontSize: 18,
+    color: C.inkMuted,
   },
   hintBody: {
     fontSize: 14,
