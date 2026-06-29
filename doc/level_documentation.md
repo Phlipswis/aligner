@@ -267,6 +267,73 @@ By physically dragging the largest shape to the top and the smallest to the bott
 
 ---
 
+## Chapter VI — Movement
+
+**File:** `aligner/src/screens/MovementScreen.tsx`
+**Complete screen:** `aligner/src/screens/MovementCompleteScreen.tsx`
+
+### Design principle
+Movement controls how the viewer's eyes travel across a design. Good movement creates a natural reading flow. In Western cultures, audiences unconsciously follow a Z-pattern: the eye starts at the top-left, sweeps to the top-right, cuts diagonally down through the middle, then sweeps across to the bottom-right. Designers who place key elements along this path guide attention without the viewer realising it.
+
+### Shapes
+| ID | Type | Size | Colour |
+|---|---|---|---|
+| `circle` | Circle | 52 × 52 | Teal light (`C.tealLight`) |
+| `square` | Rounded square | 44 × 44 | Sand (`C.sand`) |
+| `triangle` | Triangle | 54 × 46 | Sage (`C.sage`) |
+| `bar` | Bar | 72 × 18 | Dusty blue (`C.dustyBlue`) |
+| `dot` | Circle | 32 × 32 | Clay (`C.clay`) |
+
+Five shapes — one per waypoint. All shapes start in the upper-centre of the canvas, well away from the waypoints so no target activates at rest.
+
+### Waypoints
+Five faint circular targets mark the Z-pattern reading path on the canvas. Between each consecutive pair of waypoints a directional arrow is drawn, making the intended reading flow immediately visible.
+
+| Waypoint | Position | Role in Z |
+|---|---|---|
+| A | Top-left (14%, 15%) | Entry point — where the eye enters |
+| B | Top-right (81%, 15%) | Eye sweeps right along the top |
+| M | Centre (49%, 47%) | Diagonal midpoint — eye crosses here |
+| C | Bottom-left (17%, 79%) | Eye arrives at the lower-left |
+| D | Bottom-right (83%, 79%) | Exit point — the call-to-action |
+
+Each waypoint starts as a faint circle and turns solid teal when a shape settles within 50 px of its centre. The four arrows (A→B, B→M, M→C, C→D) are dim until both of their endpoint waypoints are filled, at which point they brighten and show a solid arrowhead — revealing the Z-path one segment at a time as the player builds the composition.
+
+### Starting state
+All five shapes start in the upper-centre of the canvas. No waypoint is activated and all arrows are dim. The Z-path is invisible until the player starts placing shapes.
+
+### Goal
+Drag each of the five shapes to one of the five waypoints. Assignment is automatic: the level uses a brute-force optimal assignment (120 permutations of 5 shapes × 5 waypoints) so the player can place shapes in any order without deciding "which shape belongs where." As each waypoint lights up, its outgoing arrow segment brightens, giving incremental feedback on the path being built.
+
+### Scoring — "FLOW SCORE"
+```
+For each of the 120 shape→waypoint permutations:
+    totalDist = sum of distances (shape centre → its assigned waypoint centre)
+
+Best assignment = the permutation with minimum totalDist
+avgDist = bestTotalDist / 5
+
+score = max(0, 1 − avgDist / 210) × 100   (SCORE_RANGE = 210 px)
+```
+
+Score is near 0% when all shapes are clustered at the canvas centre, and 100% when every shape is exactly on its waypoint.
+
+### Unlock condition (FINISH button)
+```
+FINISH_DIST = 50 px
+
+isFlowing = all five shapes within FINISH_DIST of their assigned waypoints
+```
+The FINISH button appears when all five waypoints are occupied and the complete Z-path — all four arrow segments glowing — is formed.
+
+### Feedback indicator — "NO FLOW"
+While `!isFlowing`, a clay pill chip labelled **NO FLOW** appears at the top centre of the canvas. It disappears the moment all five waypoints are filled. The arrows provide more granular feedback (each segment lights up independently), so the player can see progress even before the chip disappears.
+
+### What the player learns
+As the player drags shapes into position, the Z-path reveals itself one arrow at a time. By the time all five waypoints glow and the four arrows are solid, the player has physically traced the canonical western reading pattern and experienced why it feels natural. The arrows make the abstraction concrete: this is the route the viewer's eye will take, and every design element along it will be seen in sequence.
+
+---
+
 ## Chapter VII — White Space
 
 **File:** `aligner/src/screens/WhiteSpaceScreen.tsx`
@@ -317,15 +384,15 @@ Because all shapes are equal, the player cannot solve the level by isolating one
 
 ## Level comparison
 
-| | Emphasis (I) | Balance & Alignment (II) | Contrast (III) | Repetition (IV) | Proportion (V) | White Space (VII) |
-|---|---|---|---|---|---|---|
-| Shape roles | 1 hero + 4 background | 5 shapes of varied size | 3 large + 3 small | 2 families of 3 identical | 5 shapes at clearly different sizes | 5 equal shapes |
-| Starting state | All clustered centre | All on the right half | All scrambled centre | Two families interleaved | Size order completely reversed (smallest at top) | All clustered centre |
-| Goal | Isolate the hero | Split weight across centre axis | Pair each large with a small | Cluster each family together | Arrange all shapes largest-at-top to smallest-at-bottom | Spread all shapes apart |
-| Score metric | Hero's avg distance from group | 1 − imbalance of left/right weight | Avg proximity of large to nearest small | Avg within-family distance vs ideal | Fraction of pairwise size-orderings that are correct vertically | Avg of all 10 pair distances |
-| Unlock condition | Hero > 120 px from every other shape | imbalance < 12% | Every large within 100 px of a small | Max within-family dist < 90 px | ≥ 9 of 10 pairwise orderings correct | Every pair > 130 px apart |
-| Warning indicator | BLENDS IN (on hero) | HEAVY LEFT / HEAVY RIGHT | LOW CONTRAST (top centre) | NO PATTERN (top centre) | NO HIERARCHY (top centre) | TOO TIGHT (on cluster) |
-| Core lesson | One element dominates through isolation | Weight must be distributed evenly | Difference reads only through proximity | Same element grouped = recognisable pattern | Size communicates importance — bigger = higher in hierarchy | Every element needs breathing room |
+| | Emphasis (I) | Balance & Alignment (II) | Contrast (III) | Repetition (IV) | Proportion (V) | Movement (VI) | White Space (VII) |
+|---|---|---|---|---|---|---|---|
+| Shape roles | 1 hero + 4 background | 5 shapes of varied size | 3 large + 3 small | 2 families of 3 identical | 5 shapes at clearly different sizes | 5 shapes, one per Z-waypoint | 5 equal shapes |
+| Starting state | All clustered centre | All on the right half | All scrambled centre | Two families interleaved | Size order completely reversed (smallest at top) | All in upper-centre, no waypoints filled, arrows dim | All clustered centre |
+| Goal | Isolate the hero | Split weight across centre axis | Pair each large with a small | Cluster each family together | Arrange all shapes largest-at-top to smallest-at-bottom | Place each shape at one of the five Z-pattern waypoints to light up all four arrows | Spread all shapes apart |
+| Score metric | Hero's avg distance from group | 1 − imbalance of left/right weight | Avg proximity of large to nearest small | Avg within-family distance vs ideal | Fraction of pairwise size-orderings that are correct vertically | 1 − avg distance from shapes to their optimal waypoint assignment (120 perms) | Avg of all 10 pair distances |
+| Unlock condition | Hero > 120 px from every other shape | imbalance < 12% | Every large within 100 px of a small | Max within-family dist < 90 px | ≥ 9 of 10 pairwise orderings correct | All 5 shapes within 50 px of their waypoints | Every pair > 130 px apart |
+| Warning indicator | BLENDS IN (on hero) | HEAVY LEFT / HEAVY RIGHT | LOW CONTRAST (top centre) | NO PATTERN (top centre) | NO HIERARCHY (top centre) | NO FLOW (top centre) + dim arrows | TOO TIGHT (on cluster) |
+| Core lesson | One element dominates through isolation | Weight must be distributed evenly | Difference reads only through proximity | Same element grouped = recognisable pattern | Size communicates importance — bigger = higher in hierarchy | The Z-pattern is how eyes scan — arrows reveal the path as each waypoint lights up | Every element needs breathing room |
 
 ### Conceptual arc
-These six levels form an evolving understanding of visual composition. **Emphasis** (I) teaches that isolation creates importance. **Balance & Alignment** (II) teaches that visual weight must be distributed evenly. **Contrast** (III) teaches that difference requires proximity to read. **Repetition** (IV) teaches that sameness, when intentional and grouped, becomes a system. **Proportion** (V) teaches that size alone can establish a visual hierarchy — the largest element is the most important. **White Space** (VII) teaches that every element needs open space to breathe. Together they cover the fundamental tensions a designer navigates: what stands out, what feels stable, what differs, what repeats, what dominates by size, and what breathes.
+These seven levels form an evolving understanding of visual composition. **Emphasis** (I) teaches that isolation creates importance. **Balance & Alignment** (II) teaches that visual weight must be distributed evenly. **Contrast** (III) teaches that difference requires proximity to read. **Repetition** (IV) teaches that sameness, when intentional and grouped, becomes a system. **Proportion** (V) teaches that size alone can establish a visual hierarchy — the largest element is the most important. **Movement** (VI) teaches that the Z-pattern is the canonical western reading path and that placing elements along it guides the viewer's eye without them realising. **White Space** (VII) teaches that every element needs open space to breathe. Together they cover the fundamental tensions a designer navigates: what stands out, what feels stable, what differs, what repeats, what dominates by size, where the eye travels, and what breathes.

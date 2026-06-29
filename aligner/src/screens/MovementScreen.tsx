@@ -30,20 +30,36 @@ type ShapeConfig = {
   startPct: {x: number; y: number};
 };
 
+// Five shapes starting away from the waypoints so no target activates at rest.
 const SHAPES: ShapeConfig[] = [
-  {id: 'circle', type: 'circle',       color: C.tealLight, size: {w: 60, h: 60}, startPct: {x: 0.35, y: 0.32}},
-  {id: 'triangle', type: 'triangle',   color: C.sage,      size: {w: 64, h: 56}, startPct: {x: 0.48, y: 0.27}},
-  {id: 'square', type: 'roundedSquare',color: C.dustyBlue, size: {w: 54, h: 54}, startPct: {x: 0.40, y: 0.43}},
-  {id: 'bar', type: 'bar',             color: C.sand,      size: {w: 96, h: 24}, startPct: {x: 0.26, y: 0.45}},
-  {id: 'dot', type: 'circle',          color: C.clay,      size: {w: 50, h: 50}, startPct: {x: 0.44, y: 0.37}},
+  {id: 'circle',   type: 'circle',        color: C.tealLight, size: {w: 52, h: 52}, startPct: {x: 0.40, y: 0.26}},
+  {id: 'square',   type: 'roundedSquare', color: C.sand,      size: {w: 44, h: 44}, startPct: {x: 0.50, y: 0.22}},
+  {id: 'triangle', type: 'triangle',      color: C.sage,      size: {w: 54, h: 46}, startPct: {x: 0.22, y: 0.54}},
+  {id: 'bar',      type: 'bar',           color: C.dustyBlue, size: {w: 72, h: 18}, startPct: {x: 0.32, y: 0.38}},
+  {id: 'dot',      type: 'circle',        color: C.clay,      size: {w: 32, h: 32}, startPct: {x: 0.58, y: 0.54}},
 ];
 
-const TIGHT_THRESHOLD = 130;
+// Z-pattern reading path: A → B → M → C → D
+// A: top-left (entry), B: top-right, M: diagonal midpoint, C: bottom-left, D: bottom-right (exit)
+const WAYPOINTS = [
+  {x: 0.14, y: 0.15},  // A — entry
+  {x: 0.81, y: 0.15},  // B — top-right
+  {x: 0.49, y: 0.47},  // M — diagonal midpoint
+  {x: 0.17, y: 0.79},  // C — bottom-left
+  {x: 0.83, y: 0.79},  // D — exit
+];
+
+// Pairs of consecutive waypoints that get a directional arrow drawn between them.
+const ARROW_PAIRS = [[0, 1], [1, 2], [2, 3], [3, 4]];
+
+const WAYPOINT_RADIUS  = 30;
+const FINISH_DIST      = 50;   // px — shape centre must be within this to fill a waypoint
+const SCORE_RANGE      = 210;  // px — distance at which score → 0
+
 const FINISH_BTN_TARGET = 108;
-const TIGHT_PADDING = 16;
-const WALL_T = 80;
-const FLING_SCALE = 0.4;
-const MAX_SPEED = 30;
+const WALL_T            = 80;
+const FLING_SCALE       = 0.4;
+const MAX_SPEED         = 30;
 
 const BODY_OPTS: Matter.IChamferableBodyDefinition = {
   restitution: 0.85,
@@ -58,60 +74,213 @@ const WALL_OPTS: Matter.IChamferableBodyDefinition = {
   label: 'wall',
 };
 
-function computeScore(pos: Record<string, {x: number; y: number}>): number {
-  let total = 0;
-  let count = 0;
-  for (let i = 0; i < SHAPES.length; i++) {
-    for (let j = i + 1; j < SHAPES.length; j++) {
-      const pi = pos[SHAPES[i].id];
-      const pj = pos[SHAPES[j].id];
-      if (!pi || !pj) continue;
-      const dx = (pi.x + SHAPES[i].size.w / 2) - (pj.x + SHAPES[j].size.w / 2);
-      const dy = (pi.y + SHAPES[i].size.h / 2) - (pj.y + SHAPES[j].size.h / 2);
-      total += Math.min(1, Math.sqrt(dx * dx + dy * dy) / TIGHT_THRESHOLD);
-      count++;
-    }
-  }
-  return count > 0 ? Math.round((total / count) * 100) : 0;
+// ─── Hint Z-diagram ───────────────────────────────────────────────────────────
+const HZ_W = 188;
+const HZ_H = 140;
+// Pixel positions of the 5 waypoints inside the hint mini-canvas
+const HWP = [
+  {x: 16,  y: 14},   // A
+  {x: 172, y: 14},   // B
+  {x: 94,  y: 68},   // M
+  {x: 18,  y: 126},  // C
+  {x: 170, y: 126},  // D
+];
+
+function HintZDiagram() {
+  return (
+    <View style={{width: HZ_W, height: HZ_H}}>
+      {ARROW_PAIRS.map(([a, b], i) => {
+        const p1 = HWP[a];
+        const p2 = HWP[b];
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const len = Math.sqrt(dx * dx + dy * dy);
+        const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+        const mx = (p1.x + p2.x) / 2;
+        const my = (p1.y + p2.y) / 2;
+        return (
+          <View
+            key={i}
+            style={{
+              position: 'absolute',
+              left: mx - len / 2,
+              top: my - 4,
+              width: len,
+              height: 8,
+              transform: [{rotate: `${angle}deg`}],
+            }}>
+            <View
+              style={{
+                position: 'absolute',
+                left: 8,
+                top: 3,
+                width: len - 18,
+                height: 1.5,
+                backgroundColor: C.tealMuted,
+              }}
+            />
+            <View
+              style={{
+                position: 'absolute',
+                right: 0,
+                top: 0,
+                width: 0,
+                height: 0,
+                borderTopWidth: 4,
+                borderTopColor: 'transparent',
+                borderBottomWidth: 4,
+                borderBottomColor: 'transparent',
+                borderLeftWidth: 8,
+                borderLeftColor: C.tealMuted,
+              }}
+            />
+          </View>
+        );
+      })}
+      {HWP.map((wp, i) => (
+        <View
+          key={i}
+          style={{
+            position: 'absolute',
+            left: wp.x - 7,
+            top: wp.y - 7,
+            width: 14,
+            height: 14,
+            borderRadius: 7,
+            backgroundColor:
+              i === 0 ? C.teal : i === 4 ? C.clay : C.tealMuted,
+          }}
+        />
+      ))}
+    </View>
+  );
 }
 
-type TightBox = {left: number; top: number; right: number; bottom: number};
+// ─── Canvas arrows ────────────────────────────────────────────────────────────
+function ZArrow({
+  x1, y1, x2, y2, active,
+}: {
+  x1: number; y1: number; x2: number; y2: number; active: boolean;
+}) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.sqrt(dx * dx + dy * dy);
+  // Trim WAYPOINT_RADIUS from each end so the arrow runs between circle edges, not centres.
+  const eLen = Math.max(0, len - 2 * WAYPOINT_RADIUS);
+  if (eLen < 4) return null;
+  const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+  const mx = (x1 + x2) / 2;
+  const my = (y1 + y2) / 2;
+  const color   = active ? C.teal : C.tealMuted;
+  const opacity = active ? 0.78 : 0.18;
 
-function getTightInfo(pos: Record<string, {x: number; y: number}>): {
-  isTight: boolean;
-  box: TightBox | null;
-} {
-  const ids = new Set<string>();
-  for (let i = 0; i < SHAPES.length; i++) {
-    for (let j = i + 1; j < SHAPES.length; j++) {
-      const pi = pos[SHAPES[i].id];
-      const pj = pos[SHAPES[j].id];
-      if (!pi || !pj) continue;
-      const dx = (pi.x + SHAPES[i].size.w / 2) - (pj.x + SHAPES[j].size.w / 2);
-      const dy = (pi.y + SHAPES[i].size.h / 2) - (pj.y + SHAPES[j].size.h / 2);
-      if (Math.sqrt(dx * dx + dy * dy) < TIGHT_THRESHOLD) {
-        ids.add(SHAPES[i].id);
-        ids.add(SHAPES[j].id);
-      }
-    }
-  }
-  if (ids.size === 0) return {isTight: false, box: null};
-  let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
-  SHAPES.forEach(s => {
-    if (!ids.has(s.id)) return;
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: mx - eLen / 2,
+        top: my - 5,
+        width: eLen,
+        height: 10,
+        opacity,
+        transform: [{rotate: `${angle}deg`}],
+      }}>
+      {/* Shaft — 4 px gap at tail, 12 px reserved for arrowhead */}
+      <View
+        style={{
+          position: 'absolute',
+          left: 4,
+          top: 4,
+          width: eLen - 16,
+          height: 2,
+          backgroundColor: color,
+        }}
+      />
+      {/* Arrowhead triangle pointing +x (direction of travel after rotation) */}
+      <View
+        style={{
+          position: 'absolute',
+          right: 0,
+          top: 0,
+          width: 0,
+          height: 0,
+          borderTopWidth: 5,
+          borderTopColor: 'transparent',
+          borderBottomWidth: 5,
+          borderBottomColor: 'transparent',
+          borderLeftWidth: 12,
+          borderLeftColor: color,
+        }}
+      />
+    </View>
+  );
+}
+
+// ─── Scoring ──────────────────────────────────────────────────────────────────
+type MovementInfo = {
+  score: number;
+  isFlowing: boolean;
+  filledWaypoints: boolean[];
+};
+
+function permute5(): number[][] {
+  const result: number[][] = [];
+  for (let a = 0; a < 5; a++)
+    for (let b = 0; b < 5; b++) { if (b === a) continue;
+    for (let c = 0; c < 5; c++) { if (c === a || c === b) continue;
+    for (let d = 0; d < 5; d++) { if (d === a || d === b || d === c) continue;
+      const e = 10 - a - b - c - d; // 0+1+2+3+4 = 10
+      result.push([a, b, c, d, e]);
+    }}}
+  return result;
+}
+const PERMS = permute5(); // 120 permutations, computed once at module load
+
+function getMovementInfo(
+  pos: Record<string, {x: number; y: number}>,
+  cw: number,
+  ch: number,
+): MovementInfo {
+  const wps = WAYPOINTS.map(wp => ({x: wp.x * cw, y: wp.y * ch}));
+  const centers = SHAPES.map(s => {
     const p = pos[s.id];
-    if (!p) return;
-    l = Math.min(l, p.x);
-    t = Math.min(t, p.y);
-    r = Math.max(r, p.x + s.size.w);
-    b = Math.max(b, p.y + s.size.h);
+    if (!p) return {x: cw / 2, y: ch / 2};
+    return {x: p.x + s.size.w / 2, y: p.y + s.size.h / 2};
   });
-  return {isTight: true, box: {left: l, top: t, right: r, bottom: b}};
+
+  // Find the shape→waypoint assignment that minimises total distance.
+  let bestTotal = Infinity;
+  let bestDists: number[] = new Array(5).fill(SCORE_RANGE);
+
+  for (const perm of PERMS) {
+    let total = 0;
+    const dists: number[] = [];
+    for (let wi = 0; wi < 5; wi++) {
+      const c  = centers[perm[wi]];
+      const wp = wps[wi];
+      const d  = Math.sqrt((c.x - wp.x) ** 2 + (c.y - wp.y) ** 2);
+      dists.push(d);
+      total += d;
+    }
+    if (total < bestTotal) {
+      bestTotal = total;
+      bestDists = dists;
+    }
+  }
+
+  const avgDist       = bestTotal / 5;
+  const score         = Math.round(Math.max(0, 1 - avgDist / SCORE_RANGE) * 100);
+  const isFlowing     = bestDists.every(d => d < FINISH_DIST);
+  const filledWaypoints = bestDists.map(d => d < FINISH_DIST);
+
+  return {score, isFlowing, filledWaypoints};
 }
 
+// ─── Physics helpers ──────────────────────────────────────────────────────────
 function makeBody(s: ShapeConfig, cx: number, cy: number): Matter.Body {
-  let body: Matter.Body;
   const {w, h} = s.size;
+  let body: Matter.Body;
   if (s.type === 'circle') {
     body = Matter.Bodies.circle(cx, cy, w / 2, BODY_OPTS);
   } else if (s.type === 'triangle') {
@@ -123,30 +292,63 @@ function makeBody(s: ShapeConfig, cx: number, cy: number): Matter.Body {
   return body;
 }
 
-function ShapeView({type, color, size}: {type: ShapeType; color: string; size: {w: number; h: number}}) {
+function ShapeView({
+  type, color, size,
+}: {
+  type: ShapeType; color: string; size: {w: number; h: number};
+}) {
   if (type === 'circle') {
-    return <View style={{width: size.w, height: size.h, borderRadius: size.w / 2, backgroundColor: color}} />;
+    return (
+      <View
+        style={{
+          width: size.w, height: size.h,
+          borderRadius: size.w / 2, backgroundColor: color,
+        }}
+      />
+    );
   }
   if (type === 'triangle') {
     return (
-      <View style={{
-        width: 0, height: 0,
-        borderLeftWidth: size.w / 2, borderRightWidth: size.w / 2, borderBottomWidth: size.h,
-        borderLeftColor: 'transparent', borderRightColor: 'transparent', borderBottomColor: color,
-      }} />
+      <View
+        style={{
+          width: 0, height: 0,
+          borderLeftWidth: size.w / 2, borderRightWidth: size.w / 2,
+          borderBottomWidth: size.h,
+          borderLeftColor: 'transparent', borderRightColor: 'transparent',
+          borderBottomColor: color,
+        }}
+      />
     );
   }
   if (type === 'roundedSquare') {
-    return <View style={{width: size.w, height: size.h, borderRadius: 12, backgroundColor: color, transform: [{rotate: '8deg'}]}} />;
+    return (
+      <View
+        style={{
+          width: size.w, height: size.h,
+          borderRadius: 12, backgroundColor: color,
+        }}
+      />
+    );
   }
-  return <View style={{width: size.w, height: size.h, borderRadius: size.h / 2, backgroundColor: color}} />;
+  return (
+    <View
+      style={{
+        width: size.w, height: size.h,
+        borderRadius: size.h / 2, backgroundColor: color,
+      }}
+    />
+  );
 }
 
-export default function MovementScreen({onBack, onComplete, principleIndex}: Props) {
+// ─── Screen ───────────────────────────────────────────────────────────────────
+export default function MovementScreen({onBack, onComplete}: Props) {
   const insets = useSafeAreaInsets();
   const [canvasLayout, setCanvasLayout] = useState({width: 0, height: 0});
   const [score, setScore] = useState(0);
-  const [tight, setTight] = useState(true);
+  const [isFlowing, setIsFlowing] = useState(false);
+  const [filledWaypoints, setFilledWaypoints] = useState(
+    [false, false, false, false, false],
+  );
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(false);
   const hintAnim = useRef(new Animated.Value(0)).current;
@@ -156,14 +358,6 @@ export default function MovementScreen({onBack, onComplete, principleIndex}: Pro
     if (!shapeAnims.current[s.id]) {
       shapeAnims.current[s.id] = new Animated.ValueXY({x: 0, y: 0});
     }
-  });
-
-  const tf = useRef({
-    left:    new Animated.Value(0),
-    top:     new Animated.Value(0),
-    width:   new Animated.Value(0),
-    height:  new Animated.Value(0),
-    opacity: new Animated.Value(0),
   });
 
   const finishW   = useRef(new Animated.Value(0)).current;
@@ -180,17 +374,11 @@ export default function MovementScreen({onBack, onComplete, principleIndex}: Pro
   const canvasSzRef     = useRef({width: 0, height: 0});
   const canvasViewRef   = useRef<View>(null);
   const canvasOriginRef = useRef({x: 0, y: 0});
-  const lastTightRef    = useRef(true);
+  const lastFlowingRef  = useRef(false);
   const lastScoreTRef   = useRef(0);
   const dragRef = useRef<{
-    id: string;
-    offX: number;
-    offY: number;
-    bx: number;
-    by: number;
-    vx: number;
-    vy: number;
-    t: number;
+    id: string; offX: number; offY: number;
+    bx: number; by: number; vx: number; vy: number; t: number;
   } | null>(null);
 
   const canvasPR = useRef(
@@ -202,7 +390,7 @@ export default function MovementScreen({onBack, onComplete, principleIndex}: Pro
         const tx = evt.nativeEvent.pageX - canvasOriginRef.current.x;
         const ty = evt.nativeEvent.pageY - canvasOriginRef.current.y;
         for (let i = SHAPES.length - 1; i >= 0; i--) {
-          const s = SHAPES[i];
+          const s    = SHAPES[i];
           const body = bodiesRef.current[s.id];
           if (!body) continue;
           const sx = body.position.x - s.size.w / 2;
@@ -211,13 +399,9 @@ export default function MovementScreen({onBack, onComplete, principleIndex}: Pro
             Matter.Body.setStatic(body, true);
             dragRef.current = {
               id: s.id,
-              offX: tx - body.position.x,
-              offY: ty - body.position.y,
-              bx: body.position.x,
-              by: body.position.y,
-              vx: 0,
-              vy: 0,
-              t: Date.now(),
+              offX: tx - body.position.x, offY: ty - body.position.y,
+              bx: body.position.x, by: body.position.y,
+              vx: 0, vy: 0, t: Date.now(),
             };
             setDraggingId(s.id);
             break;
@@ -230,21 +414,16 @@ export default function MovementScreen({onBack, onComplete, principleIndex}: Pro
         if (!d) return;
         const tx = evt.nativeEvent.pageX - canvasOriginRef.current.x;
         const ty = evt.nativeEvent.pageY - canvasOriginRef.current.y;
-        const s = SHAPES.find(sh => sh.id === d.id)!;
+        const s  = SHAPES.find(sh => sh.id === d.id)!;
         const {width, height} = canvasSzRef.current;
         const hW = s.size.w / 2;
         const hH = s.size.h / 2;
         const cx = Math.max(hW, Math.min(tx - d.offX, width  - hW));
         const cy = Math.max(hH, Math.min(ty - d.offY, height - hH));
         const now = Date.now();
-        const dt = now - d.t;
-        if (dt > 0) {
-          d.vx = (cx - d.bx) / dt;
-          d.vy = (cy - d.by) / dt;
-        }
-        d.bx = cx;
-        d.by = cy;
-        d.t = now;
+        const dt  = now - d.t;
+        if (dt > 0) { d.vx = (cx - d.bx) / dt; d.vy = (cy - d.by) / dt; }
+        d.bx = cx; d.by = cy; d.t = now;
         const body = bodiesRef.current[d.id];
         if (body) {
           Matter.Body.setPosition(body, {x: cx, y: cy});
@@ -294,10 +473,10 @@ export default function MovementScreen({onBack, onComplete, principleIndex}: Pro
     canvasSzRef.current = {width, height};
 
     const walls = [
-      Matter.Bodies.rectangle(width / 2,          -WALL_T / 2,          width + WALL_T * 2, WALL_T,          WALL_OPTS),
-      Matter.Bodies.rectangle(width / 2,           height + WALL_T / 2, width + WALL_T * 2, WALL_T,          WALL_OPTS),
-      Matter.Bodies.rectangle(-WALL_T / 2,         height / 2,           WALL_T,            height + WALL_T * 2, WALL_OPTS),
-      Matter.Bodies.rectangle(width + WALL_T / 2,  height / 2,           WALL_T,            height + WALL_T * 2, WALL_OPTS),
+      Matter.Bodies.rectangle(width / 2,          -WALL_T / 2,          width + WALL_T * 2, WALL_T,              WALL_OPTS),
+      Matter.Bodies.rectangle(width / 2,            height + WALL_T / 2, width + WALL_T * 2, WALL_T,              WALL_OPTS),
+      Matter.Bodies.rectangle(-WALL_T / 2,          height / 2,           WALL_T,            height + WALL_T * 2, WALL_OPTS),
+      Matter.Bodies.rectangle(width + WALL_T / 2,   height / 2,           WALL_T,            height + WALL_T * 2, WALL_OPTS),
     ];
 
     const bodies: Record<string, Matter.Body> = {};
@@ -312,9 +491,8 @@ export default function MovementScreen({onBack, onComplete, principleIndex}: Pro
     Matter.Composite.add(engine.world, [...walls, ...Object.values(bodies)]);
 
     const anims = shapeAnims.current;
-    const frame = tf.current;
+    const STEP  = 1000 / 60;
 
-    const STEP = 1000 / 60;
     const loop = (ts: number) => {
       Matter.Engine.update(engine, STEP);
 
@@ -328,34 +506,25 @@ export default function MovementScreen({onBack, onComplete, principleIndex}: Pro
         pos[s.id] = {x: px, y: py};
       });
 
-      const info = getTightInfo(pos);
-      if (info.isTight && info.box) {
-        const bx = info.box;
-        frame.left.setValue(bx.left   - TIGHT_PADDING);
-        frame.top.setValue(bx.top     - TIGHT_PADDING);
-        frame.width.setValue(bx.right  - bx.left + TIGHT_PADDING * 2);
-        frame.height.setValue(bx.bottom - bx.top  + TIGHT_PADDING * 2);
-        frame.opacity.setValue(1);
-      } else {
-        frame.opacity.setValue(0);
-      }
-
       if (ts - lastScoreTRef.current > 100) {
         lastScoreTRef.current = ts;
-        setScore(computeScore(pos));
+        const {width: cw, height: ch} = canvasSzRef.current;
+        const info = getMovementInfo(pos, cw, ch);
+        setScore(info.score);
+        setFilledWaypoints(info.filledWaypoints);
 
-        if (info.isTight !== lastTightRef.current) {
-          lastTightRef.current = info.isTight;
-          setTight(info.isTight);
+        if (info.isFlowing !== lastFlowingRef.current) {
+          lastFlowingRef.current = info.isFlowing;
+          setIsFlowing(info.isFlowing);
           Animated.parallel([
             Animated.timing(finishW, {
-              toValue:  info.isTight ? 0 : FINISH_BTN_TARGET,
-              duration: info.isTight ? 150 : 220,
+              toValue:  info.isFlowing ? FINISH_BTN_TARGET : 0,
+              duration: info.isFlowing ? 220 : 150,
               useNativeDriver: false,
             }),
             Animated.timing(finishOp, {
-              toValue:  info.isTight ? 0 : 1,
-              duration: info.isTight ? 150 : 220,
+              toValue:  info.isFlowing ? 1 : 0,
+              duration: info.isFlowing ? 220 : 150,
               useNativeDriver: false,
             }),
           ]).start();
@@ -405,29 +574,25 @@ export default function MovementScreen({onBack, onComplete, principleIndex}: Pro
     });
   }, []);
 
-  const handleFinish = useCallback(() => {
-    onComplete(score);
-  }, [score, onComplete]);
+  const handleFinish = useCallback(() => { onComplete(score); }, [score, onComplete]);
 
   const openHint = useCallback(() => {
     setShowHint(true);
-    Animated.spring(hintAnim, {
-      toValue: 1,
-      useNativeDriver: true,
-      tension: 60,
-      friction: 12,
-    }).start();
+    Animated.spring(hintAnim, {toValue: 1, useNativeDriver: true, tension: 60, friction: 12}).start();
   }, [hintAnim]);
 
   const closeHint = useCallback(() => {
-    Animated.timing(hintAnim, {
-      toValue: 0,
-      duration: 220,
-      useNativeDriver: true,
-    }).start(() => setShowHint(false));
+    Animated.timing(hintAnim, {toValue: 0, duration: 220, useNativeDriver: true})
+      .start(() => setShowHint(false));
   }, [hintAnim]);
 
-  const frame = tf.current;
+  const {width: cw, height: ch} = canvasLayout;
+
+  // Pixel positions of waypoints in the canvas
+  const wpPx = WAYPOINTS.map(wp => ({
+    x: wp.x * cw,
+    y: wp.y * ch,
+  }));
 
   const renderOrder = [
     ...SHAPES.filter(s => s.id !== draggingId),
@@ -451,7 +616,7 @@ export default function MovementScreen({onBack, onComplete, principleIndex}: Pro
 
       <View style={styles.scoreMeter}>
         <View style={styles.scoreRow}>
-          <Text style={styles.scoreLabel}>SIMILARITY TO SOLUTION</Text>
+          <Text style={styles.scoreLabel}>FLOW SCORE</Text>
           <Text style={styles.scoreValue}>
             {score}<Text style={styles.scorePct}>%</Text>
           </Text>
@@ -466,53 +631,88 @@ export default function MovementScreen({onBack, onComplete, principleIndex}: Pro
         style={styles.canvas}
         onLayout={handleCanvasLayout}
         {...canvasPR.panHandlers}>
-        {canvasLayout.width > 0 && renderOrder.map(s => {
-          const anim = shapeAnims.current[s.id];
-          if (!anim) return null;
-          return (
-            <Animated.View
-              key={s.id}
-              style={[
-                styles.draggable,
-                {transform: anim.getTranslateTransform()},
-                draggingId === s.id && styles.draggingShape,
-              ]}>
-              <ShapeView type={s.type} color={s.color} size={s.size} />
-            </Animated.View>
-          );
-        })}
 
+        {cw > 0 && (
+          <>
+            {/* Layer 1 — directional arrows between waypoints */}
+            {ARROW_PAIRS.map(([a, b], i) => (
+              <ZArrow
+                key={i}
+                x1={wpPx[a].x} y1={wpPx[a].y}
+                x2={wpPx[b].x} y2={wpPx[b].y}
+                active={filledWaypoints[a] && filledWaypoints[b]}
+              />
+            ))}
+
+            {/* Layer 2 — waypoint target circles */}
+            {WAYPOINTS.map((_, i) => {
+              const filled = filledWaypoints[i];
+              return (
+                <View
+                  key={i}
+                  pointerEvents="none"
+                  style={[
+                    styles.waypoint,
+                    {
+                      left: wpPx[i].x - WAYPOINT_RADIUS,
+                      top:  wpPx[i].y - WAYPOINT_RADIUS,
+                      borderColor:     filled ? C.teal : C.tealMuted,
+                      borderWidth:     filled ? 2 : 1.5,
+                      backgroundColor: filled
+                        ? 'rgba(110,142,137,0.14)'
+                        : 'rgba(110,142,137,0.04)',
+                      opacity: filled ? 0.9 : 0.32,
+                    },
+                  ]}
+                />
+              );
+            })}
+
+            {/* Layer 3 — draggable shapes */}
+            {renderOrder.map(s => {
+              const anim = shapeAnims.current[s.id];
+              if (!anim) return null;
+              return (
+                <Animated.View
+                  key={s.id}
+                  style={[
+                    styles.draggable,
+                    {transform: anim.getTranslateTransform()},
+                    draggingId === s.id && styles.draggingShape,
+                  ]}>
+                  <ShapeView type={s.type} color={s.color} size={s.size} />
+                </Animated.View>
+              );
+            })}
+          </>
+        )}
+
+        {/* Layer 4 — NO FLOW chip */}
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-          <Animated.View
-            style={[
-              styles.tooTightFrame,
-              {
-                left:    frame.left,
-                top:     frame.top,
-                width:   frame.width,
-                height:  frame.height,
-                opacity: frame.opacity,
-              },
-            ]}>
-            <View style={styles.tooTightChip}>
-              <View style={styles.tooTightDot} />
-              <Text style={styles.tooTightLabel}>TOO TIGHT</Text>
+          {!isFlowing && (
+            <View style={styles.noFlowOuter}>
+              <View style={styles.noFlowChip}>
+                <View style={styles.chipDot} />
+                <Text style={styles.chipLabel}>NO FLOW</Text>
+              </View>
             </View>
-          </Animated.View>
+          )}
         </View>
       </View>
 
       <View style={[styles.bottomArea, {paddingBottom: insets.bottom + 16}]}>
-        <Text style={styles.hint}>Guide the eye through the composition.</Text>
+        <Text style={styles.hint}>
+          Place each shape at a waypoint to build the Z reading path.
+        </Text>
         <View style={styles.btnRow}>
           <SoundButton style={styles.ghostBtn} onPress={handleReset}>
             <RotateCcw size={14} color={C.ink80} strokeWidth={1.4} />
             <Text style={styles.ghostBtnText}>RESET</Text>
           </SoundButton>
           <Animated.View
-            pointerEvents={tight ? 'none' : 'auto'}
+            pointerEvents={isFlowing ? 'auto' : 'none'}
             style={{marginLeft: finishMgn, width: finishW, overflow: 'hidden', opacity: finishOp}}>
-            <SoundButton style={styles.finishBtn} onPress={handleFinish} sound="transition">
+            <SoundButton style={styles.finishBtn} onPress={handleFinish}>
               <Text style={styles.finishBtnText}>FINISH</Text>
             </SoundButton>
           </Animated.View>
@@ -527,10 +727,7 @@ export default function MovementScreen({onBack, onComplete, principleIndex}: Pro
               StyleSheet.absoluteFill,
               {
                 backgroundColor: '#1A1814',
-                opacity: hintAnim.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [0, 0.52],
-                }),
+                opacity: hintAnim.interpolate({inputRange: [0, 1], outputRange: [0, 0.52]}),
               },
             ]}>
             <Pressable style={StyleSheet.absoluteFill} onPress={closeHint} />
@@ -543,14 +740,11 @@ export default function MovementScreen({onBack, onComplete, principleIndex}: Pro
               {
                 transform: [{
                   translateY: hintAnim.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [420, 0],
+                    inputRange: [0, 1], outputRange: [420, 0],
                   }),
                 }],
                 opacity: hintAnim.interpolate({
-                  inputRange: [0, 0.25],
-                  outputRange: [0, 1],
-                  extrapolate: 'clamp',
+                  inputRange: [0, 0.25], outputRange: [0, 1], extrapolate: 'clamp',
                 }),
               },
             ]}>
@@ -567,22 +761,23 @@ export default function MovementScreen({onBack, onComplete, principleIndex}: Pro
             </View>
 
             <View style={styles.hintIllustration}>
-              <View style={styles.hintShapeCircle} />
-              <View style={styles.hintShapeBar} />
-              <View style={styles.hintShapeSquare} />
-              <View style={styles.hintShapeTriangleWrap}>
-                <View style={styles.hintShapeTriangle} />
+              <HintZDiagram />
+              <View style={styles.zLabels}>
+                <Text style={styles.zLabelTop}>Eye enters{'\n'}top-left</Text>
+                <View style={styles.zLabelTagWrap}>
+                  <Text style={styles.zLabelTag}>Z-PATTERN</Text>
+                </View>
+                <Text style={styles.zLabelBot}>Eye exits{'\n'}bottom-right</Text>
               </View>
-              <View style={styles.hintShapeDot} />
             </View>
 
             <Text style={styles.hintBody}>
-              Arrange elements to create a visual path. The viewer's eye should flow naturally from one shape to the next across the canvas.
+              Western audiences scan in a Z-shape — top-left to top-right, diagonally down through the middle, then across to the bottom-right. The arrows on the canvas show this path.
             </Text>
             <Text style={styles.hintBody2}>
-              The score climbs to{' '}
+              Place a shape at each waypoint to light up the arrows. The score reaches{' '}
               <Text style={styles.hintHighlight}>100%</Text>
-              {' '}once the elements create a clear sense of visual flow.
+              {' '}when all five waypoints are filled and the full Z glows.
             </Text>
 
             <SoundButton style={styles.hintGotItBtn} onPress={closeHint}>
@@ -605,325 +800,55 @@ function CloseIcon() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#EFE9DC',
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 22,
-    paddingTop: 10,
-    paddingBottom: 4,
-  },
-  iconBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(67, 64, 58, 0.16)',
-    backgroundColor: 'rgba(255, 255, 255, 0.45)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  chapterLabel: {
-    alignItems: 'center',
-  },
-  chapterEyebrow: {
-    fontSize: 9,
-    letterSpacing: 3,
-    color: C.inkMuted,
-    paddingLeft: 3,
-  },
-  chapterTitle: {
-    fontFamily: F.serif,
-    fontSize: 17,
-    letterSpacing: 3,
-    paddingLeft: 3,
-    color: C.ink,
-    marginTop: 3,
-  },
-  hintText: {
-    fontSize: 16,
-    color: C.ink,
-  },
-  scoreMeter: {
-    paddingHorizontal: 26,
-    paddingVertical: 8,
-  },
-  scoreRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-    marginBottom: 7,
-  },
-  scoreLabel: {
-    fontSize: 9,
-    letterSpacing: 2.5,
-    color: C.inkMuted,
-  },
-  scoreValue: {
-    fontFamily: F.serif,
-    fontSize: 15,
-    color: '#5D7D78',
-  },
-  scorePct: {
-    fontSize: 10,
-  },
-  scoreTrack: {
-    height: 6,
-    borderRadius: 4,
-    backgroundColor: 'rgba(67, 64, 58, 0.1)',
-    overflow: 'hidden',
-  },
-  scoreFill: {
-    height: '100%',
-    borderRadius: 4,
-    backgroundColor: C.teal,
-  },
-  canvas: {
-    flex: 1,
-    backgroundColor: '#F0EAD8',
-    overflow: 'hidden',
-  },
-  tooTightFrame: {
+  container:      {flex: 1, backgroundColor: '#EFE9DC'},
+  topBar:         {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 22, paddingTop: 10, paddingBottom: 4},
+  iconBtn:        {width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(67,64,58,0.16)', backgroundColor: 'rgba(255,255,255,0.45)', alignItems: 'center', justifyContent: 'center'},
+  chapterLabel:   {alignItems: 'center'},
+  chapterEyebrow: {fontSize: 9, letterSpacing: 3, color: C.inkMuted, paddingLeft: 3},
+  chapterTitle:   {fontFamily: F.serif, fontSize: 17, letterSpacing: 3, paddingLeft: 3, color: C.ink, marginTop: 3},
+  hintText:       {fontSize: 16, color: C.ink},
+  scoreMeter:     {paddingHorizontal: 26, paddingVertical: 8},
+  scoreRow:       {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 7},
+  scoreLabel:     {fontSize: 9, letterSpacing: 2.5, color: C.inkMuted},
+  scoreValue:     {fontFamily: F.serif, fontSize: 15, color: '#5D7D78'},
+  scorePct:       {fontSize: 10},
+  scoreTrack:     {height: 6, borderRadius: 4, backgroundColor: 'rgba(67,64,58,0.1)', overflow: 'hidden'},
+  scoreFill:      {height: '100%', borderRadius: 4, backgroundColor: C.teal},
+  canvas:         {flex: 1, backgroundColor: '#F0EAD8', overflow: 'hidden'},
+  waypoint: {
     position: 'absolute',
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: C.clay,
-    borderRadius: 16,
-    backgroundColor: 'rgba(201, 138, 110, 0.07)',
-    overflow: 'visible',
+    width: WAYPOINT_RADIUS * 2,
+    height: WAYPOINT_RADIUS * 2,
+    borderRadius: WAYPOINT_RADIUS,
   },
-  tooTightChip: {
-    position: 'absolute',
-    top: -14,
-    right: -10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingVertical: 5,
-    paddingHorizontal: 11,
-    borderRadius: 999,
-    backgroundColor: C.clay,
-    shadowColor: C.clay,
-    shadowOffset: {width: 0, height: 5},
-    shadowOpacity: 0.7,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  tooTightDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
-    backgroundColor: '#fff',
-  },
-  tooTightLabel: {
-    fontSize: 9,
-    letterSpacing: 1.5,
-    color: '#fff',
-    fontWeight: '500',
-  },
-  draggable: {
-    position: 'absolute',
-  },
-  draggingShape: {
-    zIndex: 100,
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 16},
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 16,
-  },
-  bottomArea: {
-    paddingHorizontal: 26,
-    paddingTop: 14,
-    alignItems: 'center',
-    gap: 12,
-  },
-  hint: {
-    fontSize: 13,
-    fontStyle: 'italic',
-    color: '#7A7568',
-    textAlign: 'center',
-  },
-  btnRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  ghostBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingVertical: 11,
-    paddingHorizontal: 22,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(67, 64, 58, 0.2)',
-  },
-  ghostBtnText: {
-    fontFamily: F.serif,
-    fontSize: 11,
-    letterSpacing: 2,
-    color: C.ink80,
-  },
-  finishBtn: {
-    width: FINISH_BTN_TARGET,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 11,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(110, 142, 137, 0.45)',
-    backgroundColor: 'rgba(110, 142, 137, 0.1)',
-  },
-  finishBtnText: {
-    fontFamily: F.serif,
-    fontSize: 11,
-    letterSpacing: 2,
-    color: C.tealDeep,
-  },
-  hintSheet: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: C.creamSurface,
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
-    paddingHorizontal: 28,
-    paddingTop: 12,
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: -14},
-    shadowOpacity: 0.14,
-    shadowRadius: 22,
-    elevation: 12,
-  },
-  sheetPill: {
-    alignSelf: 'center',
-    width: 36,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: C.tealMuted,
-    marginBottom: 22,
-  },
-  hintHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    marginBottom: 20,
-  },
-  hintEyebrow: {
-    fontSize: 9,
-    letterSpacing: 3.5,
-    color: C.inkMuted,
-    marginBottom: 6,
-  },
-  hintTitle: {
-    fontFamily: F.serif,
-    fontSize: 24,
-    letterSpacing: 2,
-    color: C.ink,
-  },
-  hintCloseBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: C.border,
-    backgroundColor: C.parchment,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 2,
-  },
-  hintIllustration: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    marginBottom: 22,
-    paddingVertical: 16,
-    paddingHorizontal: 8,
-    backgroundColor: '#EFE8D8',
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: C.borderLight,
-  },
-  hintShapeCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: C.tealLight,
-  },
-  hintShapeBar: {
-    width: 50,
-    height: 14,
-    borderRadius: 7,
-    backgroundColor: C.sand,
-  },
-  hintShapeSquare: {
-    width: 30,
-    height: 30,
-    borderRadius: 7,
-    backgroundColor: C.dustyBlue,
-    transform: [{rotate: '8deg'}],
-  },
-  hintShapeTriangleWrap: {
-    width: 36,
-    height: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  hintShapeTriangle: {
-    width: 0,
-    height: 0,
-    borderLeftWidth: 18,
-    borderRightWidth: 18,
-    borderBottomWidth: 32,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderBottomColor: C.sage,
-  },
-  hintShapeDot: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: C.clay,
-  },
-  hintBody: {
-    fontSize: 14,
-    lineHeight: 22,
-    color: C.inkSoft,
-    marginBottom: 10,
-  },
-  hintBody2: {
-    fontSize: 14,
-    lineHeight: 22,
-    color: C.inkSoft,
-    marginBottom: 28,
-  },
-  hintHighlight: {
-    color: C.teal,
-    fontFamily: F.serif,
-  },
-  hintGotItBtn: {
-    width: '100%',
-    paddingVertical: 16,
-    borderRadius: 999,
-    backgroundColor: C.teal,
-    alignItems: 'center',
-    shadowColor: C.teal,
-    shadowOffset: {width: 0, height: 10},
-    shadowOpacity: 0.55,
-    shadowRadius: 14,
-    elevation: 6,
-  },
-  hintGotItText: {
-    fontFamily: F.serif,
-    fontSize: 13,
-    letterSpacing: 4,
-    color: C.white,
-  },
+  draggable:      {position: 'absolute'},
+  draggingShape:  {zIndex: 100, shadowColor: '#000', shadowOffset: {width: 0, height: 16}, shadowOpacity: 0.3, shadowRadius: 12, elevation: 16},
+  noFlowOuter:    {position: 'absolute', top: 16, left: 0, right: 0, alignItems: 'center'},
+  noFlowChip:     {flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 5, paddingHorizontal: 11, borderRadius: 999, backgroundColor: C.clay, shadowColor: C.clay, shadowOffset: {width: 0, height: 5}, shadowOpacity: 0.7, shadowRadius: 8, elevation: 4},
+  chipDot:        {width: 5, height: 5, borderRadius: 2.5, backgroundColor: '#fff'},
+  chipLabel:      {fontSize: 9, letterSpacing: 1.5, color: '#fff', fontWeight: '500'},
+  bottomArea:     {paddingHorizontal: 26, paddingTop: 14, alignItems: 'center', gap: 12},
+  hint:           {fontSize: 13, fontStyle: 'italic', color: '#7A7568', textAlign: 'center'},
+  btnRow:         {flexDirection: 'row', justifyContent: 'center', alignItems: 'center'},
+  ghostBtn:       {flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 11, paddingHorizontal: 22, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(67,64,58,0.2)'},
+  ghostBtnText:   {fontFamily: F.serif, fontSize: 11, letterSpacing: 2, color: C.ink80},
+  finishBtn:      {width: FINISH_BTN_TARGET, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 11, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(110,142,137,0.45)', backgroundColor: 'rgba(110,142,137,0.1)'},
+  finishBtnText:  {fontFamily: F.serif, fontSize: 11, letterSpacing: 2, color: C.tealDeep},
+  hintSheet:      {position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: C.creamSurface, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: 28, paddingTop: 12, shadowColor: '#000', shadowOffset: {width: 0, height: -14}, shadowOpacity: 0.14, shadowRadius: 22, elevation: 12},
+  sheetPill:      {alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: C.tealMuted, marginBottom: 22},
+  hintHeader:     {flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 20},
+  hintEyebrow:    {fontSize: 9, letterSpacing: 3.5, color: C.inkMuted, marginBottom: 6},
+  hintTitle:      {fontFamily: F.serif, fontSize: 24, letterSpacing: 2, color: C.ink},
+  hintCloseBtn:   {width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: C.border, backgroundColor: C.parchment, alignItems: 'center', justifyContent: 'center', marginTop: 2},
+  hintIllustration: {flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 22, paddingVertical: 18, paddingHorizontal: 18, backgroundColor: '#EFE8D8', borderRadius: 20, borderWidth: 1, borderColor: C.borderLight},
+  zLabels:        {flex: 1, height: HZ_H, justifyContent: 'space-between'},
+  zLabelTop:      {fontSize: 9, letterSpacing: 0.5, lineHeight: 14, color: C.inkMuted},
+  zLabelTagWrap:  {alignSelf: 'flex-start'},
+  zLabelTag:      {fontSize: 8, letterSpacing: 2, color: C.teal, fontWeight: '600'},
+  zLabelBot:      {fontSize: 9, letterSpacing: 0.5, lineHeight: 14, color: C.inkMuted},
+  hintBody:       {fontSize: 14, lineHeight: 22, color: C.inkSoft, marginBottom: 10},
+  hintBody2:      {fontSize: 14, lineHeight: 22, color: C.inkSoft, marginBottom: 28},
+  hintHighlight:  {color: C.teal, fontFamily: F.serif},
+  hintGotItBtn:   {width: '100%', paddingVertical: 16, borderRadius: 999, backgroundColor: C.teal, alignItems: 'center', shadowColor: C.teal, shadowOffset: {width: 0, height: 10}, shadowOpacity: 0.55, shadowRadius: 14, elevation: 6},
+  hintGotItText:  {fontFamily: F.serif, fontSize: 13, letterSpacing: 4, color: C.white},
 });
