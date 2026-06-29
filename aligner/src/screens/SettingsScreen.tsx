@@ -1,13 +1,14 @@
-import React, {useRef, useEffect} from 'react';
+import React, {useRef, useEffect, useState} from 'react';
 import {
   View,
   Text,
   StyleSheet,
   PanResponder,
   Animated,
+  Modal,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {Music, Volume2, Globe, EllipsisVertical, RotateCcw, Trophy, ChevronRight} from 'lucide-react-native';
+import {Music, Volume2, Globe, EllipsisVertical, RotateCcw, ChevronRight} from 'lucide-react-native';
 import SoundButton from '../components/SoundButton';
 import {C, F} from '../theme';
 
@@ -19,6 +20,7 @@ type Props = {
   soundOn: boolean;
   soundVolume: number;
   onSoundVolumeChange: (v: number) => void;
+  onResetProgress: () => void;
 };
 
 const SLIDER_WIDTH = 140;
@@ -201,8 +203,131 @@ function RowItem({
   );
 }
 
-export default function SettingsScreen({onClose, musicOn, musicVolume, onMusicVolumeChange, soundOn, soundVolume, onSoundVolumeChange}: Props) {
+function ResetConfirmDialog({
+  visible,
+  onCancel,
+  onConfirm,
+}: {
+  visible: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      statusBarTranslucent>
+      <View style={dlgStyles.backdrop}>
+        <View style={dlgStyles.card}>
+          <View style={dlgStyles.iconRing}>
+            <RotateCcw color={C.clay} size={22} strokeWidth={1.4} />
+          </View>
+          <Text style={dlgStyles.title}>RESET PROGRESS</Text>
+          <Text style={dlgStyles.body}>
+            Are you sure? This will delete all your progress and lock all levels.
+          </Text>
+          <SoundButton style={dlgStyles.confirmBtn} onPress={onConfirm}>
+            <Text style={dlgStyles.confirmBtnText}>YES, RESET</Text>
+          </SoundButton>
+          <SoundButton style={dlgStyles.cancelBtn} onPress={onCancel}>
+            <Text style={dlgStyles.cancelBtnText}>CANCEL</Text>
+          </SoundButton>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const dlgStyles = StyleSheet.create({
+  backdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(40, 37, 30, 0.55)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 32,
+  },
+  card: {
+    width: '100%',
+    backgroundColor: C.creamSurface,
+    borderRadius: 28,
+    paddingHorizontal: 28,
+    paddingTop: 32,
+    paddingBottom: 24,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 20},
+    shadowOpacity: 0.18,
+    shadowRadius: 30,
+    elevation: 16,
+  },
+  iconRing: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    borderWidth: 1.3,
+    borderColor: 'rgba(176, 122, 94, 0.4)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+  },
+  title: {
+    fontFamily: F.serif,
+    fontSize: 17,
+    letterSpacing: 4,
+    color: C.ink,
+    marginBottom: 12,
+  },
+  body: {
+    fontSize: 13,
+    lineHeight: 21,
+    color: C.inkSoft,
+    textAlign: 'center',
+    marginBottom: 28,
+  },
+  confirmBtn: {
+    width: '100%',
+    paddingVertical: 15,
+    borderRadius: 999,
+    backgroundColor: C.clay,
+    alignItems: 'center',
+    shadowColor: C.clay,
+    shadowOffset: {width: 0, height: 10},
+    shadowOpacity: 0.5,
+    shadowRadius: 14,
+    elevation: 6,
+    marginBottom: 12,
+  },
+  confirmBtnText: {
+    fontFamily: F.serif,
+    fontSize: 13,
+    letterSpacing: 3.5,
+    color: '#F6F2E8',
+  },
+  cancelBtn: {
+    paddingVertical: 8,
+    alignItems: 'center',
+  },
+  cancelBtnText: {
+    fontFamily: F.serif,
+    fontSize: 11,
+    letterSpacing: 2.5,
+    color: C.inkMuted,
+  },
+});
+
+export default function SettingsScreen({
+  onClose,
+  musicOn,
+  musicVolume,
+  onMusicVolumeChange,
+  soundOn,
+  soundVolume,
+  onSoundVolumeChange,
+  onResetProgress,
+}: Props) {
   const insets = useSafeAreaInsets();
+  const [confirmVisible, setConfirmVisible] = useState(false);
 
   return (
     <View style={[styles.container, {paddingTop: insets.top}]}>
@@ -241,22 +366,27 @@ export default function SettingsScreen({onClose, musicOn, musicVolume, onMusicVo
           value="English"
         />
         <RowItem icon={<EllipsisVertical color={C.teal} size={20} strokeWidth={1.4}/>} label="CREDITS" />
-        <RowItem icon={<RotateCcw color={C.teal} size={20} strokeWidth={1.4}/>} label="RESET PROGRESS" danger />
+        <RowItem
+          icon={<RotateCcw color={C.teal} size={20} strokeWidth={1.4}/>}
+          label="RESET PROGRESS"
+          danger
+          onPress={() => setConfirmVisible(true)}
+        />
       </View>
-
-      {/*
-      Achievements button
-      <SoundButton style={styles.achievementsBtn}>
-        <Trophy color={C.white} size={18} strokeWidth={1.4}/>
-        <Text style={styles.achievementsBtnText}>ACHIEVEMENTS</Text>
-      </SoundButton>
-      */}
 
       {/* Version */}
       <View style={[styles.versionArea, {paddingBottom: insets.bottom + 20}]}>
         <Text style={styles.versionText}>ALIGNER&nbsp;&nbsp;·&nbsp;&nbsp;1.0.0</Text>
       </View>
 
+      <ResetConfirmDialog
+        visible={confirmVisible}
+        onCancel={() => setConfirmVisible(false)}
+        onConfirm={() => {
+          setConfirmVisible(false);
+          onResetProgress();
+        }}
+      />
     </View>
   );
 }
@@ -388,30 +518,6 @@ const styles = StyleSheet.create({
     color: C.inkMuted,
     letterSpacing: 0.5,
   },
-  /*
-  achievementsBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 11,
-    alignSelf: 'center',
-    marginTop: 30,
-    paddingVertical: 14,
-    paddingHorizontal: 32,
-    borderRadius: 999,
-    backgroundColor: C.teal,
-    shadowColor: C.teal,
-    shadowOffset: {width: 0, height: 12},
-    shadowOpacity: 0.7,
-    shadowRadius: 12,
-    elevation: 6,
-  },
-  achievementsBtnText: {
-    fontFamily: F.serif,
-    fontSize: 13,
-    letterSpacing: 2,
-    color: '#F6F2E8',
-  },
-  */
   versionArea: {
     flex: 1,
     alignItems: 'center',

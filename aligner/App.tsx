@@ -18,17 +18,11 @@ import RepetitionCompleteScreen from './src/screens/RepetitionCompleteScreen';
 import ProportionCompleteScreen from './src/screens/ProportionCompleteScreen';
 import MovementCompleteScreen from './src/screens/MovementCompleteScreen';
 import WhiteSpaceCompleteScreen from './src/screens/WhiteSpaceCompleteScreen';
-
-const LEVEL_COMPLETE_SCREENS = [
-  EmphasisCompleteScreen,
-  BalanceAlignmentCompleteScreen,
-  ContrastCompleteScreen,
-  RepetitionCompleteScreen,
-  ProportionCompleteScreen,
-  MovementCompleteScreen,
-  WhiteSpaceCompleteScreen,
-] as const;
 import SettingsScreen from './src/screens/SettingsScreen';
+import {useMusic} from './src/hooks/useMusic';
+import {setSfxVolume} from './src/sounds/sfx';
+import {useBeginTransition, TRANSITION_CFG, type BtnCenter} from './src/hooks/useBeginTransition';
+import {C} from './src/theme';
 
 const LEVEL_SCREENS = [
   EmphasisScreen,
@@ -39,16 +33,22 @@ const LEVEL_SCREENS = [
   MovementScreen,
   WhiteSpaceScreen,
 ] as const;
-import {useMusic} from './src/hooks/useMusic';
-import {setSfxVolume} from './src/sounds/sfx';
-import {useBeginTransition, TRANSITION_CFG, type BtnCenter} from './src/hooks/useBeginTransition';
-import {C} from './src/theme';
+
+const LEVEL_COMPLETE_SCREENS = [
+  EmphasisCompleteScreen,
+  BalanceAlignmentCompleteScreen,
+  ContrastCompleteScreen,
+  RepetitionCompleteScreen,
+  ProportionCompleteScreen,
+  MovementCompleteScreen,
+  WhiteSpaceCompleteScreen,
+] as const;
 
 // ── Curtain transition config ─────────────────────────────────────────────────
 const CURTAIN = {
-  color:    C.parchment,   // solid colour that covers the screen between routes
-  coverMs:  180,           // how long it takes to cover the current screen
-  revealMs: 260,           // how long it takes to reveal the next screen
+  color:    C.parchment,
+  coverMs:  180,
+  revealMs: 260,
 } as const;
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -61,7 +61,7 @@ type Screen =
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>({name: 'home'});
-  const [completedCount, setCompletedCount] = useState(6);
+  const [completedCount, setCompletedCount] = useState(0);
   const [musicOn, setMusicOn] = useState(true);
   const [musicVolume, setMusicVolume] = useState(0.68);
   const [soundOn, setSoundOn] = useState(true);
@@ -83,10 +83,8 @@ export default function App() {
     startTransition,
   } = useBeginTransition();
 
-  // Raw setter — used only by the begin transition (its own animation layer).
   const go = useCallback((next: Screen) => setScreen(next), []);
 
-  // Curtain setter — covers the screen, swaps the route, then uncovers.
   const curtainOpacity = useRef(new Animated.Value(0)).current;
   const goFade = useCallback(
     (next: Screen) => {
@@ -127,12 +125,15 @@ export default function App() {
     setSoundOn(v > 0);
   }, []);
 
+  const handleResetProgress = useCallback(() => {
+    setCompletedCount(0);
+  }, []);
+
   return (
     <SafeAreaProvider>
       <StatusBar barStyle="dark-content" />
       <View style={styles.root}>
 
-        {/* Home — also controlled by homeOpacity during the begin transition */}
         {screen.name === 'home' && (
           <Animated.View style={[StyleSheet.absoluteFill, {opacity: homeOpacity}]}>
             <HomeScreen
@@ -144,7 +145,6 @@ export default function App() {
           </Animated.View>
         )}
 
-        {/* Journey — pre-mounted while active so the circle cross-fade has a target */}
         {(active || screen.name === 'journey') && (
           <Animated.View style={[StyleSheet.absoluteFill, {opacity: journeyOpacity}]}>
             <JourneyScreen
@@ -198,18 +198,16 @@ export default function App() {
               soundOn={soundOn}
               soundVolume={soundVolume}
               onSoundVolumeChange={handleSoundVolumeChange}
+              onResetProgress={handleResetProgress}
             />
           </View>
         )}
 
-        {/* Curtain — solid parchment overlay that covers the swap point.
-            Rendered above screens but below the begin-transition circle. */}
         <Animated.View
           pointerEvents="none"
           style={[styles.curtain, {opacity: curtainOpacity}]}
         />
 
-        {/* Begin-transition circle overlay */}
         {active && (
           <Animated.View
             pointerEvents="none"
