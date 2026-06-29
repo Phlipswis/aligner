@@ -51,6 +51,57 @@ By physically dragging the hero out of the cluster, the player experiences why i
 
 ---
 
+## Chapter II — Balance & Alignment
+
+**File:** `aligner/src/screens/BalanceAlignmentScreen.tsx`
+**Complete screen:** `aligner/src/screens/BalanceAlignmentCompleteScreen.tsx`
+
+### Design principle
+Balance is the distribution of visual weight throughout a composition. A design feels balanced when neither side of an implied axis feels heavier than the other. Alignment ensures elements are positioned intentionally so they appear connected, not randomly placed.
+
+### Shapes
+| Shape | Size | Colour | Bounding-box area (visual weight) |
+|---|---|---|---|
+| Large circle | 68 × 68 | Teal light (`C.tealLight`) | 4 624 |
+| Wide bar | 96 × 26 | Sand (`C.sand`) | 2 496 |
+| Rounded square | 52 × 52 | Dusty blue (`C.dustyBlue`) | 2 704 |
+| Triangle | 60 × 52 | Sage (`C.sage`) | 3 120 |
+| Small dot | 44 × 44 | Clay (`C.clay`) | 1 936 |
+
+Shapes vary dramatically in size so the player experiences how a single large element can outweigh several smaller ones — the core insight behind visual balance.
+
+### Starting state
+All five shapes start on the **right half** of the canvas (all `startPct.x > 0.5`). The composition is visibly lopsided from the moment the level loads.
+
+### Goal
+Drag shapes across the visible centre axis until both halves of the canvas carry roughly equal visual weight. Unlike Emphasis (one special element) or White Space (spread everything), the player must make deliberate trade-off decisions about which shapes to move — two shapes can balance three, if the two are heavy enough.
+
+### Scoring — "VISUAL BALANCE"
+```
+leftWeight  = sum of (w × h) for shapes whose centre is left of canvas midX
+rightWeight = sum of (w × h) for shapes whose centre is right of canvas midX
+total       = leftWeight + rightWeight
+imbalance   = |leftWeight − rightWeight| / total   (0 = perfect, 1 = all on one side)
+score       = round((1 − imbalance) × 100)
+```
+Score is 0 when every shape is on the same side and 100 when the weight is perfectly split.
+
+### Unlock condition (FINISH button)
+```
+isBalanced = imbalance < 0.12
+```
+The FINISH button appears when the heavier side carries less than 12% more visual weight than the lighter side — a perceptibly even distribution.
+
+### Feedback indicator — "HEAVY LEFT" / "HEAVY RIGHT"
+A chip appears at the top of the canvas on whichever side is heavier. It is labelled **HEAVY LEFT** or **HEAVY RIGHT** depending on current state. The chip disappears the moment the composition becomes balanced.
+
+A permanent dashed vertical centre line divides the canvas, giving the player a visible reference for where the axis falls.
+
+### What the player learns
+By moving shapes between halves and watching the score respond, the player learns that visual weight is proportional to size — not count. A single large shape can balance three smaller ones. The level reframes the canvas as a set of two zones that must be in equilibrium, not a free field to fill randomly.
+
+---
+
 ## Chapter VII — White Space
 
 **File:** `aligner/src/screens/WhiteSpaceScreen.tsx`
@@ -99,18 +150,17 @@ Because all shapes are equal, the player cannot solve the level by isolating one
 
 ---
 
-## Relationship between the two levels
+## Level comparison
 
-Emphasis and White Space are intentional opposites placed at opposite ends of the journey (Chapter I and Chapter VII):
+| | Emphasis (I) | Balance & Alignment (II) | White Space (VII) |
+|---|---|---|---|
+| Shape roles | 1 hero + 4 background | 5 shapes of varied size | 5 equal shapes |
+| Starting state | All clustered centre | All on the right half | All clustered centre |
+| Goal | Isolate one shape | Split weight across the centre axis | Spread all shapes apart |
+| Score metric | Hero's average distance from group | 1 − imbalance of left/right weight | Average of all 10 pair distances |
+| Unlock condition | Hero > 120 px from every other shape | imbalance < 12% | Every pair > 130 px apart |
+| Warning indicator | BLENDS IN (on hero) | HEAVY LEFT / HEAVY RIGHT (on heavy side) | TOO TIGHT (on cluster) |
+| Core lesson | One element dominates through isolation | Visual weight must be distributed evenly | Every element needs breathing room |
 
-| | Emphasis | White Space |
-|---|---|---|
-| Shape roles | 1 hero + 4 background | 5 equals |
-| Starting state | Clustered | Clustered |
-| Goal | Isolate one | Spread all |
-| Score measures | Hero's distance from the group | Average distance across all pairs |
-| Unlock condition | Hero far from every other shape | Every pair sufficiently far apart |
-| Warning indicator | BLENDS IN (on hero) | TOO TIGHT (on cluster) |
-| Core lesson | One element dominates | Every element needs room |
-
-A player who has completed Emphasis understands that a focal point needs space. White Space then reframes that insight: sometimes that space should be given to *every* element, not just one.
+### Conceptual arc
+These three levels form a triangle of complementary ideas. **Emphasis** teaches that isolation = importance. **Balance & Alignment** teaches that mass must be distributed so no side dominates. **White Space** teaches that density itself is the enemy — the solution is not rearrangement but expansion. A player who has completed all three understands that composition is about deliberate control of space, weight, and attention simultaneously.
