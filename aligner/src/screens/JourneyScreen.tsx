@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 25,
-    backgroundColor: 'rgba(255, 255, 255, 0.5)',
+    backgroundColor: 'rgb(249, 247, 244)',
     borderWidth: 1,
     borderColor: 'rgba(67, 64, 58, 0.28)',
     borderStyle: 'dashed',
