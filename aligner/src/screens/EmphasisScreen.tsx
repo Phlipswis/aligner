@@ -13,6 +13,7 @@ import {ChevronLeft, RotateCcw} from 'lucide-react-native';
 import Matter from 'matter-js';
 import {C, F} from '../theme';
 import SoundButton from '../components/SoundButton';
+import {useShakeScramble} from '../hooks/useShakeScramble';
 
 type Props = {
   onBack: () => void;
@@ -182,6 +183,8 @@ export default function EmphasisScreen({onBack, onComplete}: Props) {
     id: string; offX: number; offY: number;
     bx: number; by: number; vx: number; vy: number; t: number;
   } | null>(null);
+
+  useShakeScramble(bodiesRef, dragRef, setDraggingId);
 
   const canvasPR = useRef(
     PanResponder.create({

@@ -26,6 +26,9 @@ importers:
       react-native-safe-area-context:
         specifier: ^5.5.2
         version: 5.8.0(react-native@0.87.0-nightly-20260625-2bbd70a89(@babel/core@7.29.7)(@react-native-community/cli@20.1.0(typescript@6.0.3))(@react-native/jest-preset@0.87.0-nightly-20260625-2bbd70a89(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.87.0-nightly-20260625-2bbd70a89(@babel/core@7.29.7))(@types/react@19.2.17)(react@19.2.3))(react@19.2.3)
+      react-native-shake:
+        specifier: ^6.9.5
+        version: 6.9.5(react-native@0.87.0-nightly-20260625-2bbd70a89(@babel/core@7.29.7)(@react-native-community/cli@20.1.0(typescript@6.0.3))(@react-native/jest-preset@0.87.0-nightly-20260625-2bbd70a89(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.87.0-nightly-20260625-2bbd70a89(@babel/core@7.29.7))(@types/react@19.2.17)(react@19.2.3))(react@19.2.3)
       react-native-sound:
         specifier: ^0.13.0
         version: 0.13.0(react-native@0.87.0-nightly-20260625-2bbd70a89(@babel/core@7.29.7)(@react-native-community/cli@20.1.0(typescript@6.0.3))(@react-native/jest-preset@0.87.0-nightly-20260625-2bbd70a89(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.87.0-nightly-20260625-2bbd70a89(@babel/core@7.29.7))(@types/react@19.2.17)(react@19.2.3))(react@19.2.3)
@@ -3144,6 +3147,12 @@ packages:
 
   react-native-safe-area-context@5.8.0:
     resolution: {integrity: sha512-t+ZsAVzY/wWzzx34vqGbo3/as9EEESJdbyZNL7Yg5EYX+toYMtMqFoDDCvqZUi35eeGVsXc6pAaEk4edMwbuCQ==}
+    peerDependencies:
+      react: '*'
+      react-native: '*'
+
+  react-native-shake@6.9.5:
+    resolution: {integrity: sha512-w3IZD6TlUOYj591oXDq17t9byO13AAFEh1865YdGDBd/cndrggvsFewADZHhKHB1HGlbttiWTbPY0UCvpQoqPA==}
     peerDependencies:
       react: '*'
       react-native: '*'
@@ -7696,6 +7705,11 @@ snapshots:
   react-is@19.2.7: {}
 
   react-native-safe-area-context@5.8.0(react-native@0.87.0-nightly-20260625-2bbd70a89(@babel/core@7.29.7)(@react-native-community/cli@20.1.0(typescript@6.0.3))(@react-native/jest-preset@0.87.0-nightly-20260625-2bbd70a89(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.87.0-nightly-20260625-2bbd70a89(@babel/core@7.29.7))(@types/react@19.2.17)(react@19.2.3))(react@19.2.3):
+    dependencies:
+      react: 19.2.3
+      react-native: 0.87.0-nightly-20260625-2bbd70a89(@babel/core@7.29.7)(@react-native-community/cli@20.1.0(typescript@6.0.3))(@react-native/jest-preset@0.87.0-nightly-20260625-2bbd70a89(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.87.0-nightly-20260625-2bbd70a89(@babel/core@7.29.7))(@types/react@19.2.17)(react@19.2.3)
+
+  react-native-shake@6.9.5(react-native@0.87.0-nightly-20260625-2bbd70a89(@babel/core@7.29.7)(@react-native-community/cli@20.1.0(typescript@6.0.3))(@react-native/jest-preset@0.87.0-nightly-20260625-2bbd70a89(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.87.0-nightly-20260625-2bbd70a89(@babel/core@7.29.7))(@types/react@19.2.17)(react@19.2.3))(react@19.2.3):
     dependencies:
       react: 19.2.3
       react-native: 0.87.0-nightly-20260625-2bbd70a89(@babel/core@7.29.7)(@react-native-community/cli@20.1.0(typescript@6.0.3))(@react-native/jest-preset@0.87.0-nightly-20260625-2bbd70a89(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.87.0-nightly-20260625-2bbd70a89(@babel/core@7.29.7))(@types/react@19.2.17)(react@19.2.3)
