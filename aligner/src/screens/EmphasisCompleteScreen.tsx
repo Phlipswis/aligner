@@ -37,68 +37,28 @@ const EFFECTS = [
 
 function ShapeComposition() {
   return (
-    <View style={StyleSheet.absoluteFill}>
-      <View
-        style={{
-          position: 'absolute',
-          left: 54,
-          top: 90,
-          width: 44,
-          height: 44,
-          borderRadius: 22,
-          backgroundColor: C.tealLight,
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 280,
-          top: 74,
-          width: 0,
-          height: 0,
-          borderLeftWidth: 23,
-          borderRightWidth: 23,
-          borderBottomWidth: 44,
-          borderLeftColor: 'transparent',
-          borderRightColor: 'transparent',
-          borderBottomColor: C.sage,
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 184,
-          top: 142,
-          width: 40,
-          height: 40,
-          borderRadius: 20,
+    <View style={[StyleSheet.absoluteFill, {alignItems: 'center'}]}>
+      <View style={{width: 375, height: 220}}>
+        {/* Hero: one large dominant circle, isolated */}
+        <View style={{
+          position: 'absolute', left: 47, top: 62,
+          width: 86, height: 86, borderRadius: 43,
           backgroundColor: C.clay,
-          opacity: 0.9,
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 70,
-          top: 192,
-          width: 38,
-          height: 38,
-          borderRadius: 9,
-          backgroundColor: C.dustyBlue,
-          transform: [{rotate: '-7deg'}],
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 252,
-          top: 200,
-          width: 68,
-          height: 18,
-          borderRadius: 10,
-          backgroundColor: C.teal,
-        }}
-      />
+          shadowColor: C.clay, shadowOffset: {width: 0, height: 8},
+          shadowOpacity: 0.4, shadowRadius: 14, elevation: 6,
+        }} />
+        {/* 2×2 grid of small muted shapes on the right — clearly separated */}
+        <View style={{position: 'absolute', left: 248, top: 56, width: 28, height: 28, borderRadius: 14, backgroundColor: '#BCB4A3'}} />
+        <View style={{position: 'absolute', left: 294, top: 56, width: 28, height: 28, borderRadius: 6,  backgroundColor: '#BCB4A3'}} />
+        <View style={{position: 'absolute', left: 248, top: 100, width: 28, height: 28, borderRadius: 14, backgroundColor: '#BCB4A3'}} />
+        <View style={{
+          position: 'absolute', left: 294, top: 100,
+          width: 0, height: 0,
+          borderLeftWidth: 14, borderRightWidth: 14, borderBottomWidth: 26,
+          borderLeftColor: 'transparent', borderRightColor: 'transparent',
+          borderBottomColor: '#BCB4A3',
+        }} />
+      </View>
     </View>
   );
 }
@@ -177,7 +137,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.parchment,
   },
   compositionPanel: {
-    height: 280,
+    height: 220,
     backgroundColor: '#EFE8D9',
     overflow: 'hidden',
     flexShrink: 0,

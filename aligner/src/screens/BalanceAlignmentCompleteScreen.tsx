@@ -37,68 +37,18 @@ const EFFECTS = [
 
 function ShapeComposition() {
   return (
-    <View style={StyleSheet.absoluteFill}>
-      <View
-        style={{
-          position: 'absolute',
-          left: 54,
-          top: 90,
-          width: 44,
-          height: 44,
-          borderRadius: 22,
-          backgroundColor: C.tealLight,
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 280,
-          top: 74,
-          width: 0,
-          height: 0,
-          borderLeftWidth: 23,
-          borderRightWidth: 23,
-          borderBottomWidth: 44,
-          borderLeftColor: 'transparent',
-          borderRightColor: 'transparent',
-          borderBottomColor: C.sage,
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 184,
-          top: 142,
-          width: 40,
-          height: 40,
-          borderRadius: 20,
-          backgroundColor: C.clay,
-          opacity: 0.9,
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 70,
-          top: 192,
-          width: 38,
-          height: 38,
-          borderRadius: 9,
-          backgroundColor: C.dustyBlue,
-          transform: [{rotate: '-7deg'}],
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 252,
-          top: 200,
-          width: 68,
-          height: 18,
-          borderRadius: 10,
-          backgroundColor: C.teal,
-        }}
-      />
+    <View style={[StyleSheet.absoluteFill, {alignItems: 'center'}]}>
+      <View style={{width: 375, height: 220}}>
+        {/* Centre axis */}
+        <View style={{position: 'absolute', left: '50%', marginLeft: -1, top: 22, bottom: 0, width: 1, backgroundColor: 'rgba(67,64,58,0.12)'}} />
+        {/* Left: one large circle + one bar (heavy single side) */}
+        <View style={{position: 'absolute', left: 50, top: 42, width: 76, height: 76, borderRadius: 38, backgroundColor: C.tealLight}} />
+        <View style={{position: 'absolute', left: 52, top: 140, width: 72, height: 14, borderRadius: 7, backgroundColor: C.clay}} />
+        {/* Right: square + small circle + long bar (three together balance the one large) */}
+        <View style={{position: 'absolute', left: 222, top: 52, width: 54, height: 54, borderRadius: 13, backgroundColor: C.dustyBlue, transform: [{rotate: '7deg'}]}} />
+        <View style={{position: 'absolute', left: 286, top: 62, width: 30, height: 30, borderRadius: 15, backgroundColor: C.sage}} />
+        <View style={{position: 'absolute', left: 218, top: 140, width: 100, height: 14, borderRadius: 7, backgroundColor: C.sand}} />
+      </View>
     </View>
   );
 }
@@ -177,7 +127,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.parchment,
   },
   compositionPanel: {
-    height: 280,
+    height: 220,
     backgroundColor: '#EFE8D9',
     overflow: 'hidden',
     flexShrink: 0,

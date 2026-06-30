@@ -37,73 +37,18 @@ const EFFECTS = [
 
 function ShapeComposition() {
   return (
-    <View style={StyleSheet.absoluteFill}>
-      {/* Circle teal */}
-      <View
-        style={{
-          position: 'absolute',
-          left: 54,
-          top: 90,
-          width: 44,
-          height: 44,
-          borderRadius: 22,
-          backgroundColor: C.tealLight,
-        }}
-      />
-      {/* Triangle sage */}
-      <View
-        style={{
-          position: 'absolute',
-          left: 280,
-          top: 74,
-          width: 0,
-          height: 0,
-          borderLeftWidth: 23,
-          borderRightWidth: 23,
-          borderBottomWidth: 44,
-          borderLeftColor: 'transparent',
-          borderRightColor: 'transparent',
-          borderBottomColor: C.sage,
-        }}
-      />
-      {/* Clay circle */}
-      <View
-        style={{
-          position: 'absolute',
-          left: 184,
-          top: 142,
-          width: 40,
-          height: 40,
-          borderRadius: 20,
-          backgroundColor: C.clay,
-          opacity: 0.9,
-        }}
-      />
-      {/* Blue square */}
-      <View
-        style={{
-          position: 'absolute',
-          left: 70,
-          top: 192,
-          width: 38,
-          height: 38,
-          borderRadius: 9,
-          backgroundColor: C.dustyBlue,
-          transform: [{rotate: '-7deg'}],
-        }}
-      />
-      {/* Teal bar */}
-      <View
-        style={{
-          position: 'absolute',
-          left: 252,
-          top: 200,
-          width: 68,
-          height: 18,
-          borderRadius: 10,
+    <View style={[StyleSheet.absoluteFill, {alignItems: 'center'}]}>
+      <View style={{width: 375, height: 220}}>
+        {/* One element — perfectly centred with vast breathing room */}
+        <View style={{
+          position: 'absolute', left: 148, top: 62,
+          width: 80, height: 80, borderRadius: 40,
           backgroundColor: C.teal,
-        }}
-      />
+        }} />
+        {/* Two distant corner accents — frame the intentional emptiness */}
+        <View style={{position: 'absolute', left: 312, top: 28, width: 14, height: 14, borderRadius: 7, backgroundColor: C.tealMuted, opacity: 0.55}} />
+        <View style={{position: 'absolute', left: 34, top: 164, width: 30, height: 8, borderRadius: 4, backgroundColor: C.clay, opacity: 0.45}} />
+      </View>
     </View>
   );
 }
@@ -191,7 +136,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.parchment,
   },
   compositionPanel: {
-    height: 280,
+    height: 220,
     backgroundColor: '#EFE8D9',
     overflow: 'hidden',
     flexShrink: 0,

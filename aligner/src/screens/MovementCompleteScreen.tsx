@@ -36,69 +36,47 @@ const EFFECTS = [
 ];
 
 function ShapeComposition() {
+  const arrowColor = 'rgba(110,142,137,0.7)';
+  const WP_R = 15;
+  // 4 waypoints forming a clean Z: top-left → top-right → bottom-left → bottom-right
+  const wp = [
+    {x: 55,  y: 52},
+    {x: 320, y: 52},
+    {x: 55,  y: 161},
+    {x: 320, y: 161},
+  ];
+  const arrowPairs: [number, number][] = [[0, 1], [1, 2], [2, 3]];
   return (
-    <View style={StyleSheet.absoluteFill}>
-      <View
-        style={{
-          position: 'absolute',
-          left: 54,
-          top: 90,
-          width: 44,
-          height: 44,
-          borderRadius: 22,
-          backgroundColor: C.tealLight,
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 280,
-          top: 74,
-          width: 0,
-          height: 0,
-          borderLeftWidth: 23,
-          borderRightWidth: 23,
-          borderBottomWidth: 44,
-          borderLeftColor: 'transparent',
-          borderRightColor: 'transparent',
-          borderBottomColor: C.sage,
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 184,
-          top: 142,
-          width: 40,
-          height: 40,
-          borderRadius: 20,
-          backgroundColor: C.clay,
-          opacity: 0.9,
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 70,
-          top: 192,
-          width: 38,
-          height: 38,
-          borderRadius: 9,
-          backgroundColor: C.dustyBlue,
-          transform: [{rotate: '-7deg'}],
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 252,
-          top: 200,
-          width: 68,
-          height: 18,
-          borderRadius: 10,
-          backgroundColor: C.teal,
-        }}
-      />
+    <View style={[StyleSheet.absoluteFill, {alignItems: 'center'}]}>
+      <View style={{width: 375, height: 220}}>
+        {/* Directional arrows — same pattern as the game's hint diagram */}
+        {arrowPairs.map(([a, b], i) => {
+          const dx = wp[b].x - wp[a].x;
+          const dy = wp[b].y - wp[a].y;
+          const len = Math.sqrt(dx * dx + dy * dy);
+          const elen = Math.max(0, len - 2 * WP_R);
+          const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+          const mx = (wp[a].x + wp[b].x) / 2;
+          const my = (wp[a].y + wp[b].y) / 2;
+          return (
+            <View key={i} style={{
+              position: 'absolute',
+              left: mx - elen / 2,
+              top: my - 4,
+              width: elen,
+              height: 8,
+              transform: [{rotate: `${angle}deg`}],
+            }}>
+              <View style={{position: 'absolute', left: 4, top: 3.25, width: elen - 8, height: 1.5, backgroundColor: arrowColor}} />
+            </View>
+          );
+        })}
+        {/* Waypoint shapes at each Z corner */}
+        <View style={{position: 'absolute', left: 40, top: 37, width: 30, height: 30, borderRadius: 15, backgroundColor: C.clay}} />
+        <View style={{position: 'absolute', left: 305, top: 37, width: 30, height: 30, borderRadius: 8,  backgroundColor: C.tealLight}} />
+        <View style={{position: 'absolute', left: 40, top: 146, width: 30, height: 30, borderRadius: 15, backgroundColor: C.sage}} />
+        <View style={{position: 'absolute', left: 296, top: 152, width: 48, height: 18, borderRadius: 9,  backgroundColor: C.sand}} />
+      </View>
     </View>
   );
 }
@@ -177,7 +155,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.parchment,
   },
   compositionPanel: {
-    height: 280,
+    height: 220,
     backgroundColor: '#EFE8D9',
     overflow: 'hidden',
     flexShrink: 0,
