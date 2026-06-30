@@ -1,5 +1,5 @@
 import React, {useState, useCallback, useEffect, useRef} from 'react';
-import {Animated, StatusBar, StyleSheet, View} from 'react-native';
+import {Animated, BackHandler, StatusBar, StyleSheet, View} from 'react-native';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 
 import HomeScreen from './src/screens/HomeScreen';
@@ -105,6 +105,18 @@ export default function App() {
     },
     [curtainOpacity],
   );
+
+  useEffect(() => {
+    const handler = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (screen.name === 'home') return false;
+      if (screen.name === 'journey') { goFade({name: 'home'}); return true; }
+      if (screen.name === 'level') { goFade({name: 'journey'}); return true; }
+      if (screen.name === 'levelComplete') { goFade({name: 'journey'}); return true; }
+      if (screen.name === 'settings') { goFade(screen.from); return true; }
+      return false;
+    });
+    return () => handler.remove();
+  }, [screen, goFade]);
 
   const handleBegin = useCallback(
     (btnCenter: BtnCenter) => {
