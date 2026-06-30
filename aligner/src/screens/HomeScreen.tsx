@@ -152,11 +152,11 @@ export default function HomeScreen({onBegin, onSettings, musicOn, onMusicToggle}
       {/* Bottom nav */}
       <View style={[styles.bottomNav, {paddingBottom: insets.bottom + 16}]}>
         <SoundButton onPress={onSettings} hitSlop={{top: 12, bottom: 12, left: 20, right: 20}}>
-          <Bolt color="rgba(67, 64, 58, 0.62)" size={24} />
+          <Bolt color="rgba(67, 64, 58, 0.62)" size={22} strokeWidth={1.5} />
         </SoundButton>
         <SoundButton onPress={onMusicToggle} hitSlop={{top: 12, bottom: 12, left: 20, right: 20}}>
           <View style={styles.musicIconWrapper}>
-            <Music color="rgba(67, 64, 58, 0.62)" size={24} />
+            <Music color="rgba(67, 64, 58, 0.62)" size={22} strokeWidth={1.5} />
             {!musicOn && <View style={styles.musicStroke} />}
           </View>
         </SoundButton>
@@ -269,12 +269,12 @@ const styles = StyleSheet.create({
   },
   musicStroke: {
     position: 'absolute',
-    width: 2,
-    height: 34,
+    width: 1.5,
+    height: 30,
     backgroundColor: 'rgba(67, 64, 58, 0.62)',
     borderRadius: 1,
-    top: -5,
-    left: 11,
+    top: -4,
+    left: 10,
     transform: [{rotate: '-45deg'}],
   },
 });

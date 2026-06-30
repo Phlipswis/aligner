@@ -6,6 +6,7 @@ import {
   ScrollView,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {ChevronLeft, Bolt} from 'lucide-react-native';
 import {C, F} from '../theme';
 import SoundButton from '../components/SoundButton';
 
@@ -83,10 +84,10 @@ export default function JourneyScreen({
       {/* Header */}
       <View style={styles.header}>
         <SoundButton style={styles.iconBtn} onPress={onBack}>
-          <ChevronLeft />
+          <ChevronLeft size={20} color={C.ink80} strokeWidth={1.4} />
         </SoundButton>
         <SoundButton style={styles.iconBtn} onPress={onSettings}>
-          <GearSmall />
+          <Bolt size={20} color={C.ink80} strokeWidth={1.4} />
         </SoundButton>
       </View>
 
@@ -161,29 +162,6 @@ export default function JourneyScreen({
   );
 }
 
-function ChevronLeft() {
-  return (
-    <View style={{width: 20, height: 20, alignItems: 'center', justifyContent: 'center'}}>
-      <View style={{width: 9, height: 9, borderTopWidth: 1.5, borderLeftWidth: 1.5, borderColor: C.ink80, transform: [{rotate: '45deg'}]}} />
-    </View>
-  );
-}
-
-function GearSmall() {
-  return (
-    <View style={{width: 20, height: 20, alignItems: 'center', justifyContent: 'center'}}>
-      <View
-        style={{
-          width: 6,
-          height: 6,
-          borderRadius: 3,
-          borderWidth: 1.4,
-          borderColor: C.ink80,
-        }}
-      />
-    </View>
-  );
-}
 
 const styles = StyleSheet.create({
   container: {
