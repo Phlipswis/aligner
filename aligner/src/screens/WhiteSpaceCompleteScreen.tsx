@@ -9,6 +9,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Check} from 'lucide-react-native';
 import {C, F} from '../theme';
 import SoundButton from '../components/SoundButton';
+import {useT} from '../i18n/LanguageContext';
 
 type Props = {
   score: number;
@@ -17,23 +18,7 @@ type Props = {
   onReplay: () => void;
 };
 
-const EFFECTS = [
-  {
-    color: C.teal,
-    title: 'Clearer hierarchy',
-    body: 'Separation lets the eye group and rank elements without effort.',
-  },
-  {
-    color: C.clay,
-    title: 'Stronger focus',
-    body: 'Emptiness around an object pulls attention straight to it.',
-  },
-  {
-    color: C.dustyBlue,
-    title: 'A calmer, premium feel',
-    body: 'Generous spacing reads as considered, quiet and high-quality.',
-  },
-];
+const EFFECT_COLORS = [C.teal, C.clay, C.dustyBlue];
 
 function ShapeComposition() {
   return (
@@ -60,6 +45,7 @@ export default function WhiteSpaceCompleteScreen({
   onReplay,
 }: Props) {
   const insets = useSafeAreaInsets();
+  const t = useT('whiteSpaceComplete');
 
   return (
     <View style={[styles.container, {paddingTop: insets.top}]}>
@@ -84,27 +70,23 @@ export default function WhiteSpaceCompleteScreen({
               <View style={styles.checkCircle}>
                 <Check size={11} color="#F6F2E8" strokeWidth={2.5} />
               </View>
-              <Text style={styles.completeLabel}>LEVEL COMPLETE</Text>
+              <Text style={styles.completeLabel}>{t.levelComplete}</Text>
             </View>
-            <Text style={styles.matchScore}>{score}% MATCH</Text>
+            <Text style={styles.matchScore}>{score}{t.matchSuffix}</Text>
           </View>
 
           {/* Principle heading */}
-          <Text style={styles.principleTitle}>WHITE SPACE</Text>
+          <Text style={styles.principleTitle}>{t.principleTitle}</Text>
 
           {/* Explanation body */}
-          <Text style={styles.body}>
-            The empty area around and between elements is not wasted space. By
-            giving each shape room to breathe, the composition becomes calmer
-            and every element reads on its own.
-          </Text>
+          <Text style={styles.body}>{t.body}</Text>
 
           {/* Effects */}
-          <Text style={styles.effectsLabel}>POTENTIAL EFFECTS</Text>
+          <Text style={styles.effectsLabel}>{t.effectsLabel}</Text>
 
-          {EFFECTS.map((effect, i) => (
+          {t.effects.map((effect, i) => (
             <View key={i} style={styles.effectRow}>
-              <View style={[styles.effectDot, {backgroundColor: effect.color}]} />
+              <View style={[styles.effectDot, {backgroundColor: EFFECT_COLORS[i]}]} />
               <View style={styles.effectText}>
                 <Text style={styles.effectTitle}>{effect.title}</Text>
                 <Text style={styles.effectBody}>{effect.body}</Text>
@@ -116,11 +98,11 @@ export default function WhiteSpaceCompleteScreen({
 
           {/* CTA */}
           <SoundButton style={styles.continueBtn} onPress={onContinue}>
-            <Text style={styles.continueBtnText}>CONTINUE</Text>
+            <Text style={styles.continueBtnText}>{t.continueBtn}</Text>
           </SoundButton>
 
           <SoundButton style={styles.replayBtn} onPress={onReplay}>
-            <Text style={styles.replayBtnText}>REPLAY LEVEL</Text>
+            <Text style={styles.replayBtnText}>{t.replayBtn}</Text>
           </SoundButton>
         </ScrollView>
       </View>
@@ -162,8 +144,10 @@ const styles = StyleSheet.create({
   },
   cardHeader: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    rowGap: 4,
     marginBottom: 16,
   },
   completeBadge: {
@@ -190,6 +174,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     letterSpacing: 1.3,
     color: C.ink80,
+    marginLeft: 'auto',
   },
   principleTitle: {
     fontFamily: F.serif,

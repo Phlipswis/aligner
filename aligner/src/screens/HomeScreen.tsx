@@ -13,6 +13,7 @@ import {Music, Bolt} from 'lucide-react-native';
 import MonumentMotif from '../components/MonumentMotif';
 import SoundButton from '../components/SoundButton';
 import {C, F} from '../theme';
+import {useT} from '../i18n/LanguageContext';
 
 type Props = {
   onBegin: (center: {x: number; y: number}) => void;
@@ -90,6 +91,7 @@ function PulseRings() {
 
 export default function HomeScreen({onBegin, onSettings, musicOn, onMusicToggle}: Props) {
   const insets = useSafeAreaInsets();
+  const t = useT('home');
   const motifHeight = 520;
   const beginBtnRef = useRef<View>(null);
 
@@ -123,8 +125,8 @@ export default function HomeScreen({onBegin, onSettings, musicOn, onMusicToggle}
 
         {/* Wordmark area */}
         <View style={styles.wordmarkArea}>
-          <Text style={styles.eyebrow}>SEVEN PRINCIPLES OF DESIGN</Text>
-          <Text style={styles.wordmark}>ALIGNER</Text>
+          <Text style={styles.eyebrow}>{t.eyebrow}</Text>
+          <Text style={styles.wordmark}>{t.wordmark}</Text>
           <View style={styles.separator} />
         </View>
 
@@ -141,7 +143,7 @@ export default function HomeScreen({onBegin, onSettings, musicOn, onMusicToggle}
               style={styles.beginButton}
               onPress={handleBeginPress}
               activeOpacity={0.75}>
-              <Text style={styles.beginText}>BEGIN</Text>
+              <Text style={styles.beginText}>{t.begin}</Text>
             </SoundButton>
           </View>
         </View>

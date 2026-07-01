@@ -9,9 +9,11 @@ import {
   Modal,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {Music, Volume2, Globe, EllipsisVertical, RotateCcw, ChevronRight, Heart} from 'lucide-react-native';
+import {Music, Volume2, Globe, EllipsisVertical, RotateCcw, ChevronRight, Heart, Check} from 'lucide-react-native';
 import SoundButton from '../components/SoundButton';
 import {C, F} from '../theme';
+import {useT, useLanguage} from '../i18n/LanguageContext';
+import type {Language} from '../i18n/translations';
 
 type Props = {
   onClose: () => void;
@@ -143,6 +145,7 @@ function MusicCard({
   onMusicVolumeChange: (v: number) => void;
   onToggle: () => void;
 }) {
+  const t = useT('settings');
   return (
     <View style={styles.audioCard}>
       <SoundButton style={styles.audioIconRing} onPress={onToggle}>
@@ -151,7 +154,7 @@ function MusicCard({
           {!musicOn && <View style={styles.musicStroke} />}
         </View>
       </SoundButton>
-      <Text style={styles.audioLabel}>MUSIC</Text>
+      <Text style={styles.audioLabel}>{t.music}</Text>
       <Slider
         value={musicOn ? musicVolume : 0}
         onChange={onMusicVolumeChange}
@@ -171,6 +174,7 @@ function SoundCard({
   onSoundVolumeChange: (v: number) => void;
   onToggle: () => void;
 }) {
+  const t = useT('settings');
   return (
     <View style={styles.audioCard}>
       <SoundButton style={styles.audioIconRing} onPress={onToggle} sound="none">
@@ -179,7 +183,7 @@ function SoundCard({
           {!soundOn && <View style={styles.musicStroke} />}
         </View>
       </SoundButton>
-      <Text style={styles.audioLabel}>SOUND</Text>
+      <Text style={styles.audioLabel}>{t.sound}</Text>
       <Slider
         value={soundOn ? soundVolume : 0}
         onChange={onSoundVolumeChange}
@@ -223,6 +227,7 @@ function ResetConfirmDialog({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
+  const t = useT('settings');
   return (
     <Modal
       visible={visible}
@@ -234,15 +239,13 @@ function ResetConfirmDialog({
           <View style={dlgStyles.iconRing}>
             <RotateCcw color={C.clay} size={22} strokeWidth={1.4} />
           </View>
-          <Text style={dlgStyles.title}>RESET PROGRESS</Text>
-          <Text style={dlgStyles.body}>
-            Are you sure? This will delete all your progress and lock all levels.
-          </Text>
+          <Text style={dlgStyles.title}>{t.resetDialog.title}</Text>
+          <Text style={dlgStyles.body}>{t.resetDialog.body}</Text>
           <SoundButton style={dlgStyles.confirmBtn} onPress={onConfirm}>
-            <Text style={dlgStyles.confirmBtnText}>YES, RESET</Text>
+            <Text style={dlgStyles.confirmBtnText}>{t.resetDialog.confirm}</Text>
           </SoundButton>
           <SoundButton style={dlgStyles.cancelBtn} onPress={onCancel}>
-            <Text style={dlgStyles.cancelBtnText}>CANCEL</Text>
+            <Text style={dlgStyles.cancelBtnText}>{t.resetDialog.cancel}</Text>
           </SoundButton>
         </View>
       </View>
@@ -257,6 +260,7 @@ function CreditsDialog({
   visible: boolean;
   onClose: () => void;
 }) {
+  const t = useT('settings');
   return (
     <Modal visible={visible} transparent animationType="fade" statusBarTranslucent>
       <View style={dlgStyles.backdrop}>
@@ -264,15 +268,67 @@ function CreditsDialog({
           <View style={creditsStyles.iconRing}>
             <Heart color={C.teal} size={22} strokeWidth={1.4} />
           </View>
-          <Text style={creditsStyles.title}>ALIGNER</Text>
-          <Text style={dlgStyles.body}>made by</Text>
+          <Text style={creditsStyles.title}>{t.creditsDialog.title}</Text>
+          <Text style={dlgStyles.body}>{t.creditsDialog.madeBy}</Text>
           <View style={creditsStyles.nameList}>
             <Text style={creditsStyles.name}>Tara Detlefsen</Text>
             <Text style={creditsStyles.name}>Lara Senger</Text>
             <Text style={creditsStyles.name}>Philipp Wisser</Text>
           </View>
           <SoundButton style={creditsStyles.closeBtn} onPress={onClose}>
-            <Text style={dlgStyles.confirmBtnText}>CLOSE</Text>
+            <Text style={dlgStyles.confirmBtnText}>{t.creditsDialog.close}</Text>
+          </SoundButton>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+function LanguageDialog({
+  visible,
+  onClose,
+}: {
+  visible: boolean;
+  onClose: () => void;
+}) {
+  const t = useT('settings');
+  const {language, setLanguage} = useLanguage();
+
+  const OPTIONS: {code: Language; label: string}[] = [
+    {code: 'en', label: 'English'},
+    {code: 'de', label: 'Deutsch'},
+  ];
+
+  return (
+    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent>
+      <View style={dlgStyles.backdrop}>
+        <View style={[dlgStyles.card, {paddingBottom: 32}]}>
+          <View style={dlgStyles.iconRing}>
+            <Globe color={C.teal} size={22} strokeWidth={1.4} />
+          </View>
+          <Text style={creditsStyles.title}>{t.languageDialog.title}</Text>
+          <Text style={dlgStyles.body}>{t.languageDialog.body}</Text>
+          <View style={languageStyles.optionList}>
+            {OPTIONS.map(opt => {
+              const selected = opt.code === language;
+              return (
+                <SoundButton
+                  key={opt.code}
+                  style={[languageStyles.optionRow, selected && languageStyles.optionRowSelected]}
+                  onPress={() => setLanguage(opt.code)}
+                  activeOpacity={0.7}>
+                  <Text style={[languageStyles.optionLabel, selected && languageStyles.optionLabelSelected]}>
+                    {opt.label}
+                  </Text>
+                  <View style={[languageStyles.checkRing, selected && languageStyles.checkRingSelected]}>
+                    {selected && <Check size={12} color="#F6F2E8" strokeWidth={2.5} />}
+                  </View>
+                </SoundButton>
+              );
+            })}
+          </View>
+          <SoundButton style={creditsStyles.closeBtn} onPress={onClose}>
+            <Text style={dlgStyles.confirmBtnText}>{t.languageDialog.close}</Text>
           </SoundButton>
         </View>
       </View>
@@ -321,6 +377,51 @@ const creditsStyles = StyleSheet.create({
     shadowOpacity: 0.5,
     shadowRadius: 14,
     elevation: 6,
+  },
+});
+
+const languageStyles = StyleSheet.create({
+  optionList: {
+    width: '100%',
+    gap: 10,
+    marginBottom: 24,
+  },
+  optionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 14,
+    paddingHorizontal: 18,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: C.borderLight,
+    backgroundColor: C.parchment,
+  },
+  optionRowSelected: {
+    borderColor: 'rgba(110, 142, 137, 0.5)',
+    backgroundColor: 'rgba(110, 142, 137, 0.1)',
+  },
+  optionLabel: {
+    fontFamily: F.serif,
+    fontSize: 14,
+    letterSpacing: 1,
+    color: C.ink80,
+  },
+  optionLabelSelected: {
+    color: C.tealDeep,
+  },
+  checkRing: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 1.3,
+    borderColor: 'rgba(67, 64, 58, 0.22)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkRingSelected: {
+    borderWidth: 0,
+    backgroundColor: C.teal,
   },
 });
 
@@ -414,6 +515,10 @@ export default function SettingsScreen({
   const insets = useSafeAreaInsets();
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [creditsVisible, setCreditsVisible] = useState(false);
+  const [languageVisible, setLanguageVisible] = useState(false);
+  const t = useT('settings');
+  const {language} = useLanguage();
+  const languageLabel = language === 'de' ? 'Deutsch' : 'English';
 
   return (
     <View style={[styles.container, {paddingTop: insets.top}]}>
@@ -426,8 +531,8 @@ export default function SettingsScreen({
 
       {/* Title */}
       <View style={styles.titleArea}>
-        <Text style={styles.eyebrow}>PREFERENCES</Text>
-        <Text style={styles.title}>SETTINGS</Text>
+        <Text style={styles.eyebrow}>{t.eyebrow}</Text>
+        <Text style={styles.title}>{t.title}</Text>
       </View>
 
       {/* Audio cards */}
@@ -450,13 +555,14 @@ export default function SettingsScreen({
       <View style={styles.listSection}>
         <RowItem
           icon={<Globe color={C.teal} size={20} strokeWidth={1.4}/>}
-          label="LANGUAGE"
-          value="English"
+          label={t.language}
+          value={languageLabel}
+          onPress={() => setLanguageVisible(true)}
         />
-        <RowItem icon={<EllipsisVertical color={C.teal} size={20} strokeWidth={1.4}/>} label="CREDITS" onPress={() => setCreditsVisible(true)} />
+        <RowItem icon={<EllipsisVertical color={C.teal} size={20} strokeWidth={1.4}/>} label={t.credits} onPress={() => setCreditsVisible(true)} />
         <RowItem
           icon={<RotateCcw color={C.teal} size={20} strokeWidth={1.4}/>}
-          label="RESET PROGRESS"
+          label={t.resetProgress}
           danger
           onPress={() => setConfirmVisible(true)}
         />
@@ -464,7 +570,7 @@ export default function SettingsScreen({
 
       {/* Version */}
       <View style={[styles.versionArea, {paddingBottom: insets.bottom + 20}]}>
-        <Text style={styles.versionText}>ALIGNER&nbsp;&nbsp;·&nbsp;&nbsp;1.0.0</Text>
+        <Text style={styles.versionText}>{t.version}</Text>
       </View>
 
       <ResetConfirmDialog
@@ -478,6 +584,10 @@ export default function SettingsScreen({
       <CreditsDialog
         visible={creditsVisible}
         onClose={() => setCreditsVisible(false)}
+      />
+      <LanguageDialog
+        visible={languageVisible}
+        onClose={() => setLanguageVisible(false)}
       />
     </View>
   );

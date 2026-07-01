@@ -14,6 +14,7 @@ import Matter from 'matter-js';
 import {C, F} from '../theme';
 import SoundButton from '../components/SoundButton';
 import {useShakeScramble} from '../hooks/useShakeScramble';
+import {useT} from '../i18n/LanguageContext';
 
 type Props = {
   onBack: () => void;
@@ -142,6 +143,7 @@ function ShapeView({type, color, size, isHero}: {type: ShapeType; color: string;
 
 export default function EmphasisScreen({onBack, onComplete}: Props) {
   const insets = useSafeAreaInsets();
+  const t = useT('emphasis');
   const [canvasLayout, setCanvasLayout] = useState({width: 0, height: 0});
   const [score, setScore] = useState(0);
   const [blending, setBlending] = useState(true);
@@ -420,8 +422,8 @@ export default function EmphasisScreen({onBack, onComplete}: Props) {
           <ChevronLeft size={20} color={C.ink80} strokeWidth={1.4} />
         </SoundButton>
         <View style={styles.chapterLabel}>
-          <Text style={styles.chapterEyebrow}>CHAPTER I</Text>
-          <Text style={styles.chapterTitle}>EMPHASIS</Text>
+          <Text style={styles.chapterEyebrow}>{t.chapterEyebrow}</Text>
+          <Text style={styles.chapterTitle}>{t.chapterTitle}</Text>
         </View>
         <SoundButton style={styles.iconBtn} onPress={openHint}>
           <Text style={[styles.hintText, {fontFamily: F.serif}]}>?</Text>
@@ -430,7 +432,7 @@ export default function EmphasisScreen({onBack, onComplete}: Props) {
 
       <View style={styles.scoreMeter}>
         <View style={styles.scoreRow}>
-          <Text style={styles.scoreLabel}>FOCAL STRENGTH</Text>
+          <Text style={styles.scoreLabel}>{t.scoreLabel}</Text>
           <Text style={styles.scoreValue}>
             {score}<Text style={styles.scorePct}>%</Text>
           </Text>
@@ -477,24 +479,24 @@ export default function EmphasisScreen({onBack, onComplete}: Props) {
             ]}>
             <View style={styles.blendsInChip}>
               <View style={styles.blendsInDot} />
-              <Text style={styles.blendsInLabel}>BLENDS IN</Text>
+              <Text style={styles.blendsInLabel}>{t.blendsIn}</Text>
             </View>
           </Animated.View>
         </View>
       </View>
 
       <View style={[styles.bottomArea, {paddingBottom: insets.bottom + 16}]}>
-        <Text style={styles.hint}>Make one element stand out from the rest.</Text>
+        <Text style={styles.hint}>{t.hint}</Text>
         <View style={styles.btnRow}>
           <SoundButton style={styles.ghostBtn} onPress={handleReset}>
             <RotateCcw size={14} color={C.ink80} strokeWidth={1.4} />
-            <Text style={styles.ghostBtnText}>RESET</Text>
+            <Text style={styles.ghostBtnText}>{t.reset}</Text>
           </SoundButton>
           <Animated.View
             pointerEvents={blending ? 'none' : 'auto'}
             style={{marginLeft: finishMgn, width: finishW, overflow: 'hidden', opacity: finishOp}}>
             <SoundButton style={styles.finishBtn} onPress={handleFinish} sound="transition">
-              <Text style={styles.finishBtnText}>FINISH</Text>
+              <Text style={styles.finishBtnText}>{t.finish}</Text>
             </SoundButton>
           </Animated.View>
         </View>
@@ -531,8 +533,8 @@ export default function EmphasisScreen({onBack, onComplete}: Props) {
 
             <View style={styles.hintHeader}>
               <View>
-                <Text style={styles.hintEyebrow}>HINT</Text>
-                <Text style={styles.hintTitle}>Emphasis</Text>
+                <Text style={styles.hintEyebrow}>{t.hintSheet.eyebrow}</Text>
+                <Text style={styles.hintTitle}>{t.hintSheet.title}</Text>
               </View>
               <SoundButton style={styles.hintCloseBtn} onPress={closeHint}>
                 <CloseIcon />
@@ -557,17 +559,15 @@ export default function EmphasisScreen({onBack, onComplete}: Props) {
               </View>
             </View>
 
-            <Text style={styles.hintBody}>
-              Drag the large shape away from the cluster. Emphasis works through isolation. The focal point needs open space around it to command attention.
-            </Text>
+            <Text style={styles.hintBody}>{t.hintSheet.body}</Text>
             <Text style={styles.hintBody2}>
-              The score climbs to{' '}
-              <Text style={styles.hintHighlight}>100%</Text>
-              {' '}once the large shape is clearly separated from the rest.
+              {t.hintSheet.body2Prefix}{' '}
+              <Text style={styles.hintHighlight}>{t.hintSheet.body2Highlight}</Text>
+              {' '}{t.hintSheet.body2Suffix}
             </Text>
 
             <SoundButton style={styles.hintGotItBtn} onPress={closeHint}>
-              <Text style={styles.hintGotItText}>GOT IT</Text>
+              <Text style={styles.hintGotItText}>{t.hintSheet.gotIt}</Text>
             </SoundButton>
           </Animated.View>
         </>

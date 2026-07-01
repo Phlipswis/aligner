@@ -9,6 +9,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Check} from 'lucide-react-native';
 import {C, F} from '../theme';
 import SoundButton from '../components/SoundButton';
+import {useT} from '../i18n/LanguageContext';
 
 type Props = {
   score: number;
@@ -17,23 +18,7 @@ type Props = {
   onReplay: () => void;
 };
 
-const EFFECTS = [
-  {
-    color: C.teal,
-    title: 'Better information hierarchy',
-    body: 'Proportion tells viewers which content is primary and which is secondary.',
-  },
-  {
-    color: C.clay,
-    title: 'Easier scanning',
-    body: 'Well-proportioned layouts let users quickly find what they need.',
-  },
-  {
-    color: C.dustyBlue,
-    title: 'More engaging layouts',
-    body: 'Varied proportions create visual rhythm and prevent monotony.',
-  },
-];
+const EFFECT_COLORS = [C.teal, C.clay, C.dustyBlue];
 
 function ShapeComposition() {
   const BOTTOM = 152;
@@ -69,6 +54,7 @@ export default function ProportionCompleteScreen({
   onReplay,
 }: Props) {
   const insets = useSafeAreaInsets();
+  const t = useT('proportionComplete');
 
   return (
     <View style={[styles.container, {paddingTop: insets.top}]}>
@@ -89,23 +75,20 @@ export default function ProportionCompleteScreen({
               <View style={styles.checkCircle}>
                 <Check size={11} color="#F6F2E8" strokeWidth={2.5} />
               </View>
-              <Text style={styles.completeLabel}>LEVEL COMPLETE</Text>
+              <Text style={styles.completeLabel}>{t.levelComplete}</Text>
             </View>
-            <Text style={styles.matchScore}>{score}% MATCH</Text>
+            <Text style={styles.matchScore}>{score}{t.matchSuffix}</Text>
           </View>
 
-          <Text style={styles.principleTitle}>PROPORTION</Text>
+          <Text style={styles.principleTitle}>{t.principleTitle}</Text>
 
-          <Text style={styles.body}>
-            Size is a signal. Larger elements naturally demand more attention,
-            so proportion is how a designer communicates what matters most without needing a single word.
-          </Text>
+          <Text style={styles.body}>{t.body}</Text>
 
-          <Text style={styles.effectsLabel}>POTENTIAL EFFECTS</Text>
+          <Text style={styles.effectsLabel}>{t.effectsLabel}</Text>
 
-          {EFFECTS.map((effect, i) => (
+          {t.effects.map((effect, i) => (
             <View key={i} style={styles.effectRow}>
-              <View style={[styles.effectDot, {backgroundColor: effect.color}]} />
+              <View style={[styles.effectDot, {backgroundColor: EFFECT_COLORS[i]}]} />
               <View style={styles.effectText}>
                 <Text style={styles.effectTitle}>{effect.title}</Text>
                 <Text style={styles.effectBody}>{effect.body}</Text>
@@ -116,11 +99,11 @@ export default function ProportionCompleteScreen({
           <View style={styles.spacer} />
 
           <SoundButton style={styles.continueBtn} onPress={onContinue}>
-            <Text style={styles.continueBtnText}>CONTINUE</Text>
+            <Text style={styles.continueBtnText}>{t.continueBtn}</Text>
           </SoundButton>
 
           <SoundButton style={styles.replayBtn} onPress={onReplay}>
-            <Text style={styles.replayBtnText}>REPLAY LEVEL</Text>
+            <Text style={styles.replayBtnText}>{t.replayBtn}</Text>
           </SoundButton>
         </ScrollView>
       </View>
@@ -161,8 +144,10 @@ const styles = StyleSheet.create({
   },
   cardHeader: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    rowGap: 4,
     marginBottom: 16,
   },
   completeBadge: {
@@ -189,6 +174,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     letterSpacing: 1.3,
     color: C.ink80,
+    marginLeft: 'auto',
   },
   principleTitle: {
     fontFamily: F.serif,
