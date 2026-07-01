@@ -6,8 +6,10 @@ import {
   ScrollView,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {ChevronLeft, Bolt} from 'lucide-react-native';
 import {C, F} from '../theme';
 import SoundButton from '../components/SoundButton';
+import {useT} from '../i18n/LanguageContext';
 
 type Props = {
   onBack: () => void;
@@ -15,16 +17,6 @@ type Props = {
   onLevel: (principleIndex: number) => void;
   completedCount: number;
 };
-
-const PRINCIPLES = [
-  'EMPHASIS',
-  'BALANCE &\nALIGNMENT',
-  'CONTRAST',
-  'REPETITION',
-  'PROPORTION',
-  'MOVEMENT',
-  'WHITE SPACE',
-] as const;
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'] as const;
 
@@ -77,25 +69,26 @@ export default function JourneyScreen({
   completedCount,
 }: Props) {
   const insets = useSafeAreaInsets();
+  const t = useT('journey');
 
   return (
     <View style={[styles.container, {paddingTop: insets.top}]}>
       {/* Header */}
       <View style={styles.header}>
         <SoundButton style={styles.iconBtn} onPress={onBack}>
-          <ChevronLeft />
+          <ChevronLeft size={20} color={C.ink80} strokeWidth={1.4} />
         </SoundButton>
         <SoundButton style={styles.iconBtn} onPress={onSettings}>
-          <GearSmall />
+          <Bolt size={20} color={C.ink80} strokeWidth={1.4} />
         </SoundButton>
       </View>
 
       {/* Title */}
       <View style={styles.titleArea}>
-        <Text style={styles.eyebrow}>YOUR JOURNEY</Text>
-        <Text style={styles.title}>PRINCIPLES</Text>
+        <Text style={styles.eyebrow}>{t.eyebrow}</Text>
+        <Text style={styles.title}>{t.title}</Text>
         <Text style={styles.masteredLabel}>
-          {completedCount}&nbsp;&nbsp;OF&nbsp;&nbsp;VII&nbsp;&nbsp;MASTERED
+          {completedCount}&nbsp;&nbsp;{t.masteredOf}&nbsp;&nbsp;VII&nbsp;&nbsp;{t.masteredSuffix}
         </Text>
       </View>
 
@@ -108,8 +101,8 @@ export default function JourneyScreen({
           contentContainerStyle={styles.pathContent}
           showsVerticalScrollIndicator={false}>
 
-        {[...PRINCIPLES].map((_, idx) => idx).reverse().map(i => {
-          const principle = PRINCIPLES[i];
+        {t.principles.map((_, idx) => idx).reverse().map(i => {
+          const principle = t.principles[i];
           const state = getNodeState(i, completedCount);
           const isLeft = i % 2 === 0;
 
@@ -118,14 +111,24 @@ export default function JourneyScreen({
             : state === 'complete' ? C.teal
             : '#B0A994';
           const statusLabel =
-            state === 'complete' ? 'COMPLETE'
-            : state === 'current' ? 'CONTINUE'
-            : 'LOCKED';
+            state === 'complete' ? t.statusComplete
+            : state === 'current' ? t.statusCurrent
+            : t.statusLocked;
 
           const label = (
             <>
-              <Text style={styles.labelText}>{principle}</Text>
-              <Text style={[styles.statusText, {color: statusColor}]}>
+              <Text
+                style={styles.labelText}
+                numberOfLines={principle.includes('\n') ? 2 : 1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.6}>
+                {principle}
+              </Text>
+              <Text
+                style={[styles.statusText, {color: statusColor}]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}>
                 {statusLabel}
               </Text>
             </>
@@ -161,29 +164,6 @@ export default function JourneyScreen({
   );
 }
 
-function ChevronLeft() {
-  return (
-    <View style={{width: 20, height: 20, alignItems: 'center', justifyContent: 'center'}}>
-      <View style={{width: 9, height: 9, borderTopWidth: 1.5, borderLeftWidth: 1.5, borderColor: C.ink80, transform: [{rotate: '45deg'}]}} />
-    </View>
-  );
-}
-
-function GearSmall() {
-  return (
-    <View style={{width: 20, height: 20, alignItems: 'center', justifyContent: 'center'}}>
-      <View
-        style={{
-          width: 6,
-          height: 6,
-          borderRadius: 3,
-          borderWidth: 1.4,
-          borderColor: C.ink80,
-        }}
-      />
-    </View>
-  );
-}
 
 const styles = StyleSheet.create({
   container: {

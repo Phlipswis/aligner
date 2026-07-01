@@ -13,6 +13,7 @@ import {ChevronLeft, RotateCcw} from 'lucide-react-native';
 import Matter from 'matter-js';
 import {C, F} from '../theme';
 import SoundButton from '../components/SoundButton';
+import {useT} from '../i18n/LanguageContext';
 import {useShakeScramble} from '../hooks/useShakeScramble';
 
 type Props = {
@@ -146,6 +147,7 @@ function ShapeView({type, color, size}: {type: ShapeType; color: string; size: {
 
 export default function WhiteSpaceScreen({onBack, onComplete, principleIndex}: Props) {
   const insets = useSafeAreaInsets();
+  const t = useT('whiteSpace');
   const [canvasLayout, setCanvasLayout] = useState({width: 0, height: 0});
   const [score, setScore] = useState(0);
   const [tight, setTight] = useState(true);
@@ -446,8 +448,8 @@ export default function WhiteSpaceScreen({onBack, onComplete, principleIndex}: P
           <ChevronLeft size={20} color={C.ink80} strokeWidth={1.4} />
         </SoundButton>
         <View style={styles.chapterLabel}>
-          <Text style={styles.chapterEyebrow}>CHAPTER VII</Text>
-          <Text style={styles.chapterTitle}>WHITE SPACE</Text>
+          <Text style={styles.chapterEyebrow}>{t.chapterEyebrow}</Text>
+          <Text style={styles.chapterTitle}>{t.chapterTitle}</Text>
         </View>
         <SoundButton style={styles.iconBtn} onPress={openHint}>
           <Text style={[styles.hintText, {fontFamily: F.serif}]}>?</Text>
@@ -457,7 +459,7 @@ export default function WhiteSpaceScreen({onBack, onComplete, principleIndex}: P
       {/* Score meter */}
       <View style={styles.scoreMeter}>
         <View style={styles.scoreRow}>
-          <Text style={styles.scoreLabel}>SIMILARITY TO SOLUTION</Text>
+          <Text style={styles.scoreLabel}>{t.scoreLabel}</Text>
           <Text style={styles.scoreValue}>
             {score}<Text style={styles.scorePct}>%</Text>
           </Text>
@@ -503,7 +505,7 @@ export default function WhiteSpaceScreen({onBack, onComplete, principleIndex}: P
             ]}>
             <View style={styles.tooTightChip}>
               <View style={styles.tooTightDot} />
-              <Text style={styles.tooTightLabel}>TOO TIGHT</Text>
+              <Text style={styles.tooTightLabel}>{t.tooTight}</Text>
             </View>
           </Animated.View>
         </View>
@@ -511,17 +513,17 @@ export default function WhiteSpaceScreen({onBack, onComplete, principleIndex}: P
 
       {/* Bottom controls */}
       <View style={[styles.bottomArea, {paddingBottom: insets.bottom + 16}]}>
-        <Text style={styles.hint}>Give each element room to breathe.</Text>
+        <Text style={styles.hint}>{t.hint}</Text>
         <View style={styles.btnRow}>
           <SoundButton style={styles.ghostBtn} onPress={handleReset}>
             <RotateCcw size={14} color={C.ink80} strokeWidth={1.4} />
-            <Text style={styles.ghostBtnText}>RESET</Text>
+            <Text style={styles.ghostBtnText}>{t.reset}</Text>
           </SoundButton>
           <Animated.View
             pointerEvents={tight ? 'none' : 'auto'}
             style={{marginLeft: finishMgn, width: finishW, overflow: 'hidden', opacity: finishOp}}>
             <SoundButton style={styles.finishBtn} onPress={handleFinish} sound="transition">
-              <Text style={styles.finishBtnText}>FINISH</Text>
+              <Text style={styles.finishBtnText}>{t.finish}</Text>
             </SoundButton>
           </Animated.View>
         </View>
@@ -567,8 +569,8 @@ export default function WhiteSpaceScreen({onBack, onComplete, principleIndex}: P
 
             <View style={styles.hintHeader}>
               <View>
-                <Text style={styles.hintEyebrow}>HINT</Text>
-                <Text style={styles.hintTitle}>White Space</Text>
+                <Text style={styles.hintEyebrow}>{t.hintSheet.eyebrow}</Text>
+                <Text style={styles.hintTitle}>{t.hintSheet.title}</Text>
               </View>
               <SoundButton style={styles.hintCloseBtn} onPress={closeHint}>
                 <CloseIcon />
@@ -585,17 +587,15 @@ export default function WhiteSpaceScreen({onBack, onComplete, principleIndex}: P
               <View style={styles.hintShapeDot} />
             </View>
 
-            <Text style={styles.hintBody}>
-              Drag each shape until all five have room to breathe. No two pieces should crowd each other.
-            </Text>
+            <Text style={styles.hintBody}>{t.hintSheet.body}</Text>
             <Text style={styles.hintBody2}>
-              The score climbs to{' '}
-              <Text style={styles.hintHighlight}>100%</Text>
-              {' '}once every pair of shapes is sufficiently far apart.
+              {t.hintSheet.body2Prefix}{' '}
+              <Text style={styles.hintHighlight}>{t.hintSheet.body2Highlight}</Text>
+              {' '}{t.hintSheet.body2Suffix}
             </Text>
 
             <SoundButton style={styles.hintGotItBtn} onPress={closeHint}>
-              <Text style={styles.hintGotItText}>GOT IT</Text>
+              <Text style={styles.hintGotItText}>{t.hintSheet.gotIt}</Text>
             </SoundButton>
           </Animated.View>
         </>

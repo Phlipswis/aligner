@@ -13,6 +13,7 @@ import {ChevronLeft, RotateCcw} from 'lucide-react-native';
 import Matter from 'matter-js';
 import {C, F} from '../theme';
 import SoundButton from '../components/SoundButton';
+import {useT} from '../i18n/LanguageContext';
 import {useShakeScramble} from '../hooks/useShakeScramble';
 
 type Props = {
@@ -196,6 +197,7 @@ function ShapeView({
 
 export default function RepetitionScreen({onBack, onComplete}: Props) {
   const insets = useSafeAreaInsets();
+  const t = useT('repetition');
   const [canvasLayout, setCanvasLayout] = useState({width: 0, height: 0});
   const [score, setScore] = useState(0);
   const [isGrouped, setIsGrouped] = useState(false);
@@ -451,8 +453,8 @@ export default function RepetitionScreen({onBack, onComplete}: Props) {
           <ChevronLeft size={20} color={C.ink80} strokeWidth={1.4} />
         </SoundButton>
         <View style={styles.chapterLabel}>
-          <Text style={styles.chapterEyebrow}>CHAPTER IV</Text>
-          <Text style={styles.chapterTitle}>REPETITION</Text>
+          <Text style={styles.chapterEyebrow}>{t.chapterEyebrow}</Text>
+          <Text style={styles.chapterTitle}>{t.chapterTitle}</Text>
         </View>
         <SoundButton style={styles.iconBtn} onPress={openHint}>
           <Text style={[styles.hintQuestionMark, {fontFamily: F.serif}]}>?</Text>
@@ -461,7 +463,7 @@ export default function RepetitionScreen({onBack, onComplete}: Props) {
 
       <View style={styles.scoreMeter}>
         <View style={styles.scoreRow}>
-          <Text style={styles.scoreLabel}>PATTERN SCORE</Text>
+          <Text style={styles.scoreLabel}>{t.scoreLabel}</Text>
           <Text style={styles.scoreValue}>
             {score}<Text style={styles.scorePct}>%</Text>
           </Text>
@@ -499,7 +501,7 @@ export default function RepetitionScreen({onBack, onComplete}: Props) {
             <View style={styles.noPatternOuter}>
               <View style={styles.noPatternChip}>
                 <View style={styles.chipDot} />
-                <Text style={styles.chipLabel}>NO PATTERN</Text>
+                <Text style={styles.chipLabel}>{t.noPattern}</Text>
               </View>
             </View>
           )}
@@ -507,17 +509,17 @@ export default function RepetitionScreen({onBack, onComplete}: Props) {
       </View>
 
       <View style={[styles.bottomArea, {paddingBottom: insets.bottom + 16}]}>
-        <Text style={styles.hint}>Group each type of shape together.</Text>
+        <Text style={styles.hint}>{t.hint}</Text>
         <View style={styles.btnRow}>
           <SoundButton style={styles.ghostBtn} onPress={handleReset}>
             <RotateCcw size={14} color={C.ink80} strokeWidth={1.4} />
-            <Text style={styles.ghostBtnText}>RESET</Text>
+            <Text style={styles.ghostBtnText}>{t.reset}</Text>
           </SoundButton>
           <Animated.View
             pointerEvents={isGrouped ? 'auto' : 'none'}
             style={{marginLeft: finishMgn, width: finishW, overflow: 'hidden', opacity: finishOp}}>
             <SoundButton style={styles.finishBtn} onPress={handleFinish}>
-              <Text style={styles.finishBtnText}>FINISH</Text>
+              <Text style={styles.finishBtnText}>{t.finish}</Text>
             </SoundButton>
           </Animated.View>
         </View>
@@ -556,8 +558,8 @@ export default function RepetitionScreen({onBack, onComplete}: Props) {
 
             <View style={styles.hintHeader}>
               <View>
-                <Text style={styles.hintEyebrow}>HINT</Text>
-                <Text style={styles.hintTitle}>Repetition</Text>
+                <Text style={styles.hintEyebrow}>{t.hintSheet.eyebrow}</Text>
+                <Text style={styles.hintTitle}>{t.hintSheet.title}</Text>
               </View>
               <SoundButton style={styles.hintCloseBtn} onPress={closeHint}>
                 <CloseIcon />
@@ -568,7 +570,7 @@ export default function RepetitionScreen({onBack, onComplete}: Props) {
             <View style={styles.hintIllustration}>
               {/* Before: shapes scattered */}
               <View style={styles.hintHalf}>
-                <Text style={styles.hintHalfLabel}>SCATTERED</Text>
+                <Text style={styles.hintHalfLabel}>{t.hintSheet.scattered}</Text>
                 <View style={styles.hintScatterCanvas}>
                   <View style={[styles.hintCircle, {position: 'absolute', left: 4,  top: 8}]}  />
                   <View style={[styles.hintSquare, {position: 'absolute', left: 36, top: 4}]}  />
@@ -585,7 +587,7 @@ export default function RepetitionScreen({onBack, onComplete}: Props) {
 
               {/* After: shapes grouped by family */}
               <View style={styles.hintHalf}>
-                <Text style={styles.hintHalfLabel}>GROUPED</Text>
+                <Text style={styles.hintHalfLabel}>{t.hintSheet.grouped}</Text>
                 <View style={styles.hintGroupCanvas}>
                   {/* Circle cluster */}
                   <View style={styles.hintCircleCluster}>
@@ -603,17 +605,15 @@ export default function RepetitionScreen({onBack, onComplete}: Props) {
               </View>
             </View>
 
-            <Text style={styles.hintBody}>
-              Drag the teal circles together and the clay squares together. When the same element repeats in a cluster, the viewer recognises it as intentional that recognition is what repetition creates.
-            </Text>
+            <Text style={styles.hintBody}>{t.hintSheet.body}</Text>
             <Text style={styles.hintBody2}>
-              The score reaches{' '}
-              <Text style={styles.hintHighlight}>100%</Text>
-              {' '}when both families are tightly grouped.
+              {t.hintSheet.body2Prefix}{' '}
+              <Text style={styles.hintHighlight}>{t.hintSheet.body2Highlight}</Text>
+              {' '}{t.hintSheet.body2Suffix}
             </Text>
 
             <SoundButton style={styles.hintGotItBtn} onPress={closeHint}>
-              <Text style={styles.hintGotItText}>GOT IT</Text>
+              <Text style={styles.hintGotItText}>{t.hintSheet.gotIt}</Text>
             </SoundButton>
           </Animated.View>
         </>

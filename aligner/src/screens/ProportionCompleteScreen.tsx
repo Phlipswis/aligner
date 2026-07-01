@@ -9,6 +9,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Check} from 'lucide-react-native';
 import {C, F} from '../theme';
 import SoundButton from '../components/SoundButton';
+import {useT} from '../i18n/LanguageContext';
 
 type Props = {
   score: number;
@@ -17,88 +18,31 @@ type Props = {
   onReplay: () => void;
 };
 
-const EFFECTS = [
-  {
-    color: C.teal,
-    title: 'Better information hierarchy',
-    body: 'Proportion tells viewers which content is primary and which is secondary.',
-  },
-  {
-    color: C.clay,
-    title: 'Easier scanning',
-    body: 'Well-proportioned layouts let users quickly find what they need.',
-  },
-  {
-    color: C.dustyBlue,
-    title: 'More engaging layouts',
-    body: 'Varied proportions create visual rhythm and prevent monotony.',
-  },
-];
+const EFFECT_COLORS = [C.teal, C.clay, C.dustyBlue];
 
 function ShapeComposition() {
+  const BOTTOM = 152;
+  const circles = [
+    {left: 50,  size: 92},
+    {left: 162, size: 62},
+    {left: 244, size: 40},
+    {left: 304, size: 22},
+  ];
   return (
-    <View style={StyleSheet.absoluteFill}>
-      <View
-        style={{
-          position: 'absolute',
-          left: 54,
-          top: 90,
-          width: 44,
-          height: 44,
-          borderRadius: 22,
-          backgroundColor: C.tealLight,
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 280,
-          top: 74,
-          width: 0,
-          height: 0,
-          borderLeftWidth: 23,
-          borderRightWidth: 23,
-          borderBottomWidth: 44,
-          borderLeftColor: 'transparent',
-          borderRightColor: 'transparent',
-          borderBottomColor: C.sage,
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 184,
-          top: 142,
-          width: 40,
-          height: 40,
-          borderRadius: 20,
-          backgroundColor: C.clay,
-          opacity: 0.9,
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 70,
-          top: 192,
-          width: 38,
-          height: 38,
-          borderRadius: 9,
-          backgroundColor: C.dustyBlue,
-          transform: [{rotate: '-7deg'}],
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 252,
-          top: 200,
-          width: 68,
-          height: 18,
-          borderRadius: 10,
-          backgroundColor: C.teal,
-        }}
-      />
+    <View style={[StyleSheet.absoluteFill, {alignItems: 'center'}]}>
+      <View style={{width: 375, height: 220}}>
+        {circles.map(({left, size}) => (
+          <View key={left} style={{
+            position: 'absolute',
+            left,
+            top: BOTTOM - size,
+            width: size,
+            height: size,
+            borderRadius: size / 2,
+            backgroundColor: C.teal,
+          }} />
+        ))}
+      </View>
     </View>
   );
 }
@@ -110,6 +54,7 @@ export default function ProportionCompleteScreen({
   onReplay,
 }: Props) {
   const insets = useSafeAreaInsets();
+  const t = useT('proportionComplete');
 
   return (
     <View style={[styles.container, {paddingTop: insets.top}]}>
@@ -130,23 +75,20 @@ export default function ProportionCompleteScreen({
               <View style={styles.checkCircle}>
                 <Check size={11} color="#F6F2E8" strokeWidth={2.5} />
               </View>
-              <Text style={styles.completeLabel}>LEVEL COMPLETE</Text>
+              <Text style={styles.completeLabel}>{t.levelComplete}</Text>
             </View>
-            <Text style={styles.matchScore}>{score}% MATCH</Text>
+            <Text style={styles.matchScore}>{score}{t.matchSuffix}</Text>
           </View>
 
-          <Text style={styles.principleTitle}>PROPORTION</Text>
+          <Text style={styles.principleTitle}>{t.principleTitle}</Text>
 
-          <Text style={styles.body}>
-            Size is a signal. Larger elements naturally demand more attention,
-            so proportion is how a designer communicates what matters most without needing a single word.
-          </Text>
+          <Text style={styles.body}>{t.body}</Text>
 
-          <Text style={styles.effectsLabel}>POTENTIAL EFFECTS</Text>
+          <Text style={styles.effectsLabel}>{t.effectsLabel}</Text>
 
-          {EFFECTS.map((effect, i) => (
+          {t.effects.map((effect, i) => (
             <View key={i} style={styles.effectRow}>
-              <View style={[styles.effectDot, {backgroundColor: effect.color}]} />
+              <View style={[styles.effectDot, {backgroundColor: EFFECT_COLORS[i]}]} />
               <View style={styles.effectText}>
                 <Text style={styles.effectTitle}>{effect.title}</Text>
                 <Text style={styles.effectBody}>{effect.body}</Text>
@@ -157,11 +99,11 @@ export default function ProportionCompleteScreen({
           <View style={styles.spacer} />
 
           <SoundButton style={styles.continueBtn} onPress={onContinue}>
-            <Text style={styles.continueBtnText}>CONTINUE</Text>
+            <Text style={styles.continueBtnText}>{t.continueBtn}</Text>
           </SoundButton>
 
           <SoundButton style={styles.replayBtn} onPress={onReplay}>
-            <Text style={styles.replayBtnText}>REPLAY LEVEL</Text>
+            <Text style={styles.replayBtnText}>{t.replayBtn}</Text>
           </SoundButton>
         </ScrollView>
       </View>
@@ -176,7 +118,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.parchment,
   },
   compositionPanel: {
-    height: 280,
+    height: 220,
     backgroundColor: '#EFE8D9',
     overflow: 'hidden',
     flexShrink: 0,
@@ -202,8 +144,10 @@ const styles = StyleSheet.create({
   },
   cardHeader: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    rowGap: 4,
     marginBottom: 16,
   },
   completeBadge: {
@@ -230,6 +174,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     letterSpacing: 1.3,
     color: C.ink80,
+    marginLeft: 'auto',
   },
   principleTitle: {
     fontFamily: F.serif,

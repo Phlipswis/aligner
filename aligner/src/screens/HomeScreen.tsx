@@ -13,6 +13,7 @@ import {Music, Bolt} from 'lucide-react-native';
 import MonumentMotif from '../components/MonumentMotif';
 import SoundButton from '../components/SoundButton';
 import {C, F} from '../theme';
+import {useT} from '../i18n/LanguageContext';
 
 type Props = {
   onBegin: (center: {x: number; y: number}) => void;
@@ -27,7 +28,7 @@ const {width} = Dimensions.get('window');
 const RING = {
   count:        2,
   durationMs:   4000,                         // time for one ring to fully expand
-  maxScale:     1.5,                          // how large each ring grows (× button size)
+  maxScale:     1.40,                          // how large each ring grows (× button size)
   peakOpacity:  0.45,                         // opacity at the start of each ring
   borderWidth:  1.2,
   borderColor:  'rgba(67, 64, 58, 0.55)',     // matches button border
@@ -90,7 +91,8 @@ function PulseRings() {
 
 export default function HomeScreen({onBegin, onSettings, musicOn, onMusicToggle}: Props) {
   const insets = useSafeAreaInsets();
-  const motifHeight = 340;
+  const t = useT('home');
+  const motifHeight = 520;
   const beginBtnRef = useRef<View>(null);
 
   const handleBeginPress = () => {
@@ -123,8 +125,8 @@ export default function HomeScreen({onBegin, onSettings, musicOn, onMusicToggle}
 
         {/* Wordmark area */}
         <View style={styles.wordmarkArea}>
-          <Text style={styles.eyebrow}>SEVEN PRINCIPLES OF DESIGN</Text>
-          <Text style={styles.wordmark}>ALIGNER</Text>
+          <Text style={styles.eyebrow}>{t.eyebrow}</Text>
+          <Text style={styles.wordmark}>{t.wordmark}</Text>
           <View style={styles.separator} />
         </View>
 
@@ -141,7 +143,7 @@ export default function HomeScreen({onBegin, onSettings, musicOn, onMusicToggle}
               style={styles.beginButton}
               onPress={handleBeginPress}
               activeOpacity={0.75}>
-              <Text style={styles.beginText}>BEGIN</Text>
+              <Text style={styles.beginText}>{t.begin}</Text>
             </SoundButton>
           </View>
         </View>
@@ -152,11 +154,11 @@ export default function HomeScreen({onBegin, onSettings, musicOn, onMusicToggle}
       {/* Bottom nav */}
       <View style={[styles.bottomNav, {paddingBottom: insets.bottom + 16}]}>
         <SoundButton onPress={onSettings} hitSlop={{top: 12, bottom: 12, left: 20, right: 20}}>
-          <Bolt color="rgba(67, 64, 58, 0.62)" size={24} />
+          <Bolt color="rgba(67, 64, 58, 0.62)" size={22} strokeWidth={1.5} />
         </SoundButton>
         <SoundButton onPress={onMusicToggle} hitSlop={{top: 12, bottom: 12, left: 20, right: 20}}>
           <View style={styles.musicIconWrapper}>
-            <Music color="rgba(67, 64, 58, 0.62)" size={24} />
+            <Music color="rgba(67, 64, 58, 0.62)" size={22} strokeWidth={1.5} />
             {!musicOn && <View style={styles.musicStroke} />}
           </View>
         </SoundButton>
@@ -239,7 +241,7 @@ const styles = StyleSheet.create({
     borderRadius: 59,
     borderWidth: 1.4,
     borderColor: 'rgba(67, 64, 58, 0.45)',
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    backgroundColor: C.parchment,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -251,7 +253,7 @@ const styles = StyleSheet.create({
     color: C.ink,
   },
   spacerBottom: {
-    height: 170,
+    height: 120,
   },
   bottomNav: {
     position: 'absolute',
@@ -269,12 +271,12 @@ const styles = StyleSheet.create({
   },
   musicStroke: {
     position: 'absolute',
-    width: 2,
-    height: 34,
+    width: 1.5,
+    height: 30,
     backgroundColor: 'rgba(67, 64, 58, 0.62)',
     borderRadius: 1,
-    top: -5,
-    left: 11,
+    top: -4,
+    left: 10,
     transform: [{rotate: '-45deg'}],
   },
 });

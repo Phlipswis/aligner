@@ -14,6 +14,7 @@ import Matter from 'matter-js';
 import {C, F} from '../theme';
 import SoundButton from '../components/SoundButton';
 import {useShakeScramble} from '../hooks/useShakeScramble';
+import {useT} from '../i18n/LanguageContext';
 
 type Props = {
   onBack: () => void;
@@ -137,6 +138,7 @@ function ShapeView({type, color, size}: {type: ShapeType; color: string; size: {
 
 export default function BalanceAlignmentScreen({onBack, onComplete}: Props) {
   const insets = useSafeAreaInsets();
+  const t = useT('balance');
   const [canvasLayout, setCanvasLayout] = useState({width: 0, height: 0});
   const [score, setScore] = useState(0);
   const [unbalanced, setUnbalanced] = useState(true);
@@ -392,8 +394,8 @@ export default function BalanceAlignmentScreen({onBack, onComplete}: Props) {
           <ChevronLeft size={20} color={C.ink80} strokeWidth={1.4} />
         </SoundButton>
         <View style={styles.chapterLabel}>
-          <Text style={styles.chapterEyebrow}>CHAPTER II</Text>
-          <Text style={styles.chapterTitle}>BALANCE & ALIGNMENT</Text>
+          <Text style={styles.chapterEyebrow}>{t.chapterEyebrow}</Text>
+          <Text style={styles.chapterTitle}>{t.chapterTitle}</Text>
         </View>
         <SoundButton style={styles.iconBtn} onPress={openHint}>
           <Text style={[styles.hintText, {fontFamily: F.serif}]}>?</Text>
@@ -402,7 +404,7 @@ export default function BalanceAlignmentScreen({onBack, onComplete}: Props) {
 
       <View style={styles.scoreMeter}>
         <View style={styles.scoreRow}>
-          <Text style={styles.scoreLabel}>VISUAL BALANCE</Text>
+          <Text style={styles.scoreLabel}>{t.scoreLabel}</Text>
           <Text style={styles.scoreValue}>
             {score}<Text style={styles.scorePct}>%</Text>
           </Text>
@@ -444,7 +446,7 @@ export default function BalanceAlignmentScreen({onBack, onComplete}: Props) {
             ]}>
               <View style={styles.heavyDot} />
               <Text style={styles.heavyLabel}>
-                {heavySide === 'left' ? 'HEAVY LEFT' : 'HEAVY RIGHT'}
+                {heavySide === 'left' ? t.heavyLeft : t.heavyRight}
               </Text>
             </View>
           )}
@@ -452,17 +454,17 @@ export default function BalanceAlignmentScreen({onBack, onComplete}: Props) {
       </View>
 
       <View style={[styles.bottomArea, {paddingBottom: insets.bottom + 16}]}>
-        <Text style={styles.hint}>Distribute visual weight across the composition.</Text>
+        <Text style={styles.hint}>{t.hint}</Text>
         <View style={styles.btnRow}>
           <SoundButton style={styles.ghostBtn} onPress={handleReset}>
             <RotateCcw size={14} color={C.ink80} strokeWidth={1.4} />
-            <Text style={styles.ghostBtnText}>RESET</Text>
+            <Text style={styles.ghostBtnText}>{t.reset}</Text>
           </SoundButton>
           <Animated.View
             pointerEvents={unbalanced ? 'none' : 'auto'}
             style={{marginLeft: finishMgn, width: finishW, overflow: 'hidden', opacity: finishOp}}>
             <SoundButton style={styles.finishBtn} onPress={handleFinish}>
-              <Text style={styles.finishBtnText}>FINISH</Text>
+              <Text style={styles.finishBtnText}>{t.finish}</Text>
             </SoundButton>
           </Animated.View>
         </View>
@@ -499,8 +501,8 @@ export default function BalanceAlignmentScreen({onBack, onComplete}: Props) {
 
             <View style={styles.hintHeader}>
               <View>
-                <Text style={styles.hintEyebrow}>HINT</Text>
-                <Text style={styles.hintTitle}>Balance & Alignment</Text>
+                <Text style={styles.hintEyebrow}>{t.hintSheet.eyebrow}</Text>
+                <Text style={styles.hintTitle}>{t.hintSheet.title}</Text>
               </View>
               <SoundButton style={styles.hintCloseBtn} onPress={closeHint}>
                 <CloseIcon />
@@ -523,17 +525,15 @@ export default function BalanceAlignmentScreen({onBack, onComplete}: Props) {
               </View>
             </View>
 
-            <Text style={styles.hintBody}>
-              Drag shapes across the centre line until both sides feel equally weighted. Bigger shapes carry more visual weight. A small cluster can balance a single large form.
-            </Text>
+            <Text style={styles.hintBody}>{t.hintSheet.body}</Text>
             <Text style={styles.hintBody2}>
-              The score reaches{' '}
-              <Text style={styles.hintHighlight}>100%</Text>
-              {' '}when the left and right halves are in equilibrium.
+              {t.hintSheet.body2Prefix}{' '}
+              <Text style={styles.hintHighlight}>{t.hintSheet.body2Highlight}</Text>
+              {' '}{t.hintSheet.body2Suffix}
             </Text>
 
             <SoundButton style={styles.hintGotItBtn} onPress={closeHint}>
-              <Text style={styles.hintGotItText}>GOT IT</Text>
+              <Text style={styles.hintGotItText}>{t.hintSheet.gotIt}</Text>
             </SoundButton>
           </Animated.View>
         </>

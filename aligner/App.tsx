@@ -19,6 +19,8 @@ import ProportionCompleteScreen from './src/screens/ProportionCompleteScreen';
 import MovementCompleteScreen from './src/screens/MovementCompleteScreen';
 import WhiteSpaceCompleteScreen from './src/screens/WhiteSpaceCompleteScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
+import CongratulationsDialog from './src/components/CongratulationsDialog';
+import {LanguageProvider} from './src/i18n/LanguageContext';
 import {useMusic} from './src/hooks/useMusic';
 import {setSfxVolume} from './src/sounds/sfx';
 import {useBeginTransition, TRANSITION_CFG, type BtnCenter} from './src/hooks/useBeginTransition';
@@ -62,6 +64,7 @@ type Screen =
 export default function App() {
   const [screen, setScreen] = useState<Screen>({name: 'home'});
   const [completedCount, setCompletedCount] = useState(0);
+  const [showCongrats, setShowCongrats] = useState(false);
   const [musicOn, setMusicOn] = useState(true);
   const [musicVolume, setMusicVolume] = useState(0.68);
   const [soundOn, setSoundOn] = useState(true);
@@ -139,103 +142,115 @@ export default function App() {
 
   const handleResetProgress = useCallback(() => {
     setCompletedCount(0);
+    setShowCongrats(false);
   }, []);
 
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle="dark-content" />
-      <View style={styles.root}>
+      <LanguageProvider>
+        <StatusBar barStyle="dark-content" />
+        <View style={styles.root}>
 
-        {screen.name === 'home' && (
-          <Animated.View style={[StyleSheet.absoluteFill, {opacity: homeOpacity}]}>
-            <HomeScreen
-              onBegin={handleBegin}
-              onSettings={() => goFade({name: 'settings', from: screen})}
-              musicOn={musicOn}
-              onMusicToggle={handleMusicToggle}
-            />
-          </Animated.View>
-        )}
+          {screen.name === 'home' && (
+            <Animated.View style={[StyleSheet.absoluteFill, {opacity: homeOpacity}]}>
+              <HomeScreen
+                onBegin={handleBegin}
+                onSettings={() => goFade({name: 'settings', from: screen})}
+                musicOn={musicOn}
+                onMusicToggle={handleMusicToggle}
+              />
+            </Animated.View>
+          )}
 
-        {(active || screen.name === 'journey') && (
-          <Animated.View style={[StyleSheet.absoluteFill, {opacity: journeyOpacity}]}>
-            <JourneyScreen
-              completedCount={completedCount}
-              onBack={() => goFade({name: 'home'})}
-              onSettings={() => goFade({name: 'settings', from: screen})}
-              onLevel={i => goFade({name: 'level', principleIndex: i})}
-            />
-          </Animated.View>
-        )}
+          {(active || screen.name === 'journey') && (
+            <Animated.View style={[StyleSheet.absoluteFill, {opacity: journeyOpacity}]}>
+              <JourneyScreen
+                completedCount={completedCount}
+                onBack={() => goFade({name: 'home'})}
+                onSettings={() => goFade({name: 'settings', from: screen})}
+                onLevel={i => goFade({name: 'level', principleIndex: i})}
+              />
+            </Animated.View>
+          )}
 
-        {screen.name === 'level' && (() => {
-          const LevelScreen = LEVEL_SCREENS[screen.principleIndex] ?? WhiteSpaceScreen;
-          return (
+          {screen.name === 'level' && (() => {
+            const LevelScreen = LEVEL_SCREENS[screen.principleIndex] ?? WhiteSpaceScreen;
+            return (
+              <View style={StyleSheet.absoluteFill}>
+                <LevelScreen
+                  principleIndex={screen.principleIndex}
+                  onBack={() => goFade({name: 'journey'})}
+                  onComplete={score =>
+                    goFade({name: 'levelComplete', score, principleIndex: screen.principleIndex})
+                  }
+                />
+              </View>
+            );
+          })()}
+
+          {screen.name === 'levelComplete' && (() => {
+            const LevelCompleteScreen = LEVEL_COMPLETE_SCREENS[screen.principleIndex] ?? WhiteSpaceCompleteScreen;
+            return (
+              <View style={StyleSheet.absoluteFill}>
+                <LevelCompleteScreen
+                  score={screen.score}
+                  principleIndex={screen.principleIndex}
+                  onContinue={() => {
+                    const justMastered = screen.principleIndex + 1;
+                    setCompletedCount(c => Math.max(c, justMastered));
+                    goFade({name: 'journey'});
+                    if (justMastered >= LEVEL_COMPLETE_SCREENS.length) {
+                      setShowCongrats(true);
+                    }
+                  }}
+                  onReplay={() => goFade({name: 'level', principleIndex: screen.principleIndex})}
+                />
+              </View>
+            );
+          })()}
+
+          {screen.name === 'settings' && (
             <View style={StyleSheet.absoluteFill}>
-              <LevelScreen
-                principleIndex={screen.principleIndex}
-                onBack={() => goFade({name: 'journey'})}
-                onComplete={score =>
-                  goFade({name: 'levelComplete', score, principleIndex: screen.principleIndex})
-                }
+              <SettingsScreen
+                onClose={() => goFade(screen.from)}
+                musicOn={musicOn}
+                musicVolume={musicVolume}
+                onMusicVolumeChange={handleMusicVolumeChange}
+                soundOn={soundOn}
+                soundVolume={soundVolume}
+                onSoundVolumeChange={handleSoundVolumeChange}
+                onResetProgress={handleResetProgress}
               />
             </View>
-          );
-        })()}
+          )}
 
-        {screen.name === 'levelComplete' && (() => {
-          const LevelCompleteScreen = LEVEL_COMPLETE_SCREENS[screen.principleIndex] ?? WhiteSpaceCompleteScreen;
-          return (
-            <View style={StyleSheet.absoluteFill}>
-              <LevelCompleteScreen
-                score={screen.score}
-                principleIndex={screen.principleIndex}
-                onContinue={() => {
-                  setCompletedCount(c => Math.max(c, screen.principleIndex + 1));
-                  goFade({name: 'journey'});
-                }}
-                onReplay={() => goFade({name: 'level', principleIndex: screen.principleIndex})}
-              />
-            </View>
-          );
-        })()}
-
-        {screen.name === 'settings' && (
-          <View style={StyleSheet.absoluteFill}>
-            <SettingsScreen
-              onClose={() => goFade(screen.from)}
-              musicOn={musicOn}
-              musicVolume={musicVolume}
-              onMusicVolumeChange={handleMusicVolumeChange}
-              soundOn={soundOn}
-              soundVolume={soundVolume}
-              onSoundVolumeChange={handleSoundVolumeChange}
-              onResetProgress={handleResetProgress}
-            />
-          </View>
-        )}
-
-        <Animated.View
-          pointerEvents="none"
-          style={[styles.curtain, {opacity: curtainOpacity}]}
-        />
-
-        {active && (
           <Animated.View
             pointerEvents="none"
-            style={[
-              styles.circle,
-              {
-                left:    center.x - TRANSITION_CFG.circleSize / 2,
-                top:     center.y - TRANSITION_CFG.circleSize / 2,
-                opacity: circleOpacity,
-                transform: [{scale: circleScale}],
-              },
-            ]}
+            style={[styles.curtain, {opacity: curtainOpacity}]}
           />
-        )}
 
-      </View>
+          {active && (
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                styles.circle,
+                {
+                  left:    center.x - TRANSITION_CFG.circleSize / 2,
+                  top:     center.y - TRANSITION_CFG.circleSize / 2,
+                  opacity: circleOpacity,
+                  transform: [{scale: circleScale}],
+                },
+              ]}
+            />
+          )}
+
+          <CongratulationsDialog
+            visible={showCongrats}
+            onClose={() => setShowCongrats(false)}
+          />
+
+        </View>
+      </LanguageProvider>
     </SafeAreaProvider>
   );
 }

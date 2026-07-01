@@ -13,6 +13,7 @@ import {ChevronLeft, RotateCcw} from 'lucide-react-native';
 import Matter from 'matter-js';
 import {C, F} from '../theme';
 import SoundButton from '../components/SoundButton';
+import {useT} from '../i18n/LanguageContext';
 import {useShakeScramble} from '../hooks/useShakeScramble';
 
 type Props = {
@@ -174,6 +175,7 @@ function ShapeView({
 
 export default function ProportionScreen({onBack, onComplete}: Props) {
   const insets = useSafeAreaInsets();
+  const t = useT('proportion');
   const [canvasLayout, setCanvasLayout] = useState({width: 0, height: 0});
   const [score, setScore] = useState(0);
   const [isOrdered, setIsOrdered] = useState(false);
@@ -429,8 +431,8 @@ export default function ProportionScreen({onBack, onComplete}: Props) {
           <ChevronLeft size={20} color={C.ink80} strokeWidth={1.4} />
         </SoundButton>
         <View style={styles.chapterLabel}>
-          <Text style={styles.chapterEyebrow}>CHAPTER V</Text>
-          <Text style={styles.chapterTitle}>PROPORTION</Text>
+          <Text style={styles.chapterEyebrow}>{t.chapterEyebrow}</Text>
+          <Text style={styles.chapterTitle}>{t.chapterTitle}</Text>
         </View>
         <SoundButton style={styles.iconBtn} onPress={openHint}>
           <Text style={[styles.hintText, {fontFamily: F.serif}]}>?</Text>
@@ -439,7 +441,7 @@ export default function ProportionScreen({onBack, onComplete}: Props) {
 
       <View style={styles.scoreMeter}>
         <View style={styles.scoreRow}>
-          <Text style={styles.scoreLabel}>HIERARCHY SCORE</Text>
+          <Text style={styles.scoreLabel}>{t.scoreLabel}</Text>
           <Text style={styles.scoreValue}>
             {score}<Text style={styles.scorePct}>%</Text>
           </Text>
@@ -477,7 +479,7 @@ export default function ProportionScreen({onBack, onComplete}: Props) {
             <View style={styles.noHierarchyOuter}>
               <View style={styles.noHierarchyChip}>
                 <View style={styles.chipDot} />
-                <Text style={styles.chipLabel}>NO HIERARCHY</Text>
+                <Text style={styles.chipLabel}>{t.noHierarchy}</Text>
               </View>
             </View>
           )}
@@ -485,17 +487,17 @@ export default function ProportionScreen({onBack, onComplete}: Props) {
       </View>
 
       <View style={[styles.bottomArea, {paddingBottom: insets.bottom + 16}]}>
-        <Text style={styles.hint}>Place the largest shape at the top, smallest at the bottom.</Text>
+        <Text style={styles.hint}>{t.hint}</Text>
         <View style={styles.btnRow}>
           <SoundButton style={styles.ghostBtn} onPress={handleReset}>
             <RotateCcw size={14} color={C.ink80} strokeWidth={1.4} />
-            <Text style={styles.ghostBtnText}>RESET</Text>
+            <Text style={styles.ghostBtnText}>{t.reset}</Text>
           </SoundButton>
           <Animated.View
             pointerEvents={isOrdered ? 'auto' : 'none'}
             style={{marginLeft: finishMgn, width: finishW, overflow: 'hidden', opacity: finishOp}}>
             <SoundButton style={styles.finishBtn} onPress={handleFinish}>
-              <Text style={styles.finishBtnText}>FINISH</Text>
+              <Text style={styles.finishBtnText}>{t.finish}</Text>
             </SoundButton>
           </Animated.View>
         </View>
@@ -534,8 +536,8 @@ export default function ProportionScreen({onBack, onComplete}: Props) {
 
             <View style={styles.hintHeader}>
               <View>
-                <Text style={styles.hintEyebrow}>HINT</Text>
-                <Text style={styles.hintTitle}>Proportion</Text>
+                <Text style={styles.hintEyebrow}>{t.hintSheet.eyebrow}</Text>
+                <Text style={styles.hintTitle}>{t.hintSheet.title}</Text>
               </View>
               <SoundButton style={styles.hintCloseBtn} onPress={closeHint}>
                 <CloseIcon />
@@ -559,23 +561,21 @@ export default function ProportionScreen({onBack, onComplete}: Props) {
                 <View style={styles.hintQui} />
               </View>
               <View style={styles.hintLabels}>
-                <Text style={styles.hintRankLabel}>Most important</Text>
+                <Text style={styles.hintRankLabel}>{t.hintSheet.mostImportant}</Text>
                 <View style={styles.hintLabelSpacer} />
-                <Text style={styles.hintRankLabel}>Least important</Text>
+                <Text style={styles.hintRankLabel}>{t.hintSheet.leastImportant}</Text>
               </View>
             </View>
 
-            <Text style={styles.hintBody}>
-              Larger shapes carry more visual weight. The viewer looks at them first. Drag the biggest shape to the top and arrange each one below in descending size.
-            </Text>
+            <Text style={styles.hintBody}>{t.hintSheet.body}</Text>
             <Text style={styles.hintBody2}>
-              The score reaches{' '}
-              <Text style={styles.hintHighlight}>100%</Text>
-              {' '}when every shape is above all smaller shapes in the canvas.
+              {t.hintSheet.body2Prefix}{' '}
+              <Text style={styles.hintHighlight}>{t.hintSheet.body2Highlight}</Text>
+              {' '}{t.hintSheet.body2Suffix}
             </Text>
 
             <SoundButton style={styles.hintGotItBtn} onPress={closeHint}>
-              <Text style={styles.hintGotItText}>GOT IT</Text>
+              <Text style={styles.hintGotItText}>{t.hintSheet.gotIt}</Text>
             </SoundButton>
           </Animated.View>
         </>

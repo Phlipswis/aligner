@@ -9,6 +9,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Check} from 'lucide-react-native';
 import {C, F} from '../theme';
 import SoundButton from '../components/SoundButton';
+import {useT} from '../i18n/LanguageContext';
 
 type Props = {
   score: number;
@@ -17,88 +18,32 @@ type Props = {
   onReplay: () => void;
 };
 
-const EFFECTS = [
-  {
-    color: C.teal,
-    title: 'Directs attention',
-    body: 'A strong focal point tells the viewer exactly where to look first.',
-  },
-  {
-    color: C.clay,
-    title: 'Improves message clarity',
-    body: 'When one element leads, the hierarchy of information becomes immediately readable.',
-  },
-  {
-    color: C.dustyBlue,
-    title: 'Strengthens calls-to-action',
-    body: 'Isolated, prominent elements drive higher click-through and engagement rates.',
-  },
-];
+const EFFECT_COLORS = [C.teal, C.clay, C.dustyBlue];
 
 function ShapeComposition() {
   return (
-    <View style={StyleSheet.absoluteFill}>
-      <View
-        style={{
-          position: 'absolute',
-          left: 54,
-          top: 90,
-          width: 44,
-          height: 44,
-          borderRadius: 22,
-          backgroundColor: C.tealLight,
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 280,
-          top: 74,
-          width: 0,
-          height: 0,
-          borderLeftWidth: 23,
-          borderRightWidth: 23,
-          borderBottomWidth: 44,
-          borderLeftColor: 'transparent',
-          borderRightColor: 'transparent',
-          borderBottomColor: C.sage,
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 184,
-          top: 142,
-          width: 40,
-          height: 40,
-          borderRadius: 20,
+    <View style={[StyleSheet.absoluteFill, {alignItems: 'center'}]}>
+      <View style={{width: 375, height: 220}}>
+        {/* Hero: one large dominant circle, isolated */}
+        <View style={{
+          position: 'absolute', left: 47, top: 62,
+          width: 86, height: 86, borderRadius: 43,
           backgroundColor: C.clay,
-          opacity: 0.9,
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 70,
-          top: 192,
-          width: 38,
-          height: 38,
-          borderRadius: 9,
-          backgroundColor: C.dustyBlue,
-          transform: [{rotate: '-7deg'}],
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 252,
-          top: 200,
-          width: 68,
-          height: 18,
-          borderRadius: 10,
-          backgroundColor: C.teal,
-        }}
-      />
+          shadowColor: C.clay, shadowOffset: {width: 0, height: 8},
+          shadowOpacity: 0.4, shadowRadius: 14, elevation: 6,
+        }} />
+        {/* 2×2 grid of small muted shapes on the right — clearly separated */}
+        <View style={{position: 'absolute', left: 248, top: 69, width: 28, height: 28, borderRadius: 14, backgroundColor: '#BCB4A3'}} />
+        <View style={{position: 'absolute', left: 294, top: 69, width: 28, height: 28, borderRadius: 6,  backgroundColor: '#BCB4A3'}} />
+        <View style={{position: 'absolute', left: 248, top: 113, width: 28, height: 28, borderRadius: 14, backgroundColor: '#BCB4A3'}} />
+        <View style={{
+          position: 'absolute', left: 294, top: 113,
+          width: 0, height: 0,
+          borderLeftWidth: 14, borderRightWidth: 14, borderBottomWidth: 26,
+          borderLeftColor: 'transparent', borderRightColor: 'transparent',
+          borderBottomColor: '#BCB4A3',
+        }} />
+      </View>
     </View>
   );
 }
@@ -110,6 +55,7 @@ export default function EmphasisCompleteScreen({
   onReplay,
 }: Props) {
   const insets = useSafeAreaInsets();
+  const t = useT('emphasisComplete');
 
   return (
     <View style={[styles.container, {paddingTop: insets.top}]}>
@@ -130,24 +76,20 @@ export default function EmphasisCompleteScreen({
               <View style={styles.checkCircle}>
                 <Check size={11} color="#F6F2E8" strokeWidth={2.5} />
               </View>
-              <Text style={styles.completeLabel}>LEVEL COMPLETE</Text>
+              <Text style={styles.completeLabel}>{t.levelComplete}</Text>
             </View>
-            <Text style={styles.matchScore}>{score}% MATCH</Text>
+            <Text style={styles.matchScore}>{score}{t.matchSuffix}</Text>
           </View>
 
-          <Text style={styles.principleTitle}>EMPHASIS</Text>
+          <Text style={styles.principleTitle}>{t.principleTitle}</Text>
 
-          <Text style={styles.body}>
-            One element can speak louder than everything else. By giving a
-            single shape room to dominate, the composition gains a clear focal
-            point. The viewer knows instantly where to look.
-          </Text>
+          <Text style={styles.body}>{t.body}</Text>
 
-          <Text style={styles.effectsLabel}>POTENTIAL EFFECTS</Text>
+          <Text style={styles.effectsLabel}>{t.effectsLabel}</Text>
 
-          {EFFECTS.map((effect, i) => (
+          {t.effects.map((effect, i) => (
             <View key={i} style={styles.effectRow}>
-              <View style={[styles.effectDot, {backgroundColor: effect.color}]} />
+              <View style={[styles.effectDot, {backgroundColor: EFFECT_COLORS[i]}]} />
               <View style={styles.effectText}>
                 <Text style={styles.effectTitle}>{effect.title}</Text>
                 <Text style={styles.effectBody}>{effect.body}</Text>
@@ -158,11 +100,11 @@ export default function EmphasisCompleteScreen({
           <View style={styles.spacer} />
 
           <SoundButton style={styles.continueBtn} onPress={onContinue}>
-            <Text style={styles.continueBtnText}>CONTINUE</Text>
+            <Text style={styles.continueBtnText}>{t.continueBtn}</Text>
           </SoundButton>
 
           <SoundButton style={styles.replayBtn} onPress={onReplay}>
-            <Text style={styles.replayBtnText}>REPLAY LEVEL</Text>
+            <Text style={styles.replayBtnText}>{t.replayBtn}</Text>
           </SoundButton>
         </ScrollView>
       </View>
@@ -177,7 +119,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.parchment,
   },
   compositionPanel: {
-    height: 280,
+    height: 220,
     backgroundColor: '#EFE8D9',
     overflow: 'hidden',
     flexShrink: 0,
@@ -203,8 +145,10 @@ const styles = StyleSheet.create({
   },
   cardHeader: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    rowGap: 4,
     marginBottom: 16,
   },
   completeBadge: {
@@ -231,6 +175,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     letterSpacing: 1.3,
     color: C.ink80,
+    marginLeft: 'auto',
   },
   principleTitle: {
     fontFamily: F.serif,

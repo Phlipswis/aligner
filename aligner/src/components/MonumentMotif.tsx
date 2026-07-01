@@ -39,50 +39,47 @@ function Triangle({
   );
 }
 
+// ── Tune these three values to adjust the mountain scene ─────────────────────
+const MOUNTAIN_OFFSET_X = 41;  // shift left (−) or right (+) in dp
+const MOUNTAIN_SCALE    = 1.3; // overall size multiplier  (1.0 = original)
+const MOUNTAIN_LIFT     = 60;  // shift up (+) or down (−) in dp
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Apex x-positions on the 390dp reference canvas.
+// APEX_TALL sits at screen centre when MOUNTAIN_OFFSET_X = 0.
+const APEX_BACK  = 110;
+const APEX_TALL  = 195;
+const APEX_FRONT = 155;
+const APEX_RIGHT = 275;
+
 export default function MonumentMotif({containerWidth, containerHeight}: Props) {
   const scale = containerWidth / 390;
   const H = containerHeight;
+  const S = MOUNTAIN_SCALE;
+  const ox   = Math.round(MOUNTAIN_OFFSET_X * scale);
+  const lift = Math.round(MOUNTAIN_LIFT * scale);
+
+  // cx: left edge of the border-box so the visual apex lands at apexX
+  const cx = (apexX: number, baseW: number) =>
+    Math.round((apexX - (baseW * S) / 2) * scale) + ox;
+  const w  = (bw: number) => Math.round(bw * S * scale);
+  // apex moves up by lift; base height increases by the same amount so the
+  // base stays anchored at y=H (the screen bottom edge).
+  const ay = (bh: number) => H - Math.round(bh * S * scale) - lift;
+  const th = (bh: number) => Math.round(bh * S * scale) + lift;
 
   return (
     <View style={[StyleSheet.absoluteFill, {overflow: 'hidden'}]}>
-      {/* Back-left pale triangle */}
-      <Triangle
-        cx={Math.round(186 * scale)}
-        apexY={H - Math.round(256 * scale)}
-        width={Math.round(300 * scale)}
-        height={Math.round(256 * scale)}
-        color={C.tealMuted}
-      />
-      {/* Tall center triangle */}
-      <Triangle
-        cx={Math.round(275 * scale)}
-        apexY={H - Math.round(300 * scale)}
-        width={Math.round(250 * scale)}
-        height={Math.round(300 * scale)}
-        color={C.tealPale}
-      />
-      {/* Wide front-left triangle */}
-      <Triangle
-        cx={Math.round(138 * scale)}
-        apexY={H - Math.round(214 * scale)}
-        width={Math.round(344 * scale)}
-        height={Math.round(214 * scale)}
-        color={C.tealLight}
-      />
-      {/* Front-right short triangle */}
-      <Triangle
-        cx={Math.round(314 * scale)}
-        apexY={H - Math.round(158 * scale)}
-        width={Math.round(140 * scale)}
-        height={Math.round(158 * scale)}
-        color={C.teal}
-      />
-      {/* Clay diamond above the peak */}
+      <Triangle cx={cx(APEX_BACK,  300)} apexY={ay(256)} width={w(300)} height={th(256)} color={C.tealMuted}  />
+      <Triangle cx={cx(APEX_TALL,  250)} apexY={ay(300)} width={w(250)} height={th(300)} color={C.tealPale}   />
+      <Triangle cx={cx(APEX_FRONT, 344)} apexY={ay(214)} width={w(344)} height={th(214)} color={C.tealLight}  />
+      <Triangle cx={cx(APEX_RIGHT, 140)} apexY={ay(158)} width={w(140)} height={th(158)} color={C.teal}       />
+      {/* Clay diamond at the main peak apex */}
       <View
         style={{
           position: 'absolute',
-          left: Math.round(275 * scale) - 8,
-          bottom: Math.round(286 * scale),
+          left: Math.round(APEX_TALL * scale) - 8 + ox,
+          bottom: Math.round((300 * S + 25) * scale) + lift,
           width: 16,
           height: 16,
           backgroundColor: C.clay,
