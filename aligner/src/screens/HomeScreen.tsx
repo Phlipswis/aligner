@@ -27,7 +27,7 @@ const {width} = Dimensions.get('window');
 const RING = {
   count:        2,
   durationMs:   4000,                         // time for one ring to fully expand
-  maxScale:     1.5,                          // how large each ring grows (× button size)
+  maxScale:     1.40,                          // how large each ring grows (× button size)
   peakOpacity:  0.45,                         // opacity at the start of each ring
   borderWidth:  1.2,
   borderColor:  'rgba(67, 64, 58, 0.55)',     // matches button border
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
     borderRadius: 59,
     borderWidth: 1.4,
     borderColor: 'rgba(67, 64, 58, 0.45)',
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    backgroundColor: C.parchment,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -48,11 +48,11 @@ function ShapeComposition() {
           shadowOpacity: 0.4, shadowRadius: 14, elevation: 6,
         }} />
         {/* 2×2 grid of small muted shapes on the right — clearly separated */}
-        <View style={{position: 'absolute', left: 248, top: 56, width: 28, height: 28, borderRadius: 14, backgroundColor: '#BCB4A3'}} />
-        <View style={{position: 'absolute', left: 294, top: 56, width: 28, height: 28, borderRadius: 6,  backgroundColor: '#BCB4A3'}} />
-        <View style={{position: 'absolute', left: 248, top: 100, width: 28, height: 28, borderRadius: 14, backgroundColor: '#BCB4A3'}} />
+        <View style={{position: 'absolute', left: 248, top: 69, width: 28, height: 28, borderRadius: 14, backgroundColor: '#BCB4A3'}} />
+        <View style={{position: 'absolute', left: 294, top: 69, width: 28, height: 28, borderRadius: 6,  backgroundColor: '#BCB4A3'}} />
+        <View style={{position: 'absolute', left: 248, top: 113, width: 28, height: 28, borderRadius: 14, backgroundColor: '#BCB4A3'}} />
         <View style={{
-          position: 'absolute', left: 294, top: 100,
+          position: 'absolute', left: 294, top: 113,
           width: 0, height: 0,
           borderLeftWidth: 14, borderRightWidth: 14, borderBottomWidth: 26,
           borderLeftColor: 'transparent', borderRightColor: 'transparent',
