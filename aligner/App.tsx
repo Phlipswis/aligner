@@ -19,6 +19,7 @@ import ProportionCompleteScreen from './src/screens/ProportionCompleteScreen';
 import MovementCompleteScreen from './src/screens/MovementCompleteScreen';
 import WhiteSpaceCompleteScreen from './src/screens/WhiteSpaceCompleteScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
+import CongratulationsDialog from './src/components/CongratulationsDialog';
 import {useMusic} from './src/hooks/useMusic';
 import {setSfxVolume} from './src/sounds/sfx';
 import {useBeginTransition, TRANSITION_CFG, type BtnCenter} from './src/hooks/useBeginTransition';
@@ -62,6 +63,7 @@ type Screen =
 export default function App() {
   const [screen, setScreen] = useState<Screen>({name: 'home'});
   const [completedCount, setCompletedCount] = useState(0);
+  const [showCongrats, setShowCongrats] = useState(false);
   const [musicOn, setMusicOn] = useState(true);
   const [musicVolume, setMusicVolume] = useState(0.68);
   const [soundOn, setSoundOn] = useState(true);
@@ -139,6 +141,7 @@ export default function App() {
 
   const handleResetProgress = useCallback(() => {
     setCompletedCount(0);
+    setShowCongrats(false);
   }, []);
 
   return (
@@ -191,8 +194,12 @@ export default function App() {
                 score={screen.score}
                 principleIndex={screen.principleIndex}
                 onContinue={() => {
-                  setCompletedCount(c => Math.max(c, screen.principleIndex + 1));
+                  const justMastered = screen.principleIndex + 1;
+                  setCompletedCount(c => Math.max(c, justMastered));
                   goFade({name: 'journey'});
+                  if (justMastered >= LEVEL_COMPLETE_SCREENS.length) {
+                    setShowCongrats(true);
+                  }
                 }}
                 onReplay={() => goFade({name: 'level', principleIndex: screen.principleIndex})}
               />
@@ -234,6 +241,11 @@ export default function App() {
             ]}
           />
         )}
+
+        <CongratulationsDialog
+          visible={showCongrats}
+          onClose={() => setShowCongrats(false)}
+        />
 
       </View>
     </SafeAreaProvider>
