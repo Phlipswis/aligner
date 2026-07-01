@@ -90,7 +90,7 @@ function PulseRings() {
 
 export default function HomeScreen({onBegin, onSettings, musicOn, onMusicToggle}: Props) {
   const insets = useSafeAreaInsets();
-  const motifHeight = 340;
+  const motifHeight = 520;
   const beginBtnRef = useRef<View>(null);
 
   const handleBeginPress = () => {
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
     color: C.ink,
   },
   spacerBottom: {
-    height: 170,
+    height: 120,
   },
   bottomNav: {
     position: 'absolute',
