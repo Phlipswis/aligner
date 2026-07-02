@@ -61,7 +61,7 @@ cd aligner && pnpm lint
 1. Open Android Studio and choose **Open**, then navigate to `aligner/android/`
 2. Wait for the Gradle sync to finish
 3. In a separate terminal, start the Metro bundler: `cd aligner && pnpm start`
-4. Press **Run ▶** or `Shift+F10` to build and deploy
+4. Press **Run** or `Shift+F10` to build and deploy
 
 Make sure either an AVD is running or a physical device is connected with USB debugging on before you hit Run.
 
