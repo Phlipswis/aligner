@@ -522,7 +522,7 @@ export default function WhiteSpaceScreen({onBack, onComplete, principleIndex}: P
           <Animated.View
             pointerEvents={tight ? 'none' : 'auto'}
             style={{marginLeft: finishMgn, width: finishW, overflow: 'hidden', opacity: finishOp}}>
-            <SoundButton style={styles.finishBtn} onPress={handleFinish} sound="transition">
+            <SoundButton style={styles.finishBtn} onPress={handleFinish}>
               <Text style={styles.finishBtnText}>{t.finish}</Text>
             </SoundButton>
           </Animated.View>

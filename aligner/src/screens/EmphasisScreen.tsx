@@ -495,7 +495,7 @@ export default function EmphasisScreen({onBack, onComplete}: Props) {
           <Animated.View
             pointerEvents={blending ? 'none' : 'auto'}
             style={{marginLeft: finishMgn, width: finishW, overflow: 'hidden', opacity: finishOp}}>
-            <SoundButton style={styles.finishBtn} onPress={handleFinish} sound="transition">
+            <SoundButton style={styles.finishBtn} onPress={handleFinish}>
               <Text style={styles.finishBtnText}>{t.finish}</Text>
             </SoundButton>
           </Animated.View>
