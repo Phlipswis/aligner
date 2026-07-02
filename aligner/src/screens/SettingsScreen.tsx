@@ -26,7 +26,7 @@ type Props = {
   onResetProgress: () => void;
 };
 
-const SLIDER_WIDTH = 140;
+const THUMB_SIZE = 16;
 
 function Slider({
   value,
@@ -35,12 +35,16 @@ function Slider({
   value: number;
   onChange: (v: number) => void;
 }) {
-  const panX = useRef(new Animated.Value(value * SLIDER_WIDTH)).current;
-  const lastX = useRef(value * SLIDER_WIDTH);
-  const displayValue = useRef(value);
+  const [trackWidth, setTrackWidth] = useState(0);
+  const usableWidth = Math.max(trackWidth - THUMB_SIZE, 0);
+  const usableWidthRef = useRef(usableWidth);
+  usableWidthRef.current = usableWidth;
+
+  const panX = useRef(new Animated.Value(0)).current;
+  const lastX = useRef(0);
 
   useEffect(() => {
-    const newX = value * SLIDER_WIDTH;
+    const newX = value * usableWidth;
     lastX.current = newX;
     Animated.timing(panX, {
       toValue: newX,
@@ -48,7 +52,7 @@ function Slider({
       easing: Easing.out(Easing.quad),
       useNativeDriver: false,
     }).start();
-  }, [value, panX]);
+  }, [value, usableWidth, panX]);
 
   const panResponder = useRef(
     PanResponder.create({
@@ -63,30 +67,36 @@ function Slider({
       }),
       onPanResponderRelease: (_, g) => {
         panX.flattenOffset();
-        const raw = Math.max(0, Math.min(lastX.current + g.dx, SLIDER_WIDTH));
+        const w = usableWidthRef.current;
+        const raw = Math.max(0, Math.min(lastX.current + g.dx, w));
         panX.setValue(raw);
         lastX.current = raw;
-        displayValue.current = raw / SLIDER_WIDTH;
-        onChange(raw / SLIDER_WIDTH);
+        onChange(w > 0 ? raw / w : 0);
       },
     }),
   ).current;
 
+  const clampRange = Math.max(usableWidth, 1);
+
+  // Thumb stays within [0, usableWidth] so its 16px box never crosses the
+  // track's own edges; the fill extends to the thumb's centre.
   const fillWidth = panX.interpolate({
-    inputRange: [0, SLIDER_WIDTH],
-    outputRange: [0, SLIDER_WIDTH],
+    inputRange: [0, clampRange],
+    outputRange: [THUMB_SIZE / 2, clampRange + THUMB_SIZE / 2],
     extrapolate: 'clamp',
   });
 
   const thumbLeft = panX.interpolate({
-    inputRange: [0, SLIDER_WIDTH],
-    outputRange: [0, SLIDER_WIDTH],
+    inputRange: [0, clampRange],
+    outputRange: [0, clampRange],
     extrapolate: 'clamp',
   });
 
   return (
     <View style={slStyles.container}>
-      <View style={slStyles.track}>
+      <View
+        style={slStyles.track}
+        onLayout={e => setTrackWidth(e.nativeEvent.layout.width)}>
         <Animated.View style={[slStyles.fill, {width: fillWidth}]} />
         <Animated.View
           {...panResponder.panHandlers}
@@ -99,7 +109,7 @@ function Slider({
 
 const slStyles = StyleSheet.create({
   container: {
-    width: SLIDER_WIDTH,
+    width: '100%',
     paddingVertical: 8,
   },
   track: {
@@ -119,10 +129,9 @@ const slStyles = StyleSheet.create({
   thumb: {
     position: 'absolute',
     top: -6,
-    marginLeft: -8,
-    width: 16,
-    height: 16,
-    borderRadius: 8,
+    width: THUMB_SIZE,
+    height: THUMB_SIZE,
+    borderRadius: THUMB_SIZE / 2,
     backgroundColor: C.creamSurface,
     borderWidth: 2,
     borderColor: C.teal,

@@ -25,6 +25,7 @@ import {useMusic} from './src/hooks/useMusic';
 import {setSfxVolume} from './src/sounds/sfx';
 import {useBeginTransition, TRANSITION_CFG, type BtnCenter} from './src/hooks/useBeginTransition';
 import {C} from './src/theme';
+import {STORAGE_KEYS, loadJSON, saveJSON} from './src/storage/persistedStorage';
 
 const LEVEL_SCREENS = [
   EmphasisScreen,
@@ -69,12 +70,62 @@ export default function App() {
   const [musicVolume, setMusicVolume] = useState(0.68);
   const [soundOn, setSoundOn] = useState(true);
   const [soundVolume, setSoundVolume] = useState(0.88);
-
-  useMusic(musicOn, musicVolume);
+  const [hydrated, setHydrated] = useState(false);
+  const hydratedRef = useRef(false);
 
   useEffect(() => {
-    setSfxVolume(soundOn ? soundVolume : 0);
-  }, [soundOn, soundVolume]);
+    let cancelled = false;
+    Promise.all([
+      loadJSON(STORAGE_KEYS.completedCount, 0),
+      loadJSON(STORAGE_KEYS.musicOn, true),
+      loadJSON(STORAGE_KEYS.musicVolume, 0.68),
+      loadJSON(STORAGE_KEYS.soundOn, true),
+      loadJSON(STORAGE_KEYS.soundVolume, 0.88),
+    ]).then(([storedCompletedCount, storedMusicOn, storedMusicVolume, storedSoundOn, storedSoundVolume]) => {
+      if (cancelled) return;
+      setCompletedCount(storedCompletedCount);
+      setMusicOn(storedMusicOn);
+      setMusicVolume(storedMusicVolume);
+      setSoundOn(storedSoundOn);
+      setSoundVolume(storedSoundVolume);
+      hydratedRef.current = true;
+      setHydrated(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    saveJSON(STORAGE_KEYS.completedCount, completedCount);
+  }, [completedCount]);
+
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    saveJSON(STORAGE_KEYS.musicOn, musicOn);
+  }, [musicOn]);
+
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    saveJSON(STORAGE_KEYS.musicVolume, musicVolume);
+  }, [musicVolume]);
+
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    saveJSON(STORAGE_KEYS.soundOn, soundOn);
+  }, [soundOn]);
+
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    saveJSON(STORAGE_KEYS.soundVolume, soundVolume);
+  }, [soundVolume]);
+
+  useMusic(hydrated && musicOn, musicVolume);
+
+  useEffect(() => {
+    setSfxVolume(hydrated && soundOn ? soundVolume : 0);
+  }, [hydrated, soundOn, soundVolume]);
 
   const {
     active,
@@ -144,6 +195,8 @@ export default function App() {
     setCompletedCount(0);
     setShowCongrats(false);
   }, []);
+
+  if (!hydrated) return null;
 
   return (
     <SafeAreaProvider>

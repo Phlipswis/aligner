@@ -1,6 +1,6 @@
 # Aligner
 
-Aligner is an Android app that teaches the seven fundamental principles of visual design - not through reading, but by actually fixing things. Each level drops you into a broken layout and asks you to correct it using touch gestures. Drag elements around, pinch to resize, tap to swap colors. A live score tells you how close you are to the solution, and once you cross the threshold the principle behind it gets explained.
+Aligner is an Android app that teaches the seven fundamental principles of visual design - not through reading, but by actually fixing things. Each level drops you into a broken layout and asks you to correct it using touch gestures. A live score tells you how close you are to the solution, and once you cross the threshold the principle behind it gets explained.
 
 The seven principles covered are Emphasis, Balance & Alignment, Contrast, Repetition, Proportion, Movement, and White Space.
 

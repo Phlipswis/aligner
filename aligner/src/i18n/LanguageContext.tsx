@@ -1,6 +1,7 @@
-import React, {createContext, useContext, useMemo, useState} from 'react';
+import React, {createContext, useContext, useEffect, useMemo, useRef, useState} from 'react';
 import {I18nManager} from 'react-native';
 import {translations, Language, Translations} from './translations';
+import {STORAGE_KEYS, loadJSON, saveJSON} from '../storage/persistedStorage';
 
 type Ctx = {
   language: Language;
@@ -16,7 +17,31 @@ function getDeviceLanguage(): Language {
 
 export function LanguageProvider({children}: {children: React.ReactNode}) {
   const [language, setLanguage] = useState<Language>(getDeviceLanguage);
+  const [hydrated, setHydrated] = useState(false);
+  const hydratedRef = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadJSON<Language>(STORAGE_KEYS.language, getDeviceLanguage()).then(stored => {
+      if (cancelled) return;
+      setLanguage(stored);
+      hydratedRef.current = true;
+      setHydrated(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    saveJSON(STORAGE_KEYS.language, language);
+  }, [language]);
+
   const value = useMemo(() => ({language, setLanguage}), [language]);
+
+  if (!hydrated) return null;
+
   return (
     <LanguageContext.Provider value={value}>
       {children}
