@@ -107,4 +107,10 @@ Music: [Calming Zen by prettyjohn1](https://pixabay.com/music/meditationspiritua
 
 ---
 
+## Use of AI Tools
+
+AI tools (Claude Code with Sonnet 5) were used throughout this project's development, including for code generation, refactoring, translations, and debugging.
+
+---
+
 _University of Lübeck - Interaktive Systeme SoSe26_

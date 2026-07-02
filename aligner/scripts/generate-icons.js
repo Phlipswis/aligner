@@ -11,7 +11,7 @@ const fs = require('fs');
 
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'assets', 'icon', 'aligner_icon_1024.png');
-const IOS_ICONSET = path.join(ROOT, 'ios', 'HelloWorld', 'Images.xcassets', 'AppIcon.appiconset');
+const IOS_ICONSET = path.join(ROOT, 'ios', 'Aligner', 'Images.xcassets', 'AppIcon.appiconset');
 const ANDROID_RES = path.join(ROOT, 'android', 'app', 'src', 'main', 'res');
 
 const IOS_SPECS = [

@@ -20,7 +20,7 @@ const ROOT = path.resolve(__dirname, '..');
 const ASSETS_FONTS = path.join(ROOT, 'assets', 'fonts');
 const ANDROID_FONTS = path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'fonts');
 
-let appName = 'HelloWorld';
+let appName = 'Aligner';
 try {
   appName = JSON.parse(fs.readFileSync(path.join(ROOT, 'app.json'), 'utf8')).name;
 } catch {}
