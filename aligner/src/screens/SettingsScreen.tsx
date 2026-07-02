@@ -472,6 +472,7 @@ const dlgStyles = StyleSheet.create({
     letterSpacing: 4,
     color: C.ink,
     marginBottom: 12,
+    textAlign: 'center',
   },
   body: {
     fontSize: 13,
