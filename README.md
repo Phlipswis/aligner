@@ -1,6 +1,6 @@
 # Aligner
 
-Aligner is an Android app that teaches the seven fundamental principles of visual design - not through reading, but by actually fixing things. Each level drops you into a broken layout and asks you to correct it using touch gestures. Drag elements around, pinch to resize, tap to swap colors. A live score tells you how close you are to the solution, and once you cross the threshold the principle behind it gets explained.
+Aligner is an Android app that teaches the seven fundamental principles of visual design - not through reading, but by actually fixing things. Each level drops you into a broken layout and asks you to correct it using touch gestures. A live score tells you how close you are to the solution, and once you cross the threshold the principle behind it gets explained.
 
 The seven principles covered are Emphasis, Balance & Alignment, Contrast, Repetition, Proportion, Movement, and White Space.
 
@@ -61,7 +61,7 @@ cd aligner && pnpm lint
 1. Open Android Studio and choose **Open**, then navigate to `aligner/android/`
 2. Wait for the Gradle sync to finish
 3. In a separate terminal, start the Metro bundler: `cd aligner && pnpm start`
-4. Press **Run ▶** or `Shift+F10` to build and deploy
+4. Press **Run** or `Shift+F10` to build and deploy
 
 Make sure either an AVD is running or a physical device is connected with USB debugging on before you hit Run.
 
@@ -104,6 +104,12 @@ Music: [Calming Zen by prettyjohn1](https://pixabay.com/music/meditationspiritua
 | --------------- | ------------------------------------------------------------------------------------------------------- |
 | Button          | [Pixabay](https://pixabay.com/de/sound-effects/film-spezialeffekte-soft-app-button-tap-sound-5-547873/) |
 | Soft Transition | [Pixabay](https://pixabay.com/de/sound-effects/film-spezialeffekte-soft-transition-338894/)             |
+
+---
+
+## Use of AI Tools
+
+AI tools (Claude Code with Sonnet 5) were used throughout this project's development, including for code generation, refactoring, translations, and debugging.
 
 ---
 

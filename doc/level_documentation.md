@@ -82,9 +82,11 @@ leftWeight  = sum of (w × h) for shapes whose centre is left of canvas midX
 rightWeight = sum of (w × h) for shapes whose centre is right of canvas midX
 total       = leftWeight + rightWeight
 imbalance   = |leftWeight − rightWeight| / total   (0 = perfect, 1 = all on one side)
-score       = round((1 − imbalance) × 100)
+
+DEAD_ZONE = 0.02
+score     = round(max(0, 1 − max(0, imbalance − DEAD_ZONE)) × 100)
 ```
-Score is 0 when every shape is on the same side and 100 when the weight is perfectly split.
+Score is 0 when every shape is on the same side and 100 when the weight is within the 2% dead-zone of perfectly split. The dead-zone exists because these five discrete shape weights can't always be split exactly 50/50 — the best physically achievable split (~1.5% imbalance) still reads as 100%.
 
 ### Unlock condition (FINISH button)
 ```
@@ -93,7 +95,7 @@ isBalanced = imbalance < 0.12
 The FINISH button appears when the heavier side carries less than 12% more visual weight than the lighter side — a perceptibly even distribution.
 
 ### Feedback indicator — "HEAVY LEFT" / "HEAVY RIGHT"
-A chip appears at the top of the canvas on whichever side is heavier. It is labelled **HEAVY LEFT** or **HEAVY RIGHT** depending on current state. The chip disappears the moment the composition becomes balanced.
+A chip appears at the top of the canvas on whichever side is heavier. It is labelled **HEAVY LEFT** or **HEAVY RIGHT** depending on current state. The chip uses its own, stricter threshold than the FINISH button: it disappears once `imbalance < 0.03`, so there's a window between 3% and 12% imbalance where the chip is already gone but FINISH hasn't appeared yet.
 
 A permanent dashed vertical centre line divides the canvas, giving the player a visible reference for where the axis falls.
 
@@ -131,14 +133,15 @@ Bring each large shape close to a small shape. Contrast only reads when differen
 ### Scoring — "CONTRAST SCORE"
 ```
 SCORE_RANGE = 200
+TOUCH_DIST  = 50   (px — approx. touching distance between shapes)
 
 For each large shape L:
     d = minimum centre-to-centre distance from L to any small shape
-    contribution = max(0, 1 − d / SCORE_RANGE)
+    contribution = max(0, 1 − max(0, d − TOUCH_DIST) / SCORE_RANGE)
 
 score = round(avg(contributions for all larges) × 100)
 ```
-Score is 100% when every large shape is touching or overlapping a small one (d ≈ 0), and 0% when every large is more than 200 px from all smalls.
+Every distance up to 50 px (i.e. shapes physically touching) counts as a full 100% contribution, so the player doesn't need pixel-perfect overlap. Score falls off linearly beyond that and reaches 0% once a large shape is 250 px (50 + 200) or further from every small shape.
 
 ### Unlock condition (FINISH button)
 ```
@@ -184,17 +187,18 @@ Cluster each family together. When the teal circles form a tight group and the c
 
 ### Scoring — "PATTERN SCORE"
 ```
-IDEAL_AVG_DIST = 50 px   (shapes touching/very close)
-SCORE_FALLOFF  = 150 px  (distance from ideal at which score → 0)
+IDEAL_A       = 44 px   (family A's own diameter — circles touching)
+IDEAL_B       = 40 px   (family B's own size — squares touching)
+SCORE_FALLOFF = 150 px  (distance from ideal at which a group's score → 0)
 
-For each family G:
+For each family G (using its own IDEAL distance):
     avgDist    = average centre-to-centre distance across all pairings within G
-    groupScore = max(0, 1 − |avgDist − IDEAL_AVG_DIST| / SCORE_FALLOFF)
+    groupScore = max(0, 1 − |avgDist − IDEAL| / SCORE_FALLOFF)
 
-score = round(avg(groupScoreA, groupScoreB) × 100)
+score = isGrouped ? 100 : round(avg(groupScoreA, groupScoreB) × 100)
 ```
 
-The score peaks when same-family shapes are just touching (~44 px centre-to-centre for 44 px circles) and decreases both when they are too far apart (scattered) and when they are perfectly overlapping (stacked).
+Each family scores against its *own* natural touching distance (44 px for the 44 px circles, 40 px for the 40 px squares), not a shared constant — the score peaks when same-family shapes are just touching and decreases both when they are too far apart (scattered) and when they are perfectly overlapping (stacked). Once the FINISH condition below is met, the score is hard-clamped to 100% — otherwise physics micro-jitter would keep `avgDist` from ever landing exactly on the ideal value.
 
 ### Unlock condition (FINISH button)
 ```
@@ -227,10 +231,10 @@ Proportion describes the relationship between the sizes of design elements. It d
 | `hero` | Circle | 72 × 72 | Teal light (`C.tealLight`) | 1 — primary (most important) |
 | `sec` | Rounded square | 52 × 52 | Sand (`C.sand`) | 2 — secondary |
 | `ter` | Triangle | 50 × 44 | Sage (`C.sage`) | 3 — tertiary |
-| `quat` | Bar | 64 × 16 | Dusty blue (`C.dustyBlue`) | 4 — supporting |
+| `quat` | Bar | 46 × 12 | Dusty blue (`C.dustyBlue`) | 4 — supporting |
 | `qui` | Circle | 22 × 22 | Clay (`C.clay`) | 5 — detail (least important) |
 
-The size gaps are intentional and large: 5 184 → 2 704 → 2 200 → 1 024 → 484 px² in bounding-box area. The visual importance of each shape is immediately legible even before the player interacts with the level.
+The size gaps are intentional and large: 5 184 → 2 704 → 2 200 → 552 → 484 px² in bounding-box area. The visual importance of each shape is immediately legible even before the player interacts with the level.
 
 ### Starting state
 All five shapes start in the **wrong** vertical order: the smallest shape (`qui`) is near the top, and the largest shape (`hero`) is near the bottom. Every pairwise ordering is inverted — the score starts at 0%. The player immediately sees that something is wrong.
@@ -313,10 +317,11 @@ For each of the 120 shape→waypoint permutations:
 Best assignment = the permutation with minimum totalDist
 avgDist = bestTotalDist / 5
 
-score = max(0, 1 − avgDist / 210) × 100   (SCORE_RANGE = 210 px)
+DEAD_ZONE = 2   (px)
+score = min(100, round(max(0, 1 − max(0, avgDist − DEAD_ZONE) / 210) × 100))   (SCORE_RANGE = 210 px)
 ```
 
-Score is near 0% when all shapes are clustered at the canvas centre, and 100% when every shape is exactly on its waypoint.
+Score is near 0% when all shapes are clustered at the canvas centre, and 100% once every shape is within ~2 px of its waypoint (a small dead-zone so physics settling doesn't prevent a perfect score).
 
 ### Unlock condition (FINISH button)
 ```
